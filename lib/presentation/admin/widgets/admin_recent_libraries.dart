@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/entities/library_summary.dart';
 import '../../core/app_ui_constants.dart';
-import '../../core/widgets/premium_kit.dart';
+import '../utils/admin_contact_helper.dart';
 
-/// Recently onboarded PGs for the admin console.
+/// Recent libraries section for admin dashboard.
 class AdminRecentLibraries extends StatelessWidget {
   const AdminRecentLibraries({
     super.key,
@@ -22,40 +22,40 @@ class AdminRecentLibraries extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PremiumSectionHeader(
-          'Recent PGs',
-          action: 'View all',
-          onAction: onViewAll,
+        Row(
+          children: [
+            Text('Recent Libraries', style: AppUIConstants.headingSm),
+            const Spacer(),
+            TextButton(onPressed: onViewAll, child: const Text('View All')),
+          ],
         ),
+        const SizedBox(height: AppUIConstants.spacingSm),
         if (recent.isEmpty)
-          PremiumCard(
-            child: Column(
-              children: [
-                Icon(
-                  Icons.apartment_rounded,
-                  size: 32,
+          Container(
+            padding: const EdgeInsets.all(AppUIConstants.spacingLg),
+            decoration: AppUIConstants.cardDecoration,
+            child: Center(
+              child: Text(
+                'No libraries yet',
+                style: AppUIConstants.bodyMd.copyWith(
                   color: AppUIConstants.textTertiary,
                 ),
-                const SizedBox(height: 8),
-                Text('No PGs onboarded yet', style: AppUIConstants.bodyMd),
-              ],
+              ),
             ),
           )
         else
-          PremiumCard(
-            padding: EdgeInsets.zero,
+          Container(
+            decoration: AppUIConstants.cardDecoration,
             child: Column(
-              children: [
-                for (var i = 0; i < recent.length; i++) ...[
-                  _RecentLibraryTile(library: recent[i], onTap: onViewAll),
-                  if (i != recent.length - 1)
-                    Divider(
-                      height: 1,
-                      color: AppUIConstants.divider,
-                      indent: 68,
-                    ),
-                ],
-              ],
+              children: recent.asMap().entries.map((entry) {
+                final library = entry.value;
+                final isLast = entry.key == recent.length - 1;
+                return _RecentLibraryTile(
+                  library: library,
+                  showDivider: !isLast,
+                  onTap: onViewAll,
+                );
+              }).toList(),
             ),
           ),
       ],
@@ -64,85 +64,133 @@ class AdminRecentLibraries extends StatelessWidget {
 }
 
 class _RecentLibraryTile extends StatelessWidget {
-  const _RecentLibraryTile({required this.library, required this.onTap});
+  const _RecentLibraryTile({
+    required this.library,
+    required this.onTap,
+    this.showDivider = true,
+  });
 
   final LibrarySummary library;
   final VoidCallback onTap;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
-    final occ = library.occupancyPercent;
-    final occColor = _getOccupancyColor(occ);
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: AppUIConstants.surfaceMuted,
-                borderRadius: BorderRadius.circular(AppUIConstants.radiusSm),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                library.libraryName.isNotEmpty
-                    ? library.libraryName[0].toUpperCase()
-                    : 'P',
-                style: const TextStyle(
-                  color: AppUIConstants.primaryLight,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    library.libraryName,
-                    style: AppUIConstants.bodyLg,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      library.ownerName,
-                      if ((library.area ?? '').isNotEmpty) library.area!,
-                    ].join(' \u2022 '),
-                    style: AppUIConstants.caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppUIConstants.spacingMd),
+            child: Row(
               children: [
-                PremiumStatusPill(library.formattedOccupancy, color: occColor),
-                const SizedBox(height: 4),
-                Text(
-                  '${library.totalSeats} beds',
-                  style: AppUIConstants.caption,
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppUIConstants.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(
+                      AppUIConstants.radiusSm,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      library.libraryName.isNotEmpty
+                          ? library.libraryName[0].toUpperCase()
+                          : 'L',
+                      style: TextStyle(
+                        color: AppUIConstants.primary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppUIConstants.spacingMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        library.libraryName,
+                        style: AppUIConstants.bodyMd.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        '${library.ownerName} • ${library.area ?? ""}',
+                        style: AppUIConstants.caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      library.formattedOccupancy,
+                      style: AppUIConstants.bodySm.copyWith(
+                        color: _getOccupancyColor(library.occupancyPercent),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      '${library.totalSeats} seats',
+                      style: AppUIConstants.caption,
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () => _callOwner(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.phone_rounded,
+                      size: 18,
+                      color: Colors.blue,
+                    ),
+                  ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
-      ),
+        if (showDivider)
+          Divider(
+            height: 1,
+            color: AppUIConstants.divider,
+            indent: AppUIConstants.spacingMd,
+            endIndent: AppUIConstants.spacingMd,
+          ),
+      ],
     );
   }
 
   Color _getOccupancyColor(double percent) {
     if (percent >= 80) return AppUIConstants.success;
-    if (percent >= 50) return AppUIConstants.primaryLight;
+    if (percent >= 50) return AppUIConstants.accent;
     if (percent >= 25) return AppUIConstants.warning;
     return AppUIConstants.textTertiary;
+  }
+
+  Future<void> _callOwner(BuildContext context) async {
+    final success = await AdminContactHelper.callOwner(library.ownerPhone);
+    if (!success && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not open phone dialer'),
+          backgroundColor: AppUIConstants.error,
+        ),
+      );
+    }
   }
 }

@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/entities/admin_dashboard_stats.dart';
 import '../../core/app_ui_constants.dart';
-import '../../core/widgets/premium_kit.dart';
 
-/// PG growth: new PGs onboarded today / 7 days / 30 days, as proportional bars.
+/// Library growth section for admin dashboard.
 class AdminLibraryGrowth extends StatelessWidget {
   const AdminLibraryGrowth({super.key, required this.stats});
 
@@ -12,50 +11,44 @@ class AdminLibraryGrowth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxV = [
-      stats.librariesToday,
-      stats.librariesLast7Days,
-      stats.librariesLast30Days,
-      1,
-    ].reduce((a, b) => a > b ? a : b);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PremiumSectionHeader('PG onboarding'),
-        PremiumCard(
-          child: Column(
+        Row(
+          children: [
+            Text('Library Growth', style: AppUIConstants.headingSm),
+            const Spacer(),
+            if (stats.libraryGrowthPercent > 0) _buildGrowthBadge(),
+          ],
+        ),
+        const SizedBox(height: AppUIConstants.spacingMd),
+        Container(
+          padding: const EdgeInsets.all(AppUIConstants.spacingMd),
+          decoration: AppUIConstants.cardDecoration,
+          child: Row(
             children: [
-              if (stats.libraryGrowthPercent > 0)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: PremiumStatusPill(
-                      '\u2191 ${stats.libraryGrowthPercent.toStringAsFixed(0)}% growth',
-                      color: AppUIConstants.primaryLight,
-                    ),
-                  ),
+              Expanded(
+                child: _GrowthMetric(
+                  value: stats.librariesToday,
+                  label: 'Today',
+                  color: AppUIConstants.success,
                 ),
-              _Row(
-                'Today',
-                stats.librariesToday,
-                maxV,
-                AppUIConstants.primaryLight,
               ),
-              const SizedBox(height: 12),
-              _Row(
-                'Last 7 days',
-                stats.librariesLast7Days,
-                maxV,
-                AppUIConstants.textSecondary,
+              Container(width: 1, height: 40, color: AppUIConstants.divider),
+              Expanded(
+                child: _GrowthMetric(
+                  value: stats.librariesLast7Days,
+                  label: '7 Days',
+                  color: AppUIConstants.accent,
+                ),
               ),
-              const SizedBox(height: 12),
-              _Row(
-                'Last 30 days',
-                stats.librariesLast30Days,
-                maxV,
-                AppUIConstants.textTertiary,
+              Container(width: 1, height: 40, color: AppUIConstants.divider),
+              Expanded(
+                child: _GrowthMetric(
+                  value: stats.librariesLast30Days,
+                  label: '30 Days',
+                  color: AppUIConstants.primary,
+                ),
               ),
             ],
           ),
@@ -63,48 +56,59 @@ class AdminLibraryGrowth extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildGrowthBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppUIConstants.spacingSm,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: AppUIConstants.success.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.trending_up, size: 12, color: AppUIConstants.success),
+          const SizedBox(width: 2),
+          Text(
+            '${stats.libraryGrowthPercent.toStringAsFixed(0)}%',
+            style: AppUIConstants.caption.copyWith(
+              color: AppUIConstants.success,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _Row extends StatelessWidget {
-  const _Row(this.label, this.value, this.max, this.color);
+class _GrowthMetric extends StatelessWidget {
+  const _GrowthMetric({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
 
-  final String label;
   final int value;
-  final int max;
+  final String label;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        SizedBox(width: 84, child: Text(label, style: AppUIConstants.bodySm)),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: value / max),
-              duration: const Duration(milliseconds: 600),
-              curve: Curves.easeOutCubic,
-              builder: (_, v, _) => LinearProgressIndicator(
-                value: v,
-                minHeight: 8,
-                backgroundColor: AppUIConstants.surfaceMuted,
-                valueColor: AlwaysStoppedAnimation(color),
-              ),
-            ),
+        Text(
+          '$value',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: color,
           ),
         ),
-        SizedBox(
-          width: 36,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.right,
-            style: AppUIConstants.bodyLg.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+        Text(label, style: AppUIConstants.caption),
       ],
     );
   }

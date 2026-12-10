@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:pg_manager/domain/entities/user.dart';
+import 'owner_interest.dart';
+import 'user.dart';
 
 /// Detailed information about a user's activity in a specific time period.
 /// Used for drill-down views in analytics.
@@ -15,6 +16,10 @@ class UserActivityDetail extends Equatable {
     this.libraryName,
     this.libraryId,
     this.sessionCount = 1,
+    this.phone,
+    this.isSubscribed = false,
+    this.subscriptionPlan,
+    this.ownerInterest,
   });
 
   /// User ID who was active.
@@ -40,6 +45,18 @@ class UserActivityDetail extends Equatable {
 
   /// Number of sessions for this user in the time period.
   final int sessionCount;
+
+  /// User's phone number (for call/WhatsApp actions).
+  final String? phone;
+
+  /// Whether this owner has an active subscription.
+  final bool isSubscribed;
+
+  /// Subscription plan name (e.g. "Pro 3-Month").
+  final String? subscriptionPlan;
+
+  /// Admin team's interest marker for an owner. Null when not marked.
+  final OwnerInterest? ownerInterest;
 
   /// Whether the session is still active.
   bool get isActive => checkOutTime == null;
@@ -100,6 +117,10 @@ class UserActivityDetail extends Equatable {
     libraryName,
     libraryId,
     sessionCount,
+    phone,
+    isSubscribed,
+    subscriptionPlan,
+    ownerInterest,
   ];
 
   UserActivityDetail copyWith({
@@ -111,6 +132,10 @@ class UserActivityDetail extends Equatable {
     String? libraryName,
     String? libraryId,
     int? sessionCount,
+    String? phone,
+    bool? isSubscribed,
+    String? subscriptionPlan,
+    OwnerInterest? ownerInterest,
   }) {
     return UserActivityDetail(
       userId: userId ?? this.userId,
@@ -121,6 +146,10 @@ class UserActivityDetail extends Equatable {
       libraryName: libraryName ?? this.libraryName,
       libraryId: libraryId ?? this.libraryId,
       sessionCount: sessionCount ?? this.sessionCount,
+      phone: phone ?? this.phone,
+      isSubscribed: isSubscribed ?? this.isSubscribed,
+      subscriptionPlan: subscriptionPlan ?? this.subscriptionPlan,
+      ownerInterest: ownerInterest ?? this.ownerInterest,
     );
   }
 }

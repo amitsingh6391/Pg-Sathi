@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/entities/library.dart';
@@ -6,6 +8,7 @@ import '../../../../domain/entities/user.dart';
 import '../../../core/app_ui_constants.dart';
 import '../../../core/widgets/premium_kit.dart';
 import '../../utils/admin_contact_helper.dart';
+import '../owner_notes_section.dart';
 
 /// Reusable owner card widget showing owner info and PG status.
 class OwnerCard extends StatefulWidget {
@@ -238,6 +241,11 @@ class _OwnerCardState extends State<OwnerCard> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          if (library == null && owner.createdAt != null)
+                            Text(
+                              'Joined ${DateFormat('MMM d, yyyy').format(owner.createdAt!)}',
+                              style: AppUIConstants.caption,
+                            ),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 6,
@@ -472,6 +480,11 @@ class _Details extends StatelessWidget {
                 ),
               ],
             ],
+          ),
+          OwnerNotesSection(
+            ownerId: owner.id,
+            adminId: FirebaseAuth.instance.currentUser?.uid ?? '',
+            compact: true,
           ),
         ],
       ),

@@ -29,7 +29,7 @@ class _AdminOwnersDetailsScreenState extends State<AdminOwnersDetailsScreen> {
   String? _error;
   String _searchQuery = '';
   OwnerFilterType _selectedFilter = OwnerFilterType.all;
-  OwnerSortType _selectedSort = OwnerSortType.nameAsc;
+  OwnerSortType _selectedSort = OwnerSortType.createdDateDesc;
 
   @override
   void initState() {

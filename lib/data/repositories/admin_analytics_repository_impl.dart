@@ -6,6 +6,7 @@ import '../../domain/entities/admin_dashboard_data.dart';
 import '../../domain/entities/admin_dashboard_stats.dart';
 import '../../domain/entities/invoice.dart';
 import '../../domain/entities/library_summary.dart';
+import '../../domain/entities/owner_interest.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/entities/user_activity_detail.dart';
 import '../../domain/entities/user_activity_stats.dart';
@@ -121,27 +122,35 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
     required DateTime thirtyDaysAgo,
     required DateTime now,
   }) {
+    // Growth counts only an owner's first library, so a second PG added by
+    // the same owner does not count as a new sign-up.
+    final firstLibraryByOwner = <String, DateTime>{};
+    for (final doc in librariesSnapshot.docs) {
+      final data = doc.data();
+      final ownerId = data['ownerId'] as String?;
+      final createdAt = (data['createdAt'] as Timestamp?)?.toDate();
+      if (ownerId == null || createdAt == null) continue;
+      final existing = firstLibraryByOwner[ownerId];
+      if (existing == null || createdAt.isBefore(existing)) {
+        firstLibraryByOwner[ownerId] = createdAt;
+      }
+    }
+
     int librariesToday = 0;
     int librariesLast7Days = 0;
     int librariesLast30Days = 0;
 
     for (final doc in librariesSnapshot.docs) {
-      final createdAt = doc.data()['createdAt'] as Timestamp?;
-      if (createdAt != null) {
-        final date = createdAt.toDate();
-        if (date.isAfter(today) ||
-            (date.year == today.year &&
-                date.month == today.month &&
-                date.day == today.day)) {
-          librariesToday++;
-        }
-        if (date.isAfter(sevenDaysAgo)) {
-          librariesLast7Days++;
-        }
-        if (date.isAfter(thirtyDaysAgo)) {
-          librariesLast30Days++;
-        }
-      }
+      final data = doc.data();
+      final ownerId = data['ownerId'] as String?;
+      final createdAt = (data['createdAt'] as Timestamp?)?.toDate();
+      if (createdAt == null) continue;
+      final isOwnersFirstLibrary =
+          ownerId == null || firstLibraryByOwner[ownerId] == createdAt;
+      if (!isOwnersFirstLibrary) continue;
+      if (!createdAt.isBefore(today)) librariesToday++;
+      if (createdAt.isAfter(sevenDaysAgo)) librariesLast7Days++;
+      if (createdAt.isAfter(thirtyDaysAgo)) librariesLast30Days++;
     }
 
     return AdminDashboardStats(
@@ -247,12 +256,21 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
           area: data['area'] as String?,
           subscriptionStatus: subscriptionMap[ownerId],
           subscriptionEndDate: subscriptionEndDateMap[ownerId],
+          ownerInterest: OwnerInterest.fromValue(
+            ownerData?['adminOwnerInterest'] as String?,
+          ),
         ),
       );
     }
 
     summaries.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return summaries;
+  }
+
+  @override
+  Future<Either<Failure, List<LibrarySummary>>> getLibrarySummaries() async {
+    final result = await getDashboardData();
+    return result.map((data) => data.librarySummaries);
   }
 
   @override
@@ -306,9 +324,6 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
           // Today
           if (startTime.isAfter(today) && startTime.isBefore(tomorrowStart)) {
             dailyStudents.add(userId);
-            // Track hourly activity for today
-            hourlySessionStarts[startTime.hour]++;
-            hourlyActiveUsers[startTime.hour].add(userId);
           }
 
           // Yesterday
@@ -331,6 +346,14 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
           if (startTime.isAfter(thirtyDaysAgo)) {
             monthlyStudents.add(userId);
           }
+        }
+
+        // Hourly chart counts students and owners who started a session today
+        if ((isStudent || isOwner) &&
+            startTime.isAfter(today) &&
+            startTime.isBefore(tomorrowStart)) {
+          hourlySessionStarts[startTime.hour]++;
+          hourlyActiveUsers[startTime.hour].add(userId);
         }
 
         // Track owner activity

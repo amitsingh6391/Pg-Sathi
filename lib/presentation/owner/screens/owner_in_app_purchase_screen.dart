@@ -87,6 +87,9 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
       _purchaseSubscription = sl<AppStorePurchaseService>().events.listen(
         _onPurchaseEvent,
       );
+      // Purchases that could not be saved earlier (e.g. no PG yet) are retried
+      // now that the owner is on this screen.
+      sl<AppStorePurchaseService>().retryDeferred();
       _loadProducts();
     } else {
       _razorpay = Razorpay();

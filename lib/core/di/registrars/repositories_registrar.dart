@@ -7,6 +7,9 @@ import '../../services/app_store_purchase_service.dart';
 import '../../../data/providers/firebase_otp_provider.dart';
 import '../../../data/providers/sms_portals_otp_provider.dart';
 import '../../../data/repositories/admin_analytics_repository_impl.dart';
+import '../../../data/repositories/owner_interest_repository_impl.dart';
+import '../../../data/repositories/owner_note_repository.dart';
+import '../../../domain/repositories/owner_interest_repository.dart';
 import '../../../data/repositories/analytics_dashboard_repository_impl.dart';
 import '../../../data/repositories/auth_repository_impl.dart';
 import '../../../data/repositories/device_session_repository_impl.dart';
@@ -127,6 +130,12 @@ void registerRepositories(GetIt sl) {
 
   sl.registerLazySingleton<AdminAnalyticsRepository>(
     () => AdminAnalyticsRepositoryImpl(firestore: sl()),
+  );
+
+  sl.registerLazySingleton(() => OwnerNoteRepository(firestore: sl()));
+
+  sl.registerLazySingleton<OwnerInterestRepository>(
+    () => OwnerInterestRepositoryImpl(sl()),
   );
 
   sl.registerLazySingleton<AnalyticsDashboardRepository>(

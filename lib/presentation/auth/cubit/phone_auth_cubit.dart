@@ -33,7 +33,7 @@ class PhoneAuthCubit extends Cubit<PhoneAuthState> {
     required this.deleteAccountUseCase,
     required this.authRepository,
     required this.analyticsService,
-  }) : super(const PhoneAuthState.initial(selectedRole: UserRole.student));
+  }) : super(const PhoneAuthState.initial(selectedRole: UserRole.owner));
 
   final SendOtp sendOtpUseCase;
   final VerifyOtp verifyOtpUseCase;
@@ -46,7 +46,7 @@ class PhoneAuthCubit extends Cubit<PhoneAuthState> {
   StreamSubscription<User?>? _authSubscription;
 
   // Store current form values
-  UserRole _selectedRole = UserRole.student;
+  UserRole _selectedRole = UserRole.owner;
   String? _phoneNumber;
   String? _verificationId;
 
@@ -228,7 +228,7 @@ class PhoneAuthCubit extends Cubit<PhoneAuthState> {
       // Clear cached values
       _phoneNumber = null;
       _verificationId = null;
-      _selectedRole = UserRole.student;
+      _selectedRole = UserRole.owner;
       emit(const PhoneAuthState.signedOut());
     });
   }
@@ -253,7 +253,7 @@ class PhoneAuthCubit extends Cubit<PhoneAuthState> {
       analyticsService.clearUserContext();
       _phoneNumber = null;
       _verificationId = null;
-      _selectedRole = UserRole.student;
+      _selectedRole = UserRole.owner;
       emit(const PhoneAuthState.signedOut());
     });
   }

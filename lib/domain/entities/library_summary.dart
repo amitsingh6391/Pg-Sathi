@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'owner_interest.dart';
+
 /// Summary information about a library for admin analytics.
 /// Contains key metrics and contact information for quick access.
 class LibrarySummary extends Equatable {
@@ -17,6 +19,7 @@ class LibrarySummary extends Equatable {
     this.subscriptionStatus,
     this.subscriptionEndDate,
     this.lastActivityAt,
+    this.ownerInterest,
   });
 
   final String libraryId;
@@ -32,6 +35,9 @@ class LibrarySummary extends Equatable {
   final String? subscriptionStatus;
   final DateTime? subscriptionEndDate;
   final DateTime? lastActivityAt;
+
+  /// Admin team's interest marker for the owner. Null when not marked.
+  final OwnerInterest? ownerInterest;
 
   /// Formatted occupancy for display.
   String get formattedOccupancy => '${occupancyPercent.toStringAsFixed(0)}%';
@@ -49,6 +55,16 @@ class LibrarySummary extends Equatable {
   bool get isSubscriptionExpired {
     if (subscriptionEndDate == null) return false;
     return DateTime.now().isAfter(subscriptionEndDate!);
+  }
+
+  /// Subscription status corrected for the end date: a stored `active` status
+  /// is reported as `expired` once the end date has passed, and libraries with
+  /// no subscription record are reported as `none`.
+  String get effectiveSubscriptionStatus {
+    final status = subscriptionStatus?.toLowerCase();
+    if (status == null) return 'none';
+    if (status == 'active' && isSubscriptionExpired) return 'expired';
+    return status;
   }
 
   /// Formatted phone number with country code for WhatsApp.
@@ -77,6 +93,7 @@ class LibrarySummary extends Equatable {
     subscriptionStatus,
     subscriptionEndDate,
     lastActivityAt,
+    ownerInterest,
   ];
 
   LibrarySummary copyWith({
@@ -93,6 +110,8 @@ class LibrarySummary extends Equatable {
     String? subscriptionStatus,
     DateTime? subscriptionEndDate,
     DateTime? lastActivityAt,
+    OwnerInterest? ownerInterest,
+    bool clearOwnerInterest = false,
   }) {
     return LibrarySummary(
       libraryId: libraryId ?? this.libraryId,
@@ -108,6 +127,9 @@ class LibrarySummary extends Equatable {
       subscriptionStatus: subscriptionStatus ?? this.subscriptionStatus,
       subscriptionEndDate: subscriptionEndDate ?? this.subscriptionEndDate,
       lastActivityAt: lastActivityAt ?? this.lastActivityAt,
+      ownerInterest: clearOwnerInterest
+          ? null
+          : (ownerInterest ?? this.ownerInterest),
     );
   }
 }

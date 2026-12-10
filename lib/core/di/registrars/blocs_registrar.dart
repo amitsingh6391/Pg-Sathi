@@ -38,8 +38,10 @@ import '../../../presentation/admin/cubit/admin_analytics_cubit.dart';
 import '../../../presentation/admin/cubit/feature_analytics_cubit.dart';
 import '../../../presentation/admin/cubit/activity_drill_down_cubit.dart';
 import '../../../presentation/admin/cubit/admin_library_management_cubit.dart';
+import '../../../presentation/admin/cubit/owner_note_cubit.dart';
 import '../../../presentation/admin/cubit/admin_invoices_cubit.dart';
 import '../../../presentation/admin/cubit/admin_intelligence_cubit.dart';
+import '../../../presentation/admin/cubit/admin_revenue_cubit.dart';
 import '../../../presentation/owner/cubit/owner_notice_cubit.dart';
 import '../../../presentation/owner/cubit/whatsapp_credits_cubit.dart';
 import '../../../presentation/student/cubit/student_notice_cubit.dart';
@@ -54,6 +56,9 @@ import '../../../domain/usecases/create_coupon.dart';
 import '../../../domain/usecases/create_subscription.dart';
 import '../../../domain/usecases/delete_subscription.dart';
 import '../../../domain/usecases/get_admin_dashboard_data.dart';
+import '../../../domain/usecases/get_admin_library_summaries.dart';
+import '../../../domain/usecases/set_owner_interest.dart';
+import '../../../presentation/admin/cubit/follow_up_calls_cubit.dart';
 import '../../../domain/usecases/get_admin_invoices.dart';
 import '../../../domain/usecases/get_admin_user_activity.dart';
 import '../../../domain/usecases/get_all_coupons.dart';
@@ -430,6 +435,8 @@ void registerBlocsAndFeatureModules(GetIt sl) {
 
   // Admin analytics use cases
   sl.registerLazySingleton(() => GetAdminDashboardData(repository: sl()));
+  sl.registerLazySingleton(() => GetAdminLibrarySummaries(repository: sl()));
+  sl.registerLazySingleton(() => SetOwnerInterest(repository: sl()));
   sl.registerLazySingleton(() => GetAdminUserActivity(repository: sl()));
   sl.registerLazySingleton(() => GetAdminInvoices(repository: sl()));
   sl.registerLazySingleton(
@@ -445,8 +452,10 @@ void registerBlocsAndFeatureModules(GetIt sl) {
   sl.registerFactory(
     () => AdminAnalyticsCubit(
       getAdminDashboardData: sl(),
+      getAdminLibrarySummaries: sl(),
       getAdminUserActivity: sl(),
       sendAdminBroadcastNotification: sl(),
+      setOwnerInterest: sl(),
     ),
   );
 
@@ -568,11 +577,25 @@ void registerBlocsAndFeatureModules(GetIt sl) {
 
   // Admin Intelligence Repository
   sl.registerLazySingleton<AdminIntelligenceRepository>(
-    () => AdminIntelligenceRepositoryImpl(firestore: sl()),
+    () => AdminIntelligenceRepositoryImpl(
+      firestore: sl(),
+      whatsAppRevenueReader: sl(),
+      renewalsReader: sl(),
+    ),
   );
 
   // Admin Intelligence Use Cases
   sl.registerLazySingleton(() => GetRevenueStats(repository: sl()));
+  sl.registerLazySingleton(() => GetUpcomingRenewals(repository: sl()));
+  sl.registerLazySingleton(() => GetFailedRenewals(repository: sl()));
+  // Revenue Analytics screen (independent of the intelligence dashboard)
+  sl.registerFactory(
+    () => AdminRevenueCubit(
+      getRevenueStats: sl(),
+      getUpcomingRenewals: sl(),
+      getFailedRenewals: sl(),
+    ),
+  );
   sl.registerLazySingleton(() => GetChurnData(repository: sl()));
   sl.registerLazySingleton(() => GetAlertsSummary(repository: sl()));
   sl.registerLazySingleton(() => GetAdminActions(repository: sl()));
@@ -586,6 +609,9 @@ void registerBlocsAndFeatureModules(GetIt sl) {
         AdminMarkPaymentReceived(repository: sl<AdminIntelligenceRepository>()),
   );
   sl.registerLazySingleton(() => MarkAlertAsRead(repository: sl()));
+
+  sl.registerFactory(() => OwnerNoteCubit(repository: sl()));
+  sl.registerFactory(() => FollowUpCallsCubit(repository: sl()));
 
   // Admin Intelligence Cubit
   sl.registerFactory(

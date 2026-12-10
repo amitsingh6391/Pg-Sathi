@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/data/repositories/admin_intelligence_repository_impl.dart';
+import 'package:pg_manager/data/repositories/admin_renewals_reader.dart';
+import 'package:pg_manager/data/repositories/admin_whatsapp_revenue_reader.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -11,7 +13,11 @@ void main() {
 
   setUp(() {
     firestore = FakeFirebaseFirestore();
-    repository = AdminIntelligenceRepositoryImpl(firestore: firestore);
+    repository = AdminIntelligenceRepositoryImpl(
+      firestore: firestore,
+      whatsAppRevenueReader: AdminWhatsAppRevenueReader(firestore),
+      renewalsReader: AdminRenewalsReader(firestore),
+    );
     now = DateTime.now();
     todayStart = DateTime(now.year, now.month, now.day);
   });

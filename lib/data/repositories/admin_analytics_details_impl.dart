@@ -17,6 +17,9 @@ class _ActivityDetailResolver {
   CollectionReference<Map<String, dynamic>> get _sessionsRef =>
       _firestore.collection('user_sessions');
 
+  CollectionReference<Map<String, dynamic>> get _subscriptionsRef =>
+      _firestore.collection('subscriptions');
+
   Future<Either<Failure, List<UserActivityDetail>>> getHourlyActiveUsers({
     required DateTime date,
     required int hour,
@@ -73,12 +76,47 @@ class _ActivityDetailResolver {
         userRoles: userRoles,
       );
 
+      final ownerIds = uniqueUserIds
+          .where((id) => userRoles[id] == 'owner')
+          .toList();
+      final subscriptionStatusMap = <String, String>{};
+      final subscriptionPlanMap = <String, String>{};
+
+      for (var start = 0; start < ownerIds.length; start += 10) {
+        final batch = ownerIds.skip(start).take(10).toList();
+        final subSnapshot = await _subscriptionsRef
+            .where('ownerId', whereIn: batch)
+            .orderBy('createdAt', descending: true)
+            .get();
+
+        for (final doc in subSnapshot.docs) {
+          final data = doc.data();
+          final ownerId = data['ownerId'] as String?;
+          final status = data['status'] as String?;
+          final planId = data['planId'] as String?;
+          final seatCount = data['seatCount'] as int?;
+          final durationMonths = data['durationInMonths'] as int?;
+          if (ownerId == null || status == null) continue;
+          if (status == 'active') {
+            subscriptionStatusMap[ownerId] = status;
+            if (planId != null && seatCount != null && durationMonths != null) {
+              subscriptionPlanMap[ownerId] =
+                  '$planId ($seatCount seats, ${durationMonths}mo)';
+            }
+          } else if (!subscriptionStatusMap.containsKey(ownerId)) {
+            subscriptionStatusMap[ownerId] = status;
+          }
+        }
+      }
+
       return Right(
         _buildActivityDetails(
           sessionsByUser: sessionsByUser,
           userRoles: userRoles,
           userDataMap: userDataMap,
           libraryMap: libraryMap,
+          subscriptionStatusMap: subscriptionStatusMap,
+          subscriptionPlanMap: subscriptionPlanMap,
         ),
       );
     } catch (e) {
@@ -312,6 +350,8 @@ class _ActivityDetailResolver {
     required Map<String, String> userRoles,
     required Map<String, Map<String, dynamic>> userDataMap,
     required Map<String, Map<String, String>> libraryMap,
+    Map<String, String>? subscriptionStatusMap,
+    Map<String, String>? subscriptionPlanMap,
   }) {
     final details = <UserActivityDetail>[];
 
@@ -352,6 +392,12 @@ class _ActivityDetailResolver {
           libraryName: libraryInfo?['name'],
           libraryId: libraryInfo?['id'],
           sessionCount: sessions.length,
+          phone: userData['phone'] as String?,
+          isSubscribed: (subscriptionStatusMap?[userId] ?? '') == 'active',
+          subscriptionPlan: subscriptionPlanMap?[userId],
+          ownerInterest: OwnerInterest.fromValue(
+            userData['adminOwnerInterest'] as String?,
+          ),
         ),
       );
     }

@@ -265,3 +265,6 @@ exports.publishScheduledNotices = require('./notice_scheduler').publishScheduled
 // PG registration QR landing page (/pg/**)
 const pgPage = require('./pg_page');
 exports.getPgPage = pgPage.getPgPage;
+
+// Admin push notifications (owner signup / PG onboarded)
+Object.assign(exports, require('./admin_notifications'));

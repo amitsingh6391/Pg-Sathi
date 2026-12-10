@@ -12,12 +12,22 @@ import '../../domain/entities/pricing_experiment.dart';
 import '../../domain/entities/revenue_stats.dart';
 import '../../domain/entities/subscription_plan.dart';
 import '../../domain/repositories/admin_intelligence_repository.dart';
+import 'admin_renewals_reader.dart';
+import 'admin_whatsapp_revenue_reader.dart';
 
 /// Firebase implementation of [AdminIntelligenceRepository].
 class AdminIntelligenceRepositoryImpl implements AdminIntelligenceRepository {
-  AdminIntelligenceRepositoryImpl({required this.firestore});
+  AdminIntelligenceRepositoryImpl({
+    required this.firestore,
+    required this.whatsAppRevenueReader,
+    required this.renewalsReader,
+  });
 
   final FirebaseFirestore firestore;
+
+  /// Registered as singletons: both readers keep short-lived caches.
+  final AdminWhatsAppRevenueReader whatsAppRevenueReader;
+  final AdminRenewalsReader renewalsReader;
   final _uuid = const Uuid();
 
   // Collection references
@@ -91,6 +101,7 @@ class AdminIntelligenceRepositoryImpl implements AdminIntelligenceRepository {
           '${now.year}-${now.month.toString().padLeft(2, '0')}';
 
       final monthlyRevenueMap = <String, double>{};
+      final whatsAppRevenueFuture = whatsAppRevenueReader.load(now);
 
       for (final doc in allDocs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -192,6 +203,20 @@ class AdminIntelligenceRepositoryImpl implements AdminIntelligenceRepository {
           .map((d) => DailyRevenuePoint(date: d, revenue: dailyRevenueMap[d]!))
           .toList(growable: false);
 
+      // The daily chart shows subscriptions and WhatsApp credits together.
+      final whatsAppRevenue = await whatsAppRevenueFuture;
+      final combinedDailyMap = <DateTime, double>{
+        for (final dp in dailyRevenueData) dp.date: dp.revenue,
+      };
+      for (final dp in whatsAppRevenue.dailyData) {
+        final day = DateTime(dp.date.year, dp.date.month, dp.date.day);
+        combinedDailyMap[day] = (combinedDailyMap[day] ?? 0) + dp.revenue;
+      }
+      final combinedDailyKeys = combinedDailyMap.keys.toList()..sort();
+      final combinedDailyData = combinedDailyKeys
+          .map((d) => DailyRevenuePoint(date: d, revenue: combinedDailyMap[d]!))
+          .toList(growable: false);
+
       for (final entry in libraryFirstSubscriptionDate.entries) {
         final firstDate = entry.value;
         final monthKey =
@@ -240,8 +265,9 @@ class AdminIntelligenceRepositoryImpl implements AdminIntelligenceRepository {
           lifetimeRevenue: lifetimeRevenue,
           monthlyData: monthlyData,
           monthlySubscriptionData: monthlySubscriptionData,
-          dailyRevenueData: dailyRevenueData,
+          dailyRevenueData: combinedDailyData,
           mrr: mrr,
+          whatsAppRevenue: whatsAppRevenue,
           listPriceMrr: listPriceMrr,
           planWiseBreakdown: planRevenue.values.toList(),
           seatSlabBreakdown: seatSlabs.values.toList(),
@@ -407,50 +433,8 @@ class AdminIntelligenceRepositoryImpl implements AdminIntelligenceRepository {
   @override
   Future<Either<Failure, UpcomingRenewals>> getUpcomingRenewals() async {
     try {
-      final now = DateTime.now();
-      final in7Days = now.add(const Duration(days: 7));
-      final in15Days = now.add(const Duration(days: 15));
-      final in30Days = now.add(const Duration(days: 30));
-
-      final snapshot = await _subscriptions
-          .where('status', isEqualTo: 'active')
-          .where('endDate', isLessThanOrEqualTo: Timestamp.fromDate(in30Days))
-          .get();
-
-      final next7 = <RenewalInfo>[];
-      final next15 = <RenewalInfo>[];
-      final next30 = <RenewalInfo>[];
-
-      for (final doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final endDate = (data['endDate'] as Timestamp).toDate();
-
-        final renewal = RenewalInfo(
-          subscriptionId: doc.id,
-          libraryId: data['libraryId'] as String? ?? '',
-          libraryName: data['libraryName'] as String? ?? 'Unknown',
-          ownerName: data['ownerName'] as String? ?? 'Unknown',
-          renewalDate: endDate,
-          renewalAmount: (data['finalAmount'] as num?)?.toDouble() ?? 0,
-          isAtRisk: false, // Would check library activity
-        );
-
-        if (endDate.isBefore(in7Days)) {
-          next7.add(renewal);
-        } else if (endDate.isBefore(in15Days)) {
-          next15.add(renewal);
-        } else {
-          next30.add(renewal);
-        }
-      }
-
-      return Right(
-        UpcomingRenewals(
-          next7Days: next7,
-          next15Days: next15,
-          next30Days: next30,
-        ),
-      );
+      final result = await renewalsReader.load(DateTime.now());
+      return Right(result.upcoming);
     } catch (e) {
       return Left(
         ServerFailure(message: 'Failed to get upcoming renewals: $e'),
@@ -461,34 +445,8 @@ class AdminIntelligenceRepositoryImpl implements AdminIntelligenceRepository {
   @override
   Future<Either<Failure, List<FailedRenewal>>> getFailedRenewals() async {
     try {
-      final snapshot = await _subscriptions
-          .where('status', isEqualTo: 'expired')
-          .orderBy('endDate', descending: true)
-          .limit(50)
-          .get();
-
-      final renewals = <FailedRenewal>[];
-      final now = DateTime.now();
-
-      for (final doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final endDate = (data['endDate'] as Timestamp).toDate();
-
-        renewals.add(
-          FailedRenewal(
-            subscriptionId: doc.id,
-            libraryId: data['libraryId'] as String? ?? '',
-            libraryName: data['libraryName'] as String? ?? 'Unknown',
-            ownerName: data['ownerName'] as String? ?? 'Unknown',
-            ownerPhone: data['ownerPhone'] as String? ?? '',
-            expiredDate: endDate,
-            missedAmount: (data['finalAmount'] as num?)?.toDouble() ?? 0,
-            daysSinceExpiry: now.difference(endDate).inDays,
-          ),
-        );
-      }
-
-      return Right(renewals);
+      final result = await renewalsReader.load(DateTime.now());
+      return Right(result.lapsed);
     } catch (e) {
       return Left(ServerFailure(message: 'Failed to get failed renewals: $e'));
     }

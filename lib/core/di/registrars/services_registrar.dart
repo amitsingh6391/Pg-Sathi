@@ -5,6 +5,9 @@ import 'package:get_it/get_it.dart';
 import '../../../data/providers/firebase_otp_provider.dart';
 import '../../../data/providers/otp_provider.dart';
 import '../../../data/providers/sms_portals_otp_provider.dart';
+import '../../../data/repositories/admin_renewals_reader.dart';
+import '../../../data/repositories/admin_whatsapp_revenue_reader.dart';
+import '../../../data/services/admin_revenue_export_service.dart';
 import '../../../data/services/analytics_service_impl.dart';
 import '../../../data/services/app_rating_service.dart';
 import '../../../data/services/connectivity_service.dart';
@@ -43,6 +46,14 @@ void registerDataLayerServices(GetIt sl) {
   sl.registerLazySingleton<MemberExportService>(
     () => const MemberExportService(),
   );
+
+  // Revenue Analytics Excel Export Service
+  sl.registerLazySingleton(() => const AdminRevenueExportService());
+
+  // Admin revenue readers. They hold short-lived caches, so they must be
+  // singletons shared by AdminIntelligenceRepositoryImpl.
+  sl.registerLazySingleton(() => AdminWhatsAppRevenueReader(sl()));
+  sl.registerLazySingleton(() => AdminRenewalsReader(sl()));
 
   // Local Notification Service (for displaying foreground notifications)
   sl.registerLazySingleton<LocalNotificationService>(

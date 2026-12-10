@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'owner_interest.dart';
+
 /// Represents a user of the study library system.
 /// Can be a student or library owner/admin.
 class User extends Equatable {
@@ -26,6 +28,7 @@ class User extends Equatable {
     this.createdAt,
     this.managedByOwnerId,
     this.managedLibraryIds = const [],
+    this.adminOwnerInterest,
   });
 
   final String id;
@@ -80,6 +83,9 @@ class User extends Equatable {
 
   /// Set for a manager: the PGs (libraries) they can see.
   final List<String> managedLibraryIds;
+
+  /// Admin team's interest marker on an owner.
+  final OwnerInterest? adminOwnerInterest;
 
   bool get isManager => managedByOwnerId != null;
 
@@ -141,6 +147,7 @@ class User extends Equatable {
     createdAt,
     managedByOwnerId,
     managedLibraryIds,
+    adminOwnerInterest,
   ];
 
   User copyWith({
@@ -165,6 +172,8 @@ class User extends Equatable {
     String? managedByOwnerId,
     List<String>? managedLibraryIds,
     bool clearManagedAccess = false,
+    OwnerInterest? adminOwnerInterest,
+    bool clearAdminOwnerInterest = false,
   }) {
     return User(
       id: id ?? this.id,
@@ -195,6 +204,9 @@ class User extends Equatable {
       managedLibraryIds: clearManagedAccess
           ? const []
           : (managedLibraryIds ?? this.managedLibraryIds),
+      adminOwnerInterest: clearAdminOwnerInterest
+          ? null
+          : (adminOwnerInterest ?? this.adminOwnerInterest),
     );
   }
 

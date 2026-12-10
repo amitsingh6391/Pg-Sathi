@@ -24,6 +24,7 @@ class UserDto {
     this.createdAt,
     this.managedByOwnerId,
     this.managedLibraryIds = const [],
+    this.adminOwnerInterest,
   });
 
   final String id;
@@ -46,6 +47,7 @@ class UserDto {
   final Timestamp? createdAt;
   final String? managedByOwnerId;
   final List<String> managedLibraryIds;
+  final String? adminOwnerInterest;
 
   factory UserDto.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data()!;
@@ -72,6 +74,7 @@ class UserDto {
       createdAt: data['createdAt'] as Timestamp?,
       managedByOwnerId: data['managedByOwnerId'] as String?,
       managedLibraryIds: readManagedLibraryIds(data),
+      adminOwnerInterest: data['adminOwnerInterest'] as String?,
     );
   }
 

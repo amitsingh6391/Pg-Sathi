@@ -101,7 +101,9 @@ class AppStorePurchaseService {
   final InAppPurchase _iap = InAppPurchase.instance;
   final _events = StreamController<AppStorePurchaseEvent>.broadcast();
   final Set<String> _inFlight = {};
+  final Map<String, PurchaseDetails> _deferred = {};
   StreamSubscription<List<PurchaseDetails>>? _subscription;
+  StreamSubscription<User?>? _authSubscription;
 
   Stream<AppStorePurchaseEvent> get events => _events.stream;
 
@@ -109,12 +111,31 @@ class AppStorePurchaseService {
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Starts listening. Safe to call more than once.
+  ///
+  /// The purchase stream can deliver a purchase before Firebase Auth has
+  /// restored the user, so purchases are also retried whenever a user signs in.
   void start() {
     if (!isSupported || _subscription != null) return;
     _subscription = _iap.purchaseStream.listen(
       _onPurchases,
       onError: (Object e) => log('[IAP] purchase stream error: $e'),
     );
+    _authSubscription ??= _auth.authStateChanges().listen((user) {
+      if (user != null) retryDeferred();
+    });
+  }
+
+  /// Records purchases that could not be saved earlier (no signed-in user, no
+  /// PG yet, or a failed save). Safe to call at any time.
+  Future<void> retryDeferred() async {
+    if (_deferred.isEmpty) return;
+    final pending = _deferred.values.toList();
+    _deferred.clear();
+    for (final p in pending) {
+      final plan = AppStorePlan.byProductId(p.productID);
+      if (plan == null) continue;
+      await _record(p, plan);
+    }
   }
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
@@ -171,14 +192,24 @@ class AppStorePurchaseService {
 
       final owner = await _resolveOwner();
       if (owner == null) {
-        // Not signed in yet — leave unfinished so StoreKit redelivers it.
-        log('[IAP] No signed-in owner for $transactionId — will retry');
+        // Leave the transaction unfinished and keep it for retryDeferred().
+        _deferred[transactionId] = p;
+        log('[IAP] No owner ready for $transactionId — will retry');
+        if (_auth.currentUser != null) {
+          _events.add(AppStorePurchaseEvent(
+            AppStorePurchaseEventType.failed,
+            plan: plan,
+            message:
+                'Your payment was received. Create your PG and it will be activated automatically.',
+          ));
+        }
         return;
       }
 
       final error = await _createAndActivate(owner, plan, transactionId);
       if (error != null) {
-        // Leave the transaction unfinished so it is retried next launch.
+        // Keep the transaction unfinished and retry it on the next trigger.
+        _deferred[transactionId] = p;
         _events.add(AppStorePurchaseEvent(
           AppStorePurchaseEventType.failed,
           plan: plan,

@@ -224,7 +224,7 @@ return error(_that.failure,_that.phoneNumber,_that.verificationId,_that.selected
 
 
 class PhoneAuthInitial extends PhoneAuthState {
-  const PhoneAuthInitial({this.selectedRole = UserRole.student}): super._();
+  const PhoneAuthInitial({this.selectedRole = UserRole.owner}): super._();
   
 
 @JsonKey() final  UserRole selectedRole;
@@ -292,7 +292,7 @@ as UserRole,
 
 
 class PhoneAuthSendingOtp extends PhoneAuthState {
-  const PhoneAuthSendingOtp({required this.phoneNumber, this.selectedRole = UserRole.student}): super._();
+  const PhoneAuthSendingOtp({required this.phoneNumber, this.selectedRole = UserRole.owner}): super._();
   
 
  final  String phoneNumber;
@@ -362,7 +362,7 @@ as UserRole,
 
 
 class PhoneAuthOtpSent extends PhoneAuthState {
-  const PhoneAuthOtpSent({required this.phoneNumber, required this.verificationId, this.selectedRole = UserRole.student}): super._();
+  const PhoneAuthOtpSent({required this.phoneNumber, required this.verificationId, this.selectedRole = UserRole.owner}): super._();
   
 
  final  String phoneNumber;
@@ -434,7 +434,7 @@ as UserRole,
 
 
 class PhoneAuthVerifyingOtp extends PhoneAuthState {
-  const PhoneAuthVerifyingOtp({required this.phoneNumber, required this.verificationId, this.selectedRole = UserRole.student}): super._();
+  const PhoneAuthVerifyingOtp({required this.phoneNumber, required this.verificationId, this.selectedRole = UserRole.owner}): super._();
   
 
  final  String phoneNumber;
@@ -670,7 +670,7 @@ String toString() {
 
 
 class PhoneAuthError extends PhoneAuthState {
-  const PhoneAuthError({required this.failure, this.phoneNumber, this.verificationId, this.selectedRole = UserRole.student}): super._();
+  const PhoneAuthError({required this.failure, this.phoneNumber, this.verificationId, this.selectedRole = UserRole.owner}): super._();
   
 
  final  Failure failure;

@@ -118,9 +118,11 @@ class AdminCubit extends Cubit<AdminState> {
     emit(state.copyWith(status: AdminStateStatus.loading));
 
     // Load all data in parallel
-    final pendingResult = await getPendingSubscriptionsUseCase(NoParams());
-    final allResult = await getAllSubscriptionsUseCase(NoParams());
-    final couponsResult = await getAllCouponsUseCase(NoParams());
+    final (pendingResult, allResult, couponsResult) = await (
+      getPendingSubscriptionsUseCase(NoParams()),
+      getAllSubscriptionsUseCase(NoParams()),
+      getAllCouponsUseCase(NoParams()),
+    ).wait;
 
     // Handle failures
     String? error;

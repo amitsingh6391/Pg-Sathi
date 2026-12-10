@@ -111,6 +111,14 @@ class NotificationPermissionCubit extends Cubit<NotificationPermissionState> {
           ),
         );
         break;
+      case AuthorizationStatus.deniedPermanently:
+        emit(
+          state.copyWith(
+            status: NotificationPermissionStatus.permanentlyDenied,
+            clearError: true,
+          ),
+        );
+        break;
       case AuthorizationStatus.notDetermined:
         emit(
           state.copyWith(

@@ -14,7 +14,7 @@ import '../failures/data_failures.dart';
 /// appended to `whatsapp_credit_purchases` for an audit trail.
 class WhatsAppCreditsRepositoryImpl implements WhatsAppCreditsRepository {
   const WhatsAppCreditsRepositoryImpl({required FirebaseFirestore firestore})
-      : _firestore = firestore;
+    : _firestore = firestore;
 
   final FirebaseFirestore _firestore;
 
@@ -34,7 +34,9 @@ class WhatsAppCreditsRepositoryImpl implements WhatsAppCreditsRepository {
       }
       return Right(_fromDoc(ownerId, snap.data()!));
     } catch (e) {
-      return Left(ServerFailure(message: 'Failed to load WhatsApp credits: $e'));
+      return Left(
+        ServerFailure(message: 'Failed to load WhatsApp credits: $e'),
+      );
     }
   }
 
@@ -53,22 +55,18 @@ class WhatsAppCreditsRepositoryImpl implements WhatsAppCreditsRepository {
         // Seed the free grant on first purchase so the owner keeps it.
         final currentTotal = snap.exists
             ? ((snap.data()?['totalCredits'] as num?)?.toInt() ??
-                WhatsAppCredits.freeCredits)
+                  WhatsAppCredits.freeCredits)
             : WhatsAppCredits.freeCredits;
         final currentUsed = snap.exists
             ? ((snap.data()?['usedCredits'] as num?)?.toInt() ?? 0)
             : 0;
         final newTotal = currentTotal + credits;
 
-        tx.set(
-          ref,
-          {
-            'totalCredits': newTotal,
-            'usedCredits': currentUsed,
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-          SetOptions(merge: true),
-        );
+        tx.set(ref, {
+          'totalCredits': newTotal,
+          'usedCredits': currentUsed,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
 
         return WhatsAppCredits(
           ownerId: ownerId,
@@ -87,7 +85,9 @@ class WhatsAppCreditsRepositoryImpl implements WhatsAppCreditsRepository {
           'paymentId': paymentId,
           'createdAt': FieldValue.serverTimestamp(),
         });
-      } catch (_) {/* non-critical */}
+      } catch (_) {
+        /* non-critical */
+      }
 
       return Right(updated);
     } catch (e) {
@@ -111,7 +111,7 @@ class WhatsAppCreditsRepositoryImpl implements WhatsAppCreditsRepository {
         final snap = await tx.get(ref);
         final currentTotal = snap.exists
             ? ((snap.data()?['totalCredits'] as num?)?.toInt() ??
-                WhatsAppCredits.freeCredits)
+                  WhatsAppCredits.freeCredits)
             : WhatsAppCredits.freeCredits;
         final currentUsed = snap.exists
             ? ((snap.data()?['usedCredits'] as num?)?.toInt() ?? 0)
@@ -126,15 +126,11 @@ class WhatsAppCreditsRepositoryImpl implements WhatsAppCreditsRepository {
         }
 
         final newTotal = currentTotal + credits;
-        tx.set(
-          ref,
-          {
-            'totalCredits': newTotal,
-            'usedCredits': currentUsed,
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-          SetOptions(merge: true),
-        );
+        tx.set(ref, {
+          'totalCredits': newTotal,
+          'usedCredits': currentUsed,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
         tx.set(grantRef, {
           'ownerId': ownerId,
           'packId': packId,
@@ -162,7 +158,8 @@ class WhatsAppCreditsRepositoryImpl implements WhatsAppCreditsRepository {
   WhatsAppCredits _fromDoc(String ownerId, Map<String, dynamic> data) {
     return WhatsAppCredits(
       ownerId: ownerId,
-      totalCredits: (data['totalCredits'] as num?)?.toInt() ??
+      totalCredits:
+          (data['totalCredits'] as num?)?.toInt() ??
           WhatsAppCredits.freeCredits,
       usedCredits: (data['usedCredits'] as num?)?.toInt() ?? 0,
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),

@@ -12,27 +12,27 @@ class PhoneAuthState with _$PhoneAuthState {
 
   /// Initial state - waiting for user input.
   const factory PhoneAuthState.initial({
-    @Default(UserRole.student) UserRole selectedRole,
+    @Default(UserRole.owner) UserRole selectedRole,
   }) = PhoneAuthInitial;
 
   /// Sending OTP to phone number.
   const factory PhoneAuthState.sendingOtp({
     required String phoneNumber,
-    @Default(UserRole.student) UserRole selectedRole,
+    @Default(UserRole.owner) UserRole selectedRole,
   }) = PhoneAuthSendingOtp;
 
   /// OTP sent - waiting for user to enter code.
   const factory PhoneAuthState.otpSent({
     required String phoneNumber,
     required String verificationId,
-    @Default(UserRole.student) UserRole selectedRole,
+    @Default(UserRole.owner) UserRole selectedRole,
   }) = PhoneAuthOtpSent;
 
   /// Verifying the OTP code.
   const factory PhoneAuthState.verifyingOtp({
     required String phoneNumber,
     required String verificationId,
-    @Default(UserRole.student) UserRole selectedRole,
+    @Default(UserRole.owner) UserRole selectedRole,
   }) = PhoneAuthVerifyingOtp;
 
   /// Checking existing auth status.
@@ -53,7 +53,7 @@ class PhoneAuthState with _$PhoneAuthState {
     required Failure failure,
     String? phoneNumber,
     String? verificationId,
-    @Default(UserRole.student) UserRole selectedRole,
+    @Default(UserRole.owner) UserRole selectedRole,
   }) = PhoneAuthError;
 
   /// Whether authentication is complete.

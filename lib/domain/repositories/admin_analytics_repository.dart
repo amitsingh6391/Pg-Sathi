@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../core/failure.dart';
 import '../entities/admin_dashboard_data.dart';
 import '../entities/invoice.dart';
+import '../entities/library_summary.dart';
 import '../entities/user_activity_detail.dart';
 import '../entities/user_activity_stats.dart';
 
@@ -14,6 +15,10 @@ abstract class AdminAnalyticsRepository {
   /// memberships) are read once instead of being duplicated across separate
   /// calls.
   Future<Either<Failure, AdminDashboardData>> getDashboardData();
+
+  /// Every library summary, newest first. Screens that search or pick from
+  /// all libraries use this instead of the dashboard's recent subset.
+  Future<Either<Failure, List<LibrarySummary>>> getLibrarySummaries();
 
   /// Gets user activity statistics.
   /// Includes DAU/WAU/MAU and time-based insights.

@@ -3,6 +3,27 @@ part of 'admin_analytics_cubit.dart';
 /// Status for admin analytics operations.
 enum AdminAnalyticsStatus { initial, loading, loaded, error }
 
+/// Owner interest filter on the libraries screen.
+enum OwnerInterestFilter {
+  all('All'),
+  interested('Interested'),
+  notInterested('Not interested'),
+  unmarked('Not marked');
+
+  const OwnerInterestFilter(this.label);
+  final String label;
+
+  bool matches(OwnerInterest? interest) {
+    return switch (this) {
+      OwnerInterestFilter.all => true,
+      OwnerInterestFilter.interested => interest == OwnerInterest.interested,
+      OwnerInterestFilter.notInterested =>
+        interest == OwnerInterest.notInterested,
+      OwnerInterestFilter.unmarked => interest == null,
+    };
+  }
+}
+
 /// State for admin analytics dashboard.
 class AdminAnalyticsState extends Equatable {
   const AdminAnalyticsState({
@@ -13,6 +34,7 @@ class AdminAnalyticsState extends Equatable {
     this.errorMessage,
     this.librarySearchQuery = '',
     this.expirationDaysFilter,
+    this.ownerInterestFilter = OwnerInterestFilter.all,
     this.isSendingNotification = false,
     this.lastNotificationCount,
     this.notificationError,
@@ -25,6 +47,7 @@ class AdminAnalyticsState extends Equatable {
   final String? errorMessage;
   final String librarySearchQuery;
   final int? expirationDaysFilter;
+  final OwnerInterestFilter ownerInterestFilter;
   final bool isSendingNotification;
   final int? lastNotificationCount;
   final String? notificationError;
@@ -53,6 +76,15 @@ class AdminAnalyticsState extends Equatable {
       }).toList();
     }
 
+    // Apply owner interest filter
+    if (ownerInterestFilter != OwnerInterestFilter.all) {
+      filtered = filtered
+          .where(
+            (library) => ownerInterestFilter.matches(library.ownerInterest),
+          )
+          .toList();
+    }
+
     // Apply expiration days filter
     if (expirationDaysFilter != null) {
       if (expirationDaysFilter == -1) {
@@ -76,6 +108,15 @@ class AdminAnalyticsState extends Equatable {
     return filtered;
   }
 
+  /// Number of distinct owners whose interest matches [filter].
+  int ownerCountFor(OwnerInterestFilter filter) {
+    final owners = <String, OwnerInterest?>{};
+    for (final library in librarySummaries) {
+      owners[library.ownerId] = library.ownerInterest;
+    }
+    return owners.values.where(filter.matches).length;
+  }
+
   AdminAnalyticsState copyWith({
     AdminAnalyticsStatus? status,
     AdminDashboardStats? dashboardStats,
@@ -85,6 +126,7 @@ class AdminAnalyticsState extends Equatable {
     String? librarySearchQuery,
     int? expirationDaysFilter,
     bool clearExpirationFilter = false,
+    OwnerInterestFilter? ownerInterestFilter,
     bool? isSendingNotification,
     int? lastNotificationCount,
     String? notificationError,
@@ -99,6 +141,7 @@ class AdminAnalyticsState extends Equatable {
       expirationDaysFilter: clearExpirationFilter
           ? null
           : (expirationDaysFilter ?? this.expirationDaysFilter),
+      ownerInterestFilter: ownerInterestFilter ?? this.ownerInterestFilter,
       isSendingNotification:
           isSendingNotification ?? this.isSendingNotification,
       lastNotificationCount: lastNotificationCount,
@@ -115,6 +158,7 @@ class AdminAnalyticsState extends Equatable {
     errorMessage,
     librarySearchQuery,
     expirationDaysFilter,
+    ownerInterestFilter,
     isSendingNotification,
     lastNotificationCount,
     notificationError,

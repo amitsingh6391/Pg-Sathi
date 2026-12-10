@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../domain/entities/owner_interest.dart';
 import '../../domain/entities/user.dart';
 import '../models/user_dto.dart';
 
@@ -29,6 +30,7 @@ class UserMapper {
       createdAt: dto.createdAt?.toDate(),
       managedByOwnerId: dto.managedByOwnerId,
       managedLibraryIds: dto.managedLibraryIds,
+      adminOwnerInterest: OwnerInterest.fromValue(dto.adminOwnerInterest),
     );
   }
 

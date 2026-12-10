@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'whatsapp_revenue_stats.dart';
+
 /// Comprehensive revenue statistics for admin intelligence.
 class RevenueStats extends Equatable {
   const RevenueStats({
@@ -12,6 +14,7 @@ class RevenueStats extends Equatable {
     this.dailyRevenueData = const [],
     this.mrr = 0.0,
     this.listPriceMrr = 0.0,
+    this.whatsAppRevenue = const WhatsAppRevenueStats(),
     required this.planWiseBreakdown,
     required this.seatSlabBreakdown,
     required this.freeTrialLibraries,
@@ -36,6 +39,7 @@ class RevenueStats extends Equatable {
       dailyRevenueData = const [],
       mrr = 0.0,
       listPriceMrr = 0.0,
+      whatsAppRevenue = const WhatsAppRevenueStats(),
       planWiseBreakdown = const [],
       seatSlabBreakdown = const [],
       freeTrialLibraries = 0,
@@ -72,6 +76,19 @@ class RevenueStats extends Equatable {
   /// run-rate \u2014 what would be billed at renewal at full plan price.
   final double listPriceMrr;
 
+  /// One-time WhatsApp credit purchases. Deliberately excluded from MRR.
+  final WhatsAppRevenueStats whatsAppRevenue;
+
+  /// Subscription plus WhatsApp revenue. The `combined*` getters are the
+  /// totals shown on the revenue screen.
+  double get combinedTodayRevenue =>
+      todayRevenue + whatsAppRevenue.todayRevenue;
+  double get combinedWeekRevenue => weekRevenue + whatsAppRevenue.weekRevenue;
+  double get combinedMonthRevenue =>
+      monthRevenue + whatsAppRevenue.monthRevenue;
+  double get combinedLifetimeRevenue =>
+      lifetimeRevenue + whatsAppRevenue.lifetimeRevenue;
+
   /// Revenue breakdown by subscription plan.
   final List<PlanRevenueBreakdown> planWiseBreakdown;
 
@@ -97,11 +114,30 @@ class RevenueStats extends Equatable {
 
   /// Subscription growth % (this month vs last month).
   double get subscriptionGrowthPercent {
-    if (lastMonthSubscriptions == 0)
+    if (lastMonthSubscriptions == 0) {
       return thisMonthSubscriptions > 0 ? 100.0 : 0.0;
+    }
     return ((thisMonthSubscriptions - lastMonthSubscriptions) /
             lastMonthSubscriptions) *
         100;
+  }
+
+  /// Last 12 months of revenue split by source, oldest first.
+  List<MonthlyRevenueBySource> get monthlyBySource {
+    String key(DateTime d) => '${d.year}-${d.month}';
+    Map<String, double> byMonth(Iterable<dynamic> points) => {
+      for (final p in points) key(p.date as DateTime): p.revenue as double,
+    };
+    final wa = byMonth(whatsAppRevenue.monthlyData);
+
+    return [
+      for (final p in monthlyData)
+        MonthlyRevenueBySource(
+          date: p.date,
+          subscription: p.revenue,
+          whatsApp: wa[key(p.date)] ?? 0,
+        ),
+    ];
   }
 
   final UpcomingRenewals upcomingRenewals;
@@ -132,6 +168,7 @@ class RevenueStats extends Equatable {
     dailyRevenueData,
     mrr,
     listPriceMrr,
+    whatsAppRevenue,
     planWiseBreakdown,
     seatSlabBreakdown,
     freeTrialLibraries,
@@ -194,9 +231,6 @@ class PlanRevenueBreakdown extends Equatable {
   final String planName;
   final double revenue;
   final int subscriptionCount;
-
-  double get averageRevenue =>
-      subscriptionCount > 0 ? revenue / subscriptionCount : 0;
 
   @override
   List<Object?> get props => [planId, planName, revenue, subscriptionCount];
@@ -262,6 +296,11 @@ class UpcomingRenewals extends Equatable {
     return sum;
   }
 
+  /// Renewal value due within 7 days from libraries that look inactive.
+  double get atRiskAmount => next7Days
+      .where((r) => r.isAtRisk)
+      .fold(0.0, (sum, r) => sum + r.renewalAmount);
+
   @override
   List<Object?> get props => [next7Days, next15Days, next30Days];
 }
@@ -273,6 +312,7 @@ class RenewalInfo extends Equatable {
     required this.libraryId,
     required this.libraryName,
     required this.ownerName,
+    required this.ownerPhone,
     required this.renewalDate,
     required this.renewalAmount,
     required this.isAtRisk,
@@ -282,6 +322,7 @@ class RenewalInfo extends Equatable {
   final String libraryId;
   final String libraryName;
   final String ownerName;
+  final String ownerPhone;
   final DateTime renewalDate;
   final double renewalAmount;
   final bool isAtRisk; // True if library is inactive
@@ -294,6 +335,7 @@ class RenewalInfo extends Equatable {
     libraryId,
     libraryName,
     ownerName,
+    ownerPhone,
     renewalDate,
     renewalAmount,
     isAtRisk,
@@ -333,4 +375,19 @@ class FailedRenewal extends Equatable {
     missedAmount,
     daysSinceExpiry,
   ];
+}
+
+/// One month of revenue split by source.
+class MonthlyRevenueBySource {
+  const MonthlyRevenueBySource({
+    required this.date,
+    required this.subscription,
+    required this.whatsApp,
+  });
+
+  final DateTime date;
+  final double subscription;
+  final double whatsApp;
+
+  double get total => subscription + whatsApp;
 }

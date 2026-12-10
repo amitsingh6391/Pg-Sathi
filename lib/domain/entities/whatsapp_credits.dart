@@ -18,10 +18,10 @@ class WhatsAppCredits extends Equatable {
 
   /// Wallet for an owner who has never been seeded yet — shows the free grant.
   factory WhatsAppCredits.initial(String ownerId) => WhatsAppCredits(
-        ownerId: ownerId,
-        totalCredits: freeCredits,
-        usedCredits: 0,
-      );
+    ownerId: ownerId,
+    totalCredits: freeCredits,
+    usedCredits: 0,
+  );
 
   /// Remaining credits the owner can still spend (never negative).
   int get availableCredits {
