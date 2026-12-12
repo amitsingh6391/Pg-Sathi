@@ -68,7 +68,7 @@ class PromoCard extends StatelessWidget {
                             : AppUIConstants.textTertiary),
                 ),
                 const SizedBox(width: 8),
-                Icon(Icons.timer_outlined, size: 14, color: countdown.color),
+                Icon(Icons.timer_rounded, size: 14, color: countdown.color),
                 const SizedBox(width: 3),
                 Flexible(
                   child: Text(
@@ -153,8 +153,8 @@ class PromoCard extends StatelessWidget {
         }
       },
       itemBuilder: (_) => [
-        _menuItem('analytics', Icons.analytics_outlined, 'Analytics'),
-        _menuItem('edit', Icons.edit_outlined, 'Edit'),
+        _menuItem('analytics', Icons.analytics_rounded, 'Analytics'),
+        _menuItem('edit', Icons.edit_rounded, 'Edit'),
         _menuItem(
           'toggle',
           promo.isActive ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -194,13 +194,13 @@ class PromoCard extends StatelessWidget {
       spacing: 6,
       runSpacing: 6,
       children: [
-        _buildChip(Icons.people_outline, _audienceLabel(promo.targetAudience)),
+        _buildChip(Icons.people_outline_rounded, _audienceLabel(promo.targetAudience)),
         _buildChip(
           Icons.repeat_rounded,
           _frequencyLabel(promo.displayFrequency),
         ),
         if (promo.ctaText.isNotEmpty)
-          _buildChip(Icons.touch_app_outlined, promo.ctaText),
+          _buildChip(Icons.touch_app_rounded, promo.ctaText),
       ],
     );
   }

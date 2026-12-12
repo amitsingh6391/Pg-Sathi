@@ -269,7 +269,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                                   controller: _addressController,
                                   label: 'Home Address (Optional)',
                                   hint: 'Enter your address',
-                                  icon: Icons.location_on_outlined,
+                                  icon: Icons.location_on_rounded,
                                   enabled:
                                       !state.isSaving && !_isLoadingLocation,
                                   maxLines: 2,

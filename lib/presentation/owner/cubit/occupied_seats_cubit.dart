@@ -1,106 +1,111 @@
 import 'package:flutter/services.dart' show Rect;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/utils/file_download_helper.dart';
 import '../../../data/services/member_export_service.dart';
-import '../../../domain/entities/slot.dart';
+import '../../../domain/entities/pg_bed.dart';
+import '../../../domain/entities/pg_room.dart';
+import '../../../domain/repositories/room_repository.dart';
 import '../../../domain/usecases/cancel_membership.dart';
 import '../../../domain/usecases/deactivate_membership.dart';
-import '../../../domain/usecases/get_occupied_seats.dart';
-import '../../../domain/usecases/get_expired_seats.dart';
-import '../../../domain/usecases/reassign_seat.dart';
+import '../../../domain/usecases/get_expired_beds.dart';
+import '../../../domain/usecases/get_cancelled_beds.dart';
+import '../../../domain/usecases/get_occupied_beds.dart';
+import '../../../domain/usecases/get_rooms_by_library.dart';
+import '../../../domain/usecases/reassign_bed.dart';
 import '../../../domain/usecases/update_membership.dart';
-import '../../../core/utils/file_download_helper.dart';
 import 'occupied_seats_state.dart';
 
-/// Cubit for managing occupied seats list and actions with slot awareness.
+/// Cubit for the occupied beds screen: residents, expired stays and actions.
 ///
 /// Using Cubit (not Bloc) because:
 /// - Simple linear state flow: load → display → action → refresh
-/// - No complex event transformations needed
 /// - Actions are straightforward CRUD-like operations
 class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
   OccupiedSeatsCubit({
-    required this.getOccupiedSeats,
-    required this.getExpiredSeats,
-    required this.reassignSeat,
+    required this.getOccupiedBeds,
+    required this.getExpiredBeds,
+    required this.getCancelledBeds,
+    required this.getRoomsByLibrary,
+    required this.roomRepository,
+    required this.reassignBed,
     required this.deactivateMembership,
     required this.cancelMembership,
     required this.updateMembership,
     required this.memberExportService,
   }) : super(const OccupiedSeatsState());
 
-  final GetOccupiedSeats getOccupiedSeats;
-  final GetExpiredSeats getExpiredSeats;
-  final ReassignSeat reassignSeat;
+  final GetOccupiedBeds getOccupiedBeds;
+  final GetExpiredBeds getExpiredBeds;
+  final GetCancelledBeds getCancelledBeds;
+  final GetRoomsByLibrary getRoomsByLibrary;
+  final RoomRepository roomRepository;
+  final ReassignBed reassignBed;
   final DeactivateMembership deactivateMembership;
   final CancelMembership cancelMembership;
   final UpdateMembership updateMembership;
   final MemberExportService memberExportService;
 
   String? _libraryId;
-  int? _libraryCapacity;
 
-  /// Loads occupied seats and expired seats for a library.
-  Future<void> load({
-    required String libraryId,
-    required int libraryCapacity,
-  }) async {
+  /// Loads residents, expired stays, rooms and beds for a PG.
+  Future<void> load({required String libraryId}) async {
     _libraryId = libraryId;
-    _libraryCapacity = libraryCapacity;
 
     if (isClosed) return;
     emit(
       state.copyWith(status: OccupiedSeatsStatus.loading, clearFailure: true),
     );
 
-    // Fetch occupied seats first (reads active + reserved memberships).
-    final occupiedResult = await getOccupiedSeats(
-      GetOccupiedSeatsParams(libraryId: libraryId),
+    final occupiedResult = await getOccupiedBeds(
+      GetOccupiedBedsParams(libraryId: libraryId),
     );
-
     if (isClosed) return;
 
-    await occupiedResult.fold<Future<void>>(
-      (failure) async {
-        emit(
-          state.copyWith(status: OccupiedSeatsStatus.error, failure: failure),
-        );
-      },
-      (occupiedSeats) async {
-        final expiredResult = await getExpiredSeats(
-          GetExpiredSeatsParams(
-            libraryId: libraryId,
-            currentDate: DateTime.now(),
-          ),
-        );
+    final occupied = occupiedResult.fold<List<OccupiedBedInfo>?>((failure) {
+      emit(state.copyWith(status: OccupiedSeatsStatus.error, failure: failure));
+      return null;
+    }, (beds) => beds);
+    if (occupied == null) return;
 
-        if (isClosed) return;
+    final expiredResult = await getExpiredBeds(
+      GetExpiredBedsParams(libraryId: libraryId, currentDate: DateTime.now()),
+    );
+    if (isClosed) return;
+    final expired = expiredResult.getOrElse(() => const []);
 
-        expiredResult.fold(
-          (failure) => emit(
-            state.copyWith(
-              status: OccupiedSeatsStatus.loaded,
-              occupiedSeats: occupiedSeats,
-              expiredSeats: const [],
-            ),
-          ),
-          (expiredSeats) => emit(
-            state.copyWith(
-              status: OccupiedSeatsStatus.loaded,
-              occupiedSeats: occupiedSeats,
-              expiredSeats: expiredSeats,
-            ),
-          ),
-        );
-      },
+    final cancelledResult = await getCancelledBeds(
+      GetCancelledBedsParams(libraryId: libraryId),
+    );
+    if (isClosed) return;
+    final cancelled = cancelledResult.getOrElse(() => const []);
+
+    final roomsResult = await getRoomsByLibrary(
+      GetRoomsByLibraryParams(libraryId: libraryId),
+    );
+    if (isClosed) return;
+    final rooms = roomsResult.getOrElse(() => const <PgRoom>[]);
+
+    final bedsResult = await roomRepository.getBedsByLibrary(libraryId);
+    if (isClosed) return;
+    final beds = bedsResult.getOrElse(() => const <PgBed>[]);
+
+    emit(
+      state.copyWith(
+        status: OccupiedSeatsStatus.loaded,
+        occupiedBeds: occupied,
+        expiredBeds: expired,
+        cancelledBeds: cancelled,
+        rooms: rooms,
+        beds: beds,
+      ),
     );
   }
 
-  /// Reassigns a membership to a new seat and/or slot.
+  /// Moves a stay to another bed.
   Future<void> reassign({
     required String membershipId,
-    required String newSeatId,
-    Slot? newSlot,
+    required String newBedId,
   }) async {
     if (isClosed) return;
     emit(
@@ -110,12 +115,8 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
       ),
     );
 
-    final result = await reassignSeat(
-      ReassignSeatParams(
-        membershipId: membershipId,
-        newSeatId: newSeatId,
-        newSlot: newSlot,
-      ),
+    final result = await reassignBed(
+      ReassignBedParams(membershipId: membershipId, newBedId: newBedId),
     );
 
     if (isClosed) return;
@@ -133,13 +134,12 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
             actionMessage: 'Stay updated successfully',
           ),
         );
-        // Refresh list
         _refreshList();
       },
     );
   }
 
-  /// Cancels a membership (early exit, frees seat immediately).
+  /// Cancels a stay (early exit, frees the bed immediately).
   Future<void> cancel({required String membershipId}) async {
     if (isClosed) return;
     emit(
@@ -168,13 +168,12 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
             actionMessage: 'Stay cancelled successfully',
           ),
         );
-        // Refresh list
         _refreshList();
       },
     );
   }
 
-  /// Deactivates a membership (legacy, use cancel for early exit).
+  /// Deactivates a stay (legacy, use cancel for early exit).
   Future<void> deactivate({required String membershipId}) async {
     if (isClosed) return;
     emit(
@@ -203,16 +202,15 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
             actionMessage: 'Stay deactivated successfully',
           ),
         );
-        // Refresh list
         _refreshList();
       },
     );
   }
 
-  /// Updates membership details (seat, start date, end date, student name).
+  /// Updates stay details (bed, start date, end date, student name).
   Future<void> updateMembershipDetails({
     required String membershipId,
-    String? newSeatId,
+    String? newBedId,
     DateTime? newStartDate,
     DateTime? newEndDate,
     String? newStudentName,
@@ -228,7 +226,7 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
     final result = await updateMembership(
       UpdateMembershipParams(
         membershipId: membershipId,
-        newSeatId: newSeatId,
+        newBedId: newBedId,
         newStartDate: newStartDate,
         newExpiryDate: newEndDate,
         newStudentName: newStudentName,
@@ -250,16 +248,16 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
             actionMessage: 'Stay updated successfully',
           ),
         );
-        // Refresh list
         _refreshList();
       },
     );
   }
 
-  /// Refreshes the occupied seats list.
+  /// Refreshes the residents list.
   Future<void> refresh() async {
-    if (_libraryId != null && _libraryCapacity != null) {
-      await load(libraryId: _libraryId!, libraryCapacity: _libraryCapacity!);
+    final libraryId = _libraryId;
+    if (libraryId != null) {
+      await load(libraryId: libraryId);
     }
   }
 
@@ -271,22 +269,22 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
     );
   }
 
-  /// Changes the sort order for occupied seats.
+  /// Changes the sort order for residents.
   void setSortBy(SortBy sortBy) {
     if (isClosed) return;
     emit(state.copyWith(sortBy: sortBy));
   }
 
-  /// Filters seats by slot (AM/PM/BOTH).
-  void filterBySlot(Slot? slot) {
+  /// Shows only the residents of one room. Null shows all rooms.
+  void filterByRoom(String? roomId) {
     if (isClosed) return;
     emit(
-      state.copyWith(selectedSlotFilter: slot, clearSlotFilter: slot == null),
+      state.copyWith(selectedRoomId: roomId, clearRoomFilter: roomId == null),
     );
   }
 
   /// Updates search query for filtering students.
-  /// Search is performed across name, phone, and seat ID.
+  /// Search is performed across name, phone, and bed label.
   void updateSearchQuery(String query) {
     if (isClosed) return;
     emit(state.copyWith(searchQuery: query));
@@ -298,33 +296,8 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
     emit(state.copyWith(clearSearch: true));
   }
 
-  /// Gets available seats for reassignment (all slots).
-  List<String> getAvailableSeats() {
-    if (_libraryCapacity == null) return [];
-
-    final occupiedSeatIds = state.occupiedSeats.map((s) => s.seatId).toSet();
-
-    return List.generate(_libraryCapacity!, (i) {
-      final seatId = 'B${i + 1}';
-      return seatId;
-    }).where((seatId) => !occupiedSeatIds.contains(seatId)).toList();
-  }
-
-  /// Gets available beds.
-  /// Excludes both occupied (active) AND reserved (pendingPayment) beds.
-  List<String> getAvailableSeatsForSlot(Slot slot) {
-    if (_libraryCapacity == null) return [];
-
-    final takenSeatIds = state.occupiedSeats.map((s) => s.seatId).toSet();
-
-    return List.generate(_libraryCapacity!, (i) {
-      final seatId = 'B${i + 1}';
-      return seatId;
-    }).where((seatId) => !takenSeatIds.contains(seatId)).toList();
-  }
-
   /// Generates and shares an Excel file with all member data for audit purposes.
-  /// Includes both active and expired seats.
+  /// Includes both active and expired stays.
   Future<void> exportMemberData({
     required String libraryName,
     Rect? sharePositionOrigin,
@@ -333,9 +306,9 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
     emit(state.copyWith(isExporting: true));
 
     try {
-      final allSeats = [...state.occupiedSeats, ...state.expiredSeats];
+      final allStays = [...state.occupiedBeds, ...state.expiredBeds];
       final bytes = memberExportService.generateMemberExcel(
-        seats: allSeats,
+        residents: allStays,
         libraryName: libraryName,
       );
 
@@ -371,8 +344,9 @@ class OccupiedSeatsCubit extends Cubit<OccupiedSeatsState> {
   }
 
   void _refreshList() {
-    if (_libraryId != null && _libraryCapacity != null) {
-      load(libraryId: _libraryId!, libraryCapacity: _libraryCapacity!);
+    final libraryId = _libraryId;
+    if (libraryId != null) {
+      load(libraryId: libraryId);
     }
   }
 }

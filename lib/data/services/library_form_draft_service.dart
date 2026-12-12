@@ -42,7 +42,6 @@ class LibraryFormDraftService {
         'ownerUpiId': library.ownerUpiId,
         'ownerUpiQrUrl': library.ownerUpiQrUrl,
         'ownerPhone': library.ownerPhone,
-        'totalSeatCapacity': library.totalSeatCapacity,
       };
 
       final jsonString = jsonEncode(libraryJson);
@@ -97,7 +96,6 @@ class LibraryFormDraftService {
         ownerUpiId: stringOrNull('ownerUpiId'),
         ownerUpiQrUrl: stringOrNull('ownerUpiQrUrl'),
         ownerPhone: stringOrNull('ownerPhone'),
-        totalSeatCapacity: data['totalSeatCapacity'] as int?,
       );
 
       return LibraryDraft(

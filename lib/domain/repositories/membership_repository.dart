@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 
 import '../core/failure.dart';
 import '../entities/membership.dart';
-import '../entities/slot.dart';
 
 /// Repository interface for Membership aggregate.
 abstract class MembershipRepository {
@@ -18,15 +17,7 @@ abstract class MembershipRepository {
     required String libraryId,
   });
 
-  /// Retrieves active membership for a user in a library for a specific slot.
-  /// Used for attendance check-in/check-out validation.
-  Future<Either<Failure, Membership?>> getActiveMembershipByUserLibraryAndSlot({
-    required String userId,
-    required String libraryId,
-    required Slot slot,
-  });
-
-  /// Retrieves all active memberships for a user in a library (both slots).
+  /// Retrieves all active memberships for a user in a library.
   Future<Either<Failure, List<Membership>>>
   getActiveMembershipsByUserAndLibrary({
     required String userId,
@@ -49,41 +40,27 @@ abstract class MembershipRepository {
   );
 
   /// Retrieves all active AND reserved (pendingPayment) memberships for a library.
-  /// Used for owner dashboard to show complete seat status.
+  /// Used for owner dashboard to show complete bed status.
   Future<Either<Failure, List<Membership>>>
   getActiveAndReservedMembershipsForLibrary(String libraryId);
 
-  /// Retrieves expired memberships for a library that still have assigned seats.
-  /// Used to show expired seats that can be reassigned.
+  /// Retrieves expired memberships for a library that still hold a bed.
+  /// Used to show expired beds that can be reassigned.
   Future<Either<Failure, List<Membership>>>
-  getExpiredMembershipsWithSeatsForLibrary({
+  getExpiredMembershipsWithBedsForLibrary({
     required String libraryId,
     required DateTime currentDate,
   });
 
-  /// Checks if a bed is occupied or reserved.
-  /// Returns true if there's an active OR pendingPayment membership.
-  Future<Either<Failure, bool>> isSeatSlotOccupied({
-    required String libraryId,
-    required String seatId,
-    required Slot slot,
-  });
-
-  /// Gets membership by seat ID and slot (if active or pending).
-  Future<Either<Failure, Membership?>> getMembershipBySeatAndSlot({
-    required String libraryId,
-    required String seatId,
-    required Slot slot,
-  });
-
-  /// Gets all active memberships for a specific seat (both slots).
-  Future<Either<Failure, List<Membership>>> getMembershipsBySeatId({
-    required String libraryId,
-    required String seatId,
-  });
-
   /// Updates membership information.
   Future<Either<Failure, Membership>> updateMembership(Membership membership);
+
+  /// Retrieves the most recent cancelled memberships for a library (newest
+  /// first). Needed by the Cancelled tab, since cancelled stays are otherwise
+  /// excluded from occupancy queries.
+  Future<Either<Failure, List<Membership>>> getCancelledMembershipsForLibrary(
+    String libraryId,
+  );
 
   /// Retrieves all expired memberships that need status update.
   Future<Either<Failure, List<Membership>>> getExpiredMemberships(
@@ -129,7 +106,7 @@ abstract class MembershipRepository {
   );
 
   /// Retrieves all resident bed requests (pendingApproval) for a library.
-  Future<Either<Failure, List<Membership>>> getPendingSeatRequestMemberships(
+  Future<Either<Failure, List<Membership>>> getPendingBedRequestMemberships(
     String libraryId,
   );
 
@@ -138,6 +115,18 @@ abstract class MembershipRepository {
   Future<Either<Failure, void>> batchLinkMembershipsToUser({
     required String phoneNumber,
     required String userId,
+  });
+
+  /// Whether a bed has an active or reserved stay.
+  Future<Either<Failure, bool>> isBedOccupied({
+    required String libraryId,
+    required String bedId,
+  });
+
+  /// All active or reserved stays in one bed.
+  Future<Either<Failure, List<Membership>>> getMembershipsByBedId({
+    required String libraryId,
+    required String bedId,
   });
 
   /// Deletes a membership by ID.

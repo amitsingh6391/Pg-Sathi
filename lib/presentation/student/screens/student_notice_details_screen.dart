@@ -194,7 +194,7 @@ class _StudentNoticeDetailsScreenState
                 children: [
                   ...pdfs.map(
                     (pdf) => NoticeFileTile(
-                      icon: Icons.picture_as_pdf_outlined,
+                      icon: Icons.picture_as_pdf_rounded,
                       color: AppUIConstants.error,
                       title: pdf.fileName,
                       subtitle: pdf.fileSizeFormatted,

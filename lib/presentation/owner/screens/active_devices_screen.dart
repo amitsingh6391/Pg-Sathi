@@ -43,7 +43,6 @@ class _ActiveDevicesScreenState extends State<ActiveDevicesScreen> {
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        backgroundColor: AppUIConstants.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Text('Your devices', style: AppUIConstants.headingMd),

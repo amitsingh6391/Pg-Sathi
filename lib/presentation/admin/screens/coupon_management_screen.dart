@@ -41,7 +41,7 @@ class CouponManagementScreen extends StatelessWidget {
           } else if (state.coupons.isEmpty) {
             child = AdminEmptyState(
               key: const ValueKey('empty'),
-              icon: Icons.discount_outlined,
+              icon: Icons.discount_rounded,
               title: 'No coupons yet',
               message: 'Create a coupon code to offer subscription discounts.',
               actionLabel: 'Create first coupon',
@@ -278,7 +278,7 @@ class _CouponTicket extends StatelessWidget {
                   style: AppUIConstants.bodySm,
                 ),
                 const Spacer(),
-                Icon(Icons.timer_outlined, size: 14, color: countdown.color),
+                Icon(Icons.timer_rounded, size: 14, color: countdown.color),
                 const SizedBox(width: 4),
                 Text(
                   countdown.label,

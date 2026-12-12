@@ -130,9 +130,9 @@ class _StudentNoticesView extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.notifications_none_outlined,
+                  Icons.notifications_none_rounded,
                   size: 80,
-                  color: Colors.grey.shade300,
+                  color: AppUIConstants.border,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -140,13 +140,13 @@ class _StudentNoticesView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade600,
+                    color: AppUIConstants.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'You\'ll see important updates here',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+                  style: TextStyle(fontSize: 14, color: AppUIConstants.textTertiary),
                 ),
               ],
             ),
@@ -340,8 +340,8 @@ class _NoticeCardState extends State<_NoticeCard> {
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => Container(
             height: 200,
-            color: Colors.grey.shade200,
-            child: const Icon(Icons.broken_image, size: 48),
+            color: AppUIConstants.border,
+            child: const Icon(Icons.broken_image_rounded, size: 48),
           ),
         ),
       );
@@ -362,8 +362,8 @@ class _NoticeCardState extends State<_NoticeCard> {
             img.url,
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => Container(
-              color: Colors.grey.shade200,
-              child: const Icon(Icons.broken_image),
+              color: AppUIConstants.border,
+              child: const Icon(Icons.broken_image_rounded),
             ),
           ),
         );
@@ -381,7 +381,7 @@ class _NoticeCardState extends State<_NoticeCard> {
         border: Border.all(
           color: widget.isUnread
               ? const Color(0xFF0A66C2).withValues(alpha: 0.2)
-              : Colors.grey.shade200,
+              : AppUIConstants.border,
           width: 1,
         ),
         boxShadow: [
@@ -434,7 +434,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                                   ),
                                   const SizedBox(width: 4),
                                   const Icon(
-                                    Icons.verified,
+                                    Icons.verified_rounded,
                                     size: 16,
                                     color: Color(0xFF0A66C2),
                                   ),
@@ -445,7 +445,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                                 _formatDate(widget.notice.publishedAt),
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey.shade600,
+                                  color: AppUIConstants.textSecondary,
                                 ),
                               ),
                             ],
@@ -479,7 +479,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                                       widget.notice.description.length <= 200
                                   ? widget.notice.description
                                   : '${widget.notice.description.substring(0, 200)}...',
-                              style: TextStyle(color: Colors.grey.shade700),
+                              style: TextStyle(color: AppUIConstants.textSecondary),
                             ),
                         ],
                       ),
@@ -493,7 +493,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                             '...more',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey.shade600,
+                              color: AppUIConstants.textSecondary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -525,24 +525,24 @@ class _NoticeCardState extends State<_NoticeCard> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.red.shade50,
+                            color: AppUIConstants.error.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: Colors.red.shade200),
+                            border: Border.all(color: AppUIConstants.error.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.picture_as_pdf,
+                                Icons.picture_as_pdf_rounded,
                                 size: 16,
-                                color: Colors.red.shade700,
+                                color: AppUIConstants.error,
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 pdf.fileName,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.red.shade700,
+                                  color: AppUIConstants.error,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -561,24 +561,24 @@ class _NoticeCardState extends State<_NoticeCard> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
+                            color: AppUIConstants.surfaceMuted,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: Colors.grey.shade300),
+                            border: Border.all(color: AppUIConstants.border),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.link,
+                                Icons.link_rounded,
                                 size: 16,
-                                color: Colors.grey.shade700,
+                                color: AppUIConstants.textSecondary,
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 link.title,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey.shade800,
+                                  color: AppUIConstants.textPrimary,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -591,19 +591,19 @@ class _NoticeCardState extends State<_NoticeCard> {
                 ),
               ),
             const SizedBox(height: 12),
-            Divider(height: 1, color: Colors.grey.shade200),
+            Divider(height: 1, color: AppUIConstants.border),
             Row(
               children: [
                 Expanded(
                   child: _buildInteractionButton(
-                    icon: Icons.visibility_outlined,
+                    icon: Icons.visibility_rounded,
                     label: '${widget.notice.viewCount}',
                     onTap: null, // View count is non-interactive
                   ),
                 ),
                 if (widget.notice.attachments.isNotEmpty ||
                     widget.notice.externalLinks.isNotEmpty) ...[
-                  Container(width: 1, height: 20, color: Colors.grey.shade300),
+                  Container(width: 1, height: 20, color: AppUIConstants.border),
                   Expanded(
                     child: _buildInteractionButton(
                       icon: Icons.attach_file_rounded,
@@ -632,13 +632,13 @@ class _NoticeCardState extends State<_NoticeCard> {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 20, color: Colors.grey.shade600),
+          Icon(icon, size: 20, color: AppUIConstants.textSecondary),
           const SizedBox(width: 8),
           Text(
             label,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey.shade700,
+              color: AppUIConstants.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),

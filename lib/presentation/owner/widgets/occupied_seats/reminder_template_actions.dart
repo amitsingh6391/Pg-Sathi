@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../../domain/entities/reminder_template.dart';
 import '../../../core/app_ui_constants.dart';
@@ -48,7 +47,7 @@ class _ReminderTemplateActionsState extends State<ReminderTemplateActions> {
             ),
             TextButton.icon(
               onPressed: () => _save(context),
-              icon: const Icon(UniconsLine.bookmark, size: 18),
+              icon: const Icon(Icons.bookmark_rounded, size: 18),
               label: const Text('Save'),
               style: TextButton.styleFrom(
                 foregroundColor: AppUIConstants.primary,
@@ -60,7 +59,7 @@ class _ReminderTemplateActionsState extends State<ReminderTemplateActions> {
                 tooltip: 'Remove saved template',
                 onPressed: () => _remove(context),
                 icon: const Icon(
-                  UniconsLine.trash_alt,
+                  Icons.delete_outline_rounded,
                   size: 20,
                   color: AppUIConstants.error,
                 ),

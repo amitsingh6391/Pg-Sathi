@@ -149,7 +149,7 @@ void main() {
       test('should_update_membership_successfully', () async {
         // Arrange
         await repository.createMembership(testMembership);
-        final updated = testMembership.copyWith(assignedSeatId: 'seat-1');
+        final updated = testMembership.copyWith(bedId: 'seat-1');
 
         // Act
         final result = await repository.updateMembership(updated);
@@ -158,7 +158,7 @@ void main() {
         expect(result.isRight(), true);
         result.fold(
           (l) => fail('Should not return failure'),
-          (r) => expect(r.assignedSeatId, 'seat-1'),
+          (r) => expect(r.bedId, 'seat-1'),
         );
       });
     });

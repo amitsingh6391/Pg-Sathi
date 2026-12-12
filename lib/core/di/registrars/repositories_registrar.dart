@@ -22,8 +22,7 @@ import '../../../data/repositories/notice_repository_impl.dart';
 import '../../../data/repositories/notification_repository_impl.dart';
 import '../../../data/repositories/promo_repository_impl.dart';
 import '../../../data/repositories/payment_repository_impl.dart';
-import '../../../data/repositories/seat_repository_impl.dart';
-import '../../../data/repositories/slot_repository_impl.dart';
+import '../../../data/repositories/room_repository_impl.dart';
 import '../../../data/repositories/student_document_repository_impl.dart';
 import '../../../data/repositories/subscription_repository_impl.dart';
 import '../../../data/repositories/user_repository_impl.dart';
@@ -49,8 +48,7 @@ import '../../../domain/repositories/notice_repository.dart';
 import '../../../domain/repositories/notification_repository.dart';
 import '../../../domain/repositories/promo_repository.dart';
 import '../../../domain/repositories/payment_repository.dart';
-import '../../../domain/repositories/seat_repository.dart';
-import '../../../domain/repositories/slot_repository.dart';
+import '../../../domain/repositories/room_repository.dart';
 import '../../../domain/repositories/student_document_repository.dart';
 import '../../../domain/repositories/subscription_repository.dart';
 import '../../../domain/repositories/user_repository.dart';
@@ -89,10 +87,6 @@ void registerRepositories(GetIt sl) {
     () => LibraryRepositoryImpl(firestore: sl()),
   );
 
-  sl.registerLazySingleton<SeatRepository>(
-    () => SeatRepositoryImpl(firestore: sl()),
-  );
-
   sl.registerLazySingleton<MembershipRepository>(
     () => MembershipRepositoryImpl(firestore: sl()),
   );
@@ -109,8 +103,8 @@ void registerRepositories(GetIt sl) {
     () => NotificationRepositoryImpl(firestore: sl(), messaging: sl()),
   );
 
-  sl.registerLazySingleton<SlotRepository>(
-    () => SlotRepositoryImpl(firestore: sl()),
+  sl.registerLazySingleton<RoomRepository>(
+    () => RoomRepositoryImpl(firestore: sl()),
   );
 
   sl.registerLazySingleton<StudentDocumentRepository>(

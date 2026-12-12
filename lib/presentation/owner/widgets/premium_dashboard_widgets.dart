@@ -126,7 +126,7 @@ class _QuickActionTile extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: action.badge is String
-                              ? const Color(0xFF8B5CF6)
+                              ? AppUIConstants.approval
                               : AppUIConstants.error,
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -152,7 +152,7 @@ class _QuickActionTile extends StatelessWidget {
                           border: Border.all(color: Colors.white, width: 1),
                         ),
                         child: const Icon(
-                          Icons.lock,
+                          Icons.lock_rounded,
                           size: 7,
                           color: Colors.white,
                         ),
@@ -234,7 +234,7 @@ class LibraryPhotosSection extends StatelessWidget {
             if (onPreviewTap != null)
               TextButton.icon(
                 onPressed: onPreviewTap,
-                icon: const Icon(Icons.visibility_outlined, size: 16),
+                icon: const Icon(Icons.visibility_rounded, size: 16),
                 label: const Text('Preview'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppUIConstants.primary,
@@ -297,7 +297,7 @@ class _SinglePhoto extends StatelessWidget {
             errorBuilder: (_, _, _) => Container(
               color: AppUIConstants.background,
               child: Icon(
-                Icons.image_not_supported,
+                Icons.image_not_supported_rounded,
                 color: AppUIConstants.textTertiary,
               ),
             ),
@@ -500,7 +500,7 @@ class _EmptyPhotosCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    Icons.add_photo_alternate_outlined,
+                    Icons.add_photo_alternate_rounded,
                     color: AppUIConstants.primary,
                     size: 24,
                   ),

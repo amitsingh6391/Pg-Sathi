@@ -74,7 +74,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
                       ),
                     ),
                     child: const Icon(
-                      Icons.analytics_outlined,
+                      Icons.analytics_rounded,
                       size: 20,
                       color: AppUIConstants.primaryLight,
                     ),
@@ -154,12 +154,12 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
           spacing: 10,
           children: [
             PremiumStatTile(
-              icon: Icons.visibility_outlined,
+              icon: Icons.visibility_rounded,
               value: a.viewCount.toString(),
               label: 'Views',
             ),
             PremiumStatTile(
-              icon: Icons.touch_app_outlined,
+              icon: Icons.touch_app_rounded,
               value: a.clickCount.toString(),
               label: 'Clicks',
             ),

@@ -136,7 +136,7 @@ class _OwnerNoticesViewState extends State<_OwnerNoticesView>
         onPressed: _createNotice,
         backgroundColor: AppUIConstants.primary,
         elevation: 4,
-        icon: const Icon(Icons.add, color: Colors.white),
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: const Text(
           'New Notice',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),

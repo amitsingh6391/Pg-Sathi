@@ -228,7 +228,7 @@ class _AdminOwnersDetailsScreenState extends State<AdminOwnersDetailsScreen> {
         content: Row(
           children: [
             Icon(
-              isError ? Icons.error_outline : Icons.check_circle,
+              isError ? Icons.error_outline_rounded : Icons.check_circle_rounded,
               color: Colors.white,
               size: 20,
             ),
@@ -320,7 +320,7 @@ class _AdminOwnersDetailsScreenState extends State<AdminOwnersDetailsScreen> {
     if (owners.isEmpty) {
       final searching = _searchQuery.isNotEmpty;
       return AdminEmptyState(
-        icon: searching ? Icons.search_off_rounded : Icons.groups_outlined,
+        icon: searching ? Icons.search_off_rounded : Icons.groups_rounded,
         title: searching ? 'No owners match your search' : 'No owners found',
         message: searching
             ? 'Try a different name, phone or email'

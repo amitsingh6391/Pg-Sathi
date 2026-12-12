@@ -111,7 +111,7 @@ class _ComparisonChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isPositive ? Icons.arrow_upward : Icons.arrow_downward,
+            isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
             size: 10,
             color: color,
           ),

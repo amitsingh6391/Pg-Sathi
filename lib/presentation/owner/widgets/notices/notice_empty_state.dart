@@ -18,7 +18,7 @@ class NoticeEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, title, subtitle) = switch (kind) {
       NoticeEmptyKind.active => (
-        Icons.campaign_outlined,
+        Icons.campaign_rounded,
         'No live notices',
         'Share updates, holidays or rules with your tenants.',
       ),

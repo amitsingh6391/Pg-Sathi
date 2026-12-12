@@ -52,8 +52,7 @@ void main() {
         (i) => Membership(
           id: 'membership_$i',
           libraryId: testLibraryId,
-          assignedSeatId: 'seat_$i',
-          slotId: 'slot_$i',
+          bedId: 'seat_$i',
           phoneNumber: '123456789$i',
           startDate: DateTime.now(),
           endDate: DateTime.now().add(const Duration(days: 30)),

@@ -92,7 +92,7 @@ class _AdminDashboardView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      Icons.error_outline,
+                      Icons.error_outline_rounded,
                       size: 48,
                       color: AppUIConstants.error,
                     ),

@@ -2,30 +2,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection_container.dart';
-import '../../../../domain/entities/custom_slot.dart';
 import '../../../../domain/entities/library.dart';
 import '../../../../domain/entities/membership.dart';
 import '../../../../domain/repositories/user_repository.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 import 'package:pg_manager/presentation/core/app_ui_constants.dart';
+import '../../cubit/occupied_seats_state.dart';
+import '../room_setup/room_setup_widgets.dart';
+import '../sheet_chrome.dart';
 
 /// Bottom sheet for editing tenant stay details (bed, dates, etc.).
 class EditMembershipBottomSheet extends StatefulWidget {
   const EditMembershipBottomSheet({
     super.key,
-    required this.seatInfo,
+    required this.bedInfo,
     required this.library,
-    required this.customSlots,
-    required this.availableSeats,
+    required this.bedChoices,
     required this.onUpdate,
   });
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
   final Library library;
-  final List<CustomSlot> customSlots;
-  final List<String> availableSeats;
+
+  /// Beds the stay can move to, including the current bed.
+  final List<BedChoice> bedChoices;
   final Future<void> Function({
-    String? newSeatId,
+    String? newBedId,
     DateTime? newStartDate,
     DateTime? newEndDate,
     String? newStudentName,
@@ -38,7 +40,7 @@ class EditMembershipBottomSheet extends StatefulWidget {
 }
 
 class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
-  late String? _selectedSeatId;
+  late String? _selectedBedId;
   late DateTime _startDate;
   late DateTime _endDate;
   late TextEditingController _nameController;
@@ -48,14 +50,14 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
   @override
   void initState() {
     super.initState();
-    final membership = widget.seatInfo.membership;
-    _selectedSeatId = widget.seatInfo.seatId;
+    final membership = widget.bedInfo.membership;
+    _selectedBedId = widget.bedInfo.membership.bedId;
     _startDate = membership.startDate;
     // Auto-calculate end date based on plan
     _endDate = _calculateEndDate(_startDate, membership);
 
     // Initialize name controller with current value
-    _nameController = TextEditingController(text: widget.seatInfo.displayName);
+    _nameController = TextEditingController(text: widget.bedInfo.displayName);
 
     // Fetch latest user info if available
     _fetchLatestUserInfo();
@@ -70,7 +72,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
   /// Fetches the latest user info from User repository if userId is available.
   /// This ensures we show the current username even if user updated their profile.
   Future<void> _fetchLatestUserInfo() async {
-    final membership = widget.seatInfo.membership;
+    final membership = widget.bedInfo.membership;
 
     // Only fetch if we have a userId (registered user)
     if (membership.userId == null || membership.userId!.isEmpty) {
@@ -137,7 +139,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
       setState(() {
         _startDate = picked;
         // Auto-calculate end date based on plan
-        _endDate = _calculateEndDate(_startDate, widget.seatInfo.membership);
+        _endDate = _calculateEndDate(_startDate, widget.bedInfo.membership);
       });
     }
   }
@@ -161,16 +163,16 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
 
     try {
       await widget.onUpdate(
-        newSeatId: _selectedSeatId != widget.seatInfo.seatId
-            ? _selectedSeatId
+        newBedId: _selectedBedId != widget.bedInfo.membership.bedId
+            ? _selectedBedId
             : null,
-        newStartDate: _startDate != widget.seatInfo.membership.startDate
+        newStartDate: _startDate != widget.bedInfo.membership.startDate
             ? _startDate
             : null,
-        newEndDate: _endDate != widget.seatInfo.membership.endDate
+        newEndDate: _endDate != widget.bedInfo.membership.endDate
             ? _endDate
             : null,
-        newStudentName: name != widget.seatInfo.displayName ? name : null,
+        newStudentName: name != widget.bedInfo.displayName ? name : null,
       );
 
       if (mounted) {
@@ -199,23 +201,15 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
   }
 
   bool get _hasChanges {
-    return _selectedSeatId != widget.seatInfo.seatId ||
-        _startDate != widget.seatInfo.membership.startDate ||
-        _endDate != widget.seatInfo.membership.endDate ||
-        _nameController.text.trim() != widget.seatInfo.displayName;
+    return _selectedBedId != widget.bedInfo.membership.bedId ||
+        _startDate != widget.bedInfo.membership.startDate ||
+        _endDate != widget.bedInfo.membership.endDate ||
+        _nameController.text.trim() != widget.bedInfo.displayName;
   }
 
   @override
   Widget build(BuildContext context) {
-    final membership = widget.seatInfo.membership;
-    final slotName = membership.slotId != null
-        ? widget.customSlots
-              .firstWhere(
-                (s) => s.id == membership.slotId,
-                orElse: () => widget.customSlots.first,
-              )
-              .name
-        : membership.slot?.displayName ?? 'N/A';
+    final membership = widget.bedInfo.membership;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -229,15 +223,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
         child: Column(
           children: [
             // Handle bar
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppUIConstants.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            SheetHandle(margin: const EdgeInsets.only(top: 12)),
 
             // Header - Compact
             Padding(
@@ -258,7 +244,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          widget.seatInfo.displayName,
+                          widget.bedInfo.displayName,
                           style: TextStyle(
                             fontSize: 13,
                             color: AppUIConstants.textSecondary,
@@ -290,7 +276,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Current Info - Compact Horizontal Layout
-                    _buildCompactCurrentInfo(membership, slotName),
+                    _buildCompactCurrentInfo(membership),
 
                     const SizedBox(height: 16),
 
@@ -410,12 +396,12 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    widget.seatInfo.membership.hasCustomDuration
+                                    widget.bedInfo.membership.hasCustomDuration
                                         ? widget
-                                              .seatInfo
+                                              .bedInfo
                                               .membership
                                               .planDisplayLabel
-                                        : 'Based on ${widget.seatInfo.membership.plan.displayLabel} stay',
+                                        : 'Based on ${widget.bedInfo.membership.plan.displayLabel} stay',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppUIConstants.textSecondary,
@@ -436,7 +422,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
                     // Bed Selection Section
                     _buildSection(
                       title: 'Change Bed',
-                      children: [_buildSeatSelector()],
+                      children: [_buildBedSelector()],
                     ),
 
                     const SizedBox(height: 20),
@@ -529,7 +515,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
     );
   }
 
-  Widget _buildCompactCurrentInfo(Membership membership, String slotName) {
+  Widget _buildCompactCurrentInfo(Membership membership) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -543,15 +529,17 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
             child: _buildCompactInfoItem(
               icon: Icons.bed_rounded,
               label: 'Bed',
-              value: widget.seatInfo.seatId,
+              value: widget.bedInfo.bedLabel,
             ),
           ),
           Container(width: 1, height: 30, color: AppUIConstants.border),
           Expanded(
             child: _buildCompactInfoItem(
-              icon: Icons.meeting_room_rounded,
-              label: 'Plan',
-              value: slotName,
+              icon: Icons.currency_rupee_rounded,
+              label: 'Rent',
+              value: membership.monthlyRent == null
+                  ? 'N/A'
+                  : '${formatRupees(membership.monthlyRent!)}/mo',
             ),
           ),
           Container(width: 1, height: 30, color: AppUIConstants.border),
@@ -634,8 +622,8 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
     );
   }
 
-  Widget _buildSeatSelector() {
-    if (widget.availableSeats.isEmpty) {
+  Widget _buildBedSelector() {
+    if (widget.bedChoices.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
@@ -648,7 +636,7 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.bed_outlined,
+                Icons.bed_rounded,
                 color: AppUIConstants.textTertiary,
                 size: 20,
               ),
@@ -666,26 +654,26 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
       );
     }
 
-    // Compact grid layout (5 columns, smaller items)
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 5,
-        crossAxisSpacing: 6,
-        mainAxisSpacing: 6,
-        childAspectRatio: 1.1,
+        crossAxisCount: 3,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 2.2,
       ),
-      itemCount: widget.availableSeats.length,
+      itemCount: widget.bedChoices.length,
       itemBuilder: (context, index) {
-        final seatId = widget.availableSeats[index];
-        final isSelected = _selectedSeatId == seatId;
-        final isCurrent = seatId == widget.seatInfo.seatId;
+        final choice = widget.bedChoices[index];
+        final isSelected = _selectedBedId == choice.bedId;
+        final isCurrent = choice.bedId == widget.bedInfo.membership.bedId;
 
         return InkWell(
-          onTap: () => setState(() => _selectedSeatId = seatId),
+          onTap: () => setState(() => _selectedBedId = choice.bedId),
           borderRadius: BorderRadius.circular(8),
           child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               color: isSelected
                   ? AppUIConstants.primary
@@ -705,17 +693,10 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (isCurrent)
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 12,
-                      color: isSelected
-                          ? Colors.white
-                          : AppUIConstants.textSecondary,
-                    ),
-                  if (isCurrent) const SizedBox(height: 2),
                   Text(
-                    seatId,
+                    choice.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -724,6 +705,16 @@ class _EditMembershipBottomSheetState extends State<EditMembershipBottomSheet> {
                           : AppUIConstants.textPrimary,
                     ),
                   ),
+                  if (choice.monthlyRent != null)
+                    Text(
+                      '${formatRupees(choice.monthlyRent!)}/mo',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: isSelected
+                            ? Colors.white.withValues(alpha: 0.85)
+                            : AppUIConstants.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),

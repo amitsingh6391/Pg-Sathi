@@ -5,18 +5,13 @@ import '../core/core.dart';
 import '../entities/library.dart';
 import '../failures/library_failures.dart';
 import '../repositories/library_repository.dart';
-import '../repositories/seat_repository.dart';
 
-/// Use case for creating a library.
-/// Also creates seat records for the library capacity.
+/// Use case for creating a library. Rooms and beds are set up separately
+/// through the room setup flow.
 class CreateLibrary implements UseCase<Library, CreateLibraryParams> {
-  const CreateLibrary({
-    required this.libraryRepository,
-    required this.seatRepository,
-  });
+  const CreateLibrary({required this.libraryRepository});
 
   final LibraryRepository libraryRepository;
-  final SeatRepository seatRepository;
 
   @override
   Future<Either<Failure, Library>> call(CreateLibraryParams params) async {
@@ -37,21 +32,10 @@ class CreateLibrary implements UseCase<Library, CreateLibraryParams> {
     // Create the library
     final createResult = await libraryRepository.createLibrary(libraryToCreate);
 
-    return createResult.fold((failure) => Left(failure), (
-      createdLibrary,
-    ) async {
-      // Create seat records for the library
-      final seatsResult = await seatRepository.createSeats(
-        libraryId: createdLibrary.id,
-        count: library.capacity,
-      );
-
-      return seatsResult.fold(
-        // If seat creation fails, still return the library but log the error
-        (failure) => Right(createdLibrary),
-        (seats) => Right(createdLibrary),
-      );
-    });
+    return createResult.fold(
+      (failure) => Left(failure),
+      (createdLibrary) => Right(createdLibrary),
+    );
   }
 }
 

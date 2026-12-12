@@ -34,7 +34,7 @@ class NoticeWhatsAppToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NoticeSwitchRow(
-      icon: Icons.chat_outlined,
+      icon: Icons.chat_rounded,
       iconColor: AppUIConstants.success,
       title: 'WhatsApp message',
       subtitle: _subtitle,

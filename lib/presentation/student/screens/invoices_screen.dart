@@ -546,10 +546,7 @@ class _InvoiceCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _MetaChip(
-                icon: Icons.bed_rounded,
-                label: 'Bed ${invoice.seatNumber}',
-              ),
+              _MetaChip(icon: Icons.bed_rounded, label: invoice.bedLabel),
               _MetaChip(
                 icon: Icons.calendar_today_rounded,
                 label: dateFormat.format(invoice.paymentDate),

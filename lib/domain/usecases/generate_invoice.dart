@@ -8,12 +8,10 @@ import '../core/core.dart';
 import '../entities/invoice.dart';
 import '../entities/library.dart';
 import '../entities/membership.dart';
-import '../entities/slot.dart';
 import '../entities/user.dart';
 import '../repositories/invoice_repository.dart';
 import '../repositories/library_repository.dart';
 import '../repositories/membership_repository.dart';
-import '../repositories/slot_repository.dart';
 import '../repositories/user_repository.dart';
 
 /// Use case for generating an invoice after successful payment.
@@ -24,7 +22,6 @@ class GenerateInvoice implements UseCase<Invoice, GenerateInvoiceParams> {
     required this.membershipRepository,
     required this.libraryRepository,
     required this.userRepository,
-    required this.slotRepository,
     required this.analyticsService,
   });
 
@@ -32,7 +29,6 @@ class GenerateInvoice implements UseCase<Invoice, GenerateInvoiceParams> {
   final MembershipRepository membershipRepository;
   final LibraryRepository libraryRepository;
   final UserRepository userRepository;
-  final SlotRepository slotRepository;
   final AnalyticsService analyticsService;
 
   @override
@@ -143,51 +139,39 @@ class GenerateInvoice implements UseCase<Invoice, GenerateInvoiceParams> {
       return invoiceNumberResult.fold((failure) => Left(failure), (
         invoiceNumber,
       ) async {
-        // Get session timing and slot name (async - fetches custom slot if needed)
-        final slotInfoResult = await _getSlotInfo(
-          membership.slotId,
-          membership.slot,
-          library.id,
+        // Create invoice
+        final invoice = _createInvoice(
+          membership: membership,
+          library: library,
+          student: student,
+          owner: owner,
+          invoiceNumber: invoiceNumber,
+          billingMonth: billingMonth,
+          paymentId: paymentId,
+          paymentDate: paymentDate,
+          amountPaid: amountPaid,
+          currency: currency,
         );
-        return slotInfoResult.fold((failure) => Left(failure), (
-          slotInfo,
-        ) async {
-          // Create invoice
-          final invoice = _createInvoice(
-            membership: membership,
-            library: library,
-            student: student,
-            owner: owner,
-            invoiceNumber: invoiceNumber,
-            billingMonth: billingMonth,
-            paymentId: paymentId,
-            paymentDate: paymentDate,
-            amountPaid: amountPaid,
-            currency: currency,
-            slotName: slotInfo['name']!,
-            sessionTiming: slotInfo['timing']!,
-          );
 
-          // Save invoice
-          final result = await invoiceRepository.createInvoice(invoice);
+        // Save invoice
+        final result = await invoiceRepository.createInvoice(invoice);
 
-          // Track invoice generation on success
-          result.fold(
-            (_) => null, // Don't track on failure
-            (savedInvoice) => analyticsService.trackInvoiceGenerated(
-              invoiceId: savedInvoice.id,
-              invoiceType: _getInvoiceType(membership, amountPaid),
-              amount: amountPaid,
-              additionalParams: {
-                'billing_month': billingMonth,
-                'plan_type': membership.plan.name,
-                'payment_method': membership.paymentMethod?.name ?? 'unknown',
-              },
-            ),
-          );
+        // Track invoice generation on success
+        result.fold(
+          (_) => null, // Don't track on failure
+          (savedInvoice) => analyticsService.trackInvoiceGenerated(
+            invoiceId: savedInvoice.id,
+            invoiceType: _getInvoiceType(membership, amountPaid),
+            amount: amountPaid,
+            additionalParams: {
+              'billing_month': billingMonth,
+              'plan_type': membership.plan.name,
+              'payment_method': membership.paymentMethod?.name ?? 'unknown',
+            },
+          ),
+        );
 
-          return result;
-        });
+        return result;
       });
     });
   }
@@ -207,8 +191,6 @@ class GenerateInvoice implements UseCase<Invoice, GenerateInvoiceParams> {
     required DateTime paymentDate,
     required double amountPaid,
     required String currency,
-    required String slotName,
-    required String sessionTiming,
   }) {
     return Invoice(
       id: const Uuid().v4(),
@@ -227,10 +209,7 @@ class GenerateInvoice implements UseCase<Invoice, GenerateInvoiceParams> {
       studentName: student.name.isNotEmpty ? student.name : student.displayName,
       studentPhone: student.phone,
       membershipId: membership.id,
-      seatNumber: membership.assignedSeatId ?? 'N/A',
-      slotName: slotName, // Custom slot name or Morning/Evening
-      slot: membership.slot ?? Slot.morning, // Keep for backward compatibility
-      sessionTiming: sessionTiming,
+      bedLabel: membership.bedLabel ?? 'Not assigned',
       billingMonth: billingMonth,
       amountPaid: amountPaid,
       currency: currency,
@@ -239,43 +218,6 @@ class GenerateInvoice implements UseCase<Invoice, GenerateInvoiceParams> {
       generatedAt: DateTime.now(),
       expiryDate: membership.endDate,
     );
-  }
-
-  Future<Either<Failure, Map<String, String>>> _getSlotInfo(
-    String? slotId,
-    Slot? legacySlot,
-    String libraryId,
-  ) async {
-    // If custom slot ID is provided, fetch the slot and use its name and display time
-    if (slotId != null && slotId.isNotEmpty) {
-      final slotResult = await slotRepository.getSlotById(libraryId, slotId);
-      return slotResult.fold((failure) => Left(failure), (slot) {
-        if (slot != null) {
-          return Right({'name': slot.name, 'timing': slot.displayTime});
-        }
-        // Fallback if slot not found
-        return const Right({'name': 'Custom Slot', 'timing': 'Not assigned'});
-      });
-    }
-
-    // For legacy slots, use predefined timing
-    if (legacySlot != null) {
-      switch (legacySlot) {
-        case Slot.morning:
-          return const Right({
-            'name': 'Morning',
-            'timing': '6:00 AM – 2:00 PM',
-          });
-        case Slot.evening:
-          return const Right({
-            'name': 'Evening',
-            'timing': '2:00 PM – 10:00 PM',
-          });
-      }
-    }
-
-    // Fallback if no slot information
-    return const Right({'name': 'Not assigned', 'timing': 'Not assigned'});
   }
 
   /// Determines invoice type based on payment details.

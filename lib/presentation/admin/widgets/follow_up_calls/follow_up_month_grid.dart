@@ -37,7 +37,7 @@ class FollowUpMonthGrid extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(Icons.chevron_left_rounded),
                 onPressed: () =>
                     onMonthChanged(DateTime(month.year, month.month - 1)),
               ),
@@ -52,7 +52,7 @@ class FollowUpMonthGrid extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(Icons.chevron_right_rounded),
                 onPressed: () =>
                     onMonthChanged(DateTime(month.year, month.month + 1)),
               ),

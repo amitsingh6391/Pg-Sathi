@@ -97,7 +97,7 @@ class _RevenueCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
-                        Icons.account_balance_wallet_outlined,
+                        Icons.account_balance_wallet_rounded,
                         color: AppUIConstants.primary,
                         size: 20,
                       ),
@@ -131,7 +131,7 @@ class _RevenueCard extends StatelessWidget {
                         amount: indianRupeeCurrencyFormat.format(
                           analytics.todayEarnings,
                         ),
-                        icon: Icons.today_outlined,
+                        icon: Icons.today_rounded,
                       ),
                     ),
                     Container(
@@ -145,7 +145,7 @@ class _RevenueCard extends StatelessWidget {
                         amount: indianRupeeCurrencyFormat.format(
                           analytics.monthEarnings,
                         ),
-                        icon: Icons.calendar_month_outlined,
+                        icon: Icons.calendar_month_rounded,
                         isPrimary: true,
                       ),
                     ),
@@ -229,7 +229,7 @@ class _RevenueCard extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.pending_actions_outlined,
+                        Icons.pending_actions_rounded,
                         size: 18,
                         color: AppUIConstants.warning,
                       ),
@@ -278,7 +278,7 @@ class _RevenueCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Icon(
-                        Icons.arrow_forward_ios,
+                        Icons.arrow_forward_ios_rounded,
                         size: 12,
                         color: AppUIConstants.primary,
                       ),
@@ -409,7 +409,7 @@ class _PendingBadge extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 2),
-            Icon(Icons.chevron_right, size: 14, color: AppUIConstants.warning),
+            Icon(Icons.chevron_right_rounded, size: 14, color: AppUIConstants.warning),
           ],
         ),
       ),
@@ -454,7 +454,7 @@ class _ErrorCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.error_outline, color: AppUIConstants.error, size: 32),
+          Icon(Icons.error_outline_rounded, color: AppUIConstants.error, size: 32),
           const SizedBox(height: 8),
           Text(message, style: AppUIConstants.bodySm),
           const SizedBox(height: 8),

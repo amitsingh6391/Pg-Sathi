@@ -346,7 +346,7 @@ class _LibraryTile extends StatelessWidget {
                   ),
                   child: isSelected
                       ? const Icon(
-                          Icons.check,
+                          Icons.check_rounded,
                           size: 14,
                           color: AppUIConstants.background,
                         )

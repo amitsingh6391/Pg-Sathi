@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/membership.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/entities/payment_breakdown.dart';
-import '../../domain/entities/slot.dart';
 import '../models/membership_dto.dart';
 
 /// Mapper for Membership entity <-> MembershipDto conversion.
@@ -21,9 +20,10 @@ class MembershipMapper {
       endDate: dto.endDate.toDate(),
       status: _parseStatus(dto.status),
       phoneNumber: dto.phoneNumber,
-      assignedSeatId: dto.assignedSeatId,
-      slot: Slot.fromString(dto.slot),
-      slotId: dto.slotId,
+      roomId: dto.roomId,
+      bedId: dto.bedId,
+      bedLabel: dto.bedLabel,
+      monthlyRent: dto.monthlyRent,
       createdAt: dto.createdAt?.toDate(),
       paymentMethod: _parsePaymentMode(dto.paymentMethod),
       paymentStatus: _parsePaymentStatus(dto.paymentStatus),
@@ -32,6 +32,9 @@ class MembershipMapper {
       assignedByOwner: dto.assignedByOwner ?? false,
       customDurationDays: dto.customDurationDays,
       customDurationMonths: dto.customDurationMonths,
+      cancelledAt: dto.cancelledAt?.toDate(),
+      cancelledBedId: dto.cancelledBedId,
+      cancelledBedLabel: dto.cancelledBedLabel,
     );
   }
 
@@ -46,9 +49,10 @@ class MembershipMapper {
       endDate: Timestamp.fromDate(entity.endDate),
       status: entity.status.name,
       phoneNumber: entity.phoneNumber,
-      assignedSeatId: entity.assignedSeatId,
-      slot: entity.slot?.name,
-      slotId: entity.slotId,
+      roomId: entity.roomId,
+      bedId: entity.bedId,
+      bedLabel: entity.bedLabel,
+      monthlyRent: entity.monthlyRent,
       createdAt: entity.createdAt != null
           ? Timestamp.fromDate(entity.createdAt!)
           : null,
@@ -59,6 +63,11 @@ class MembershipMapper {
       assignedByOwner: entity.assignedByOwner,
       customDurationDays: entity.customDurationDays,
       customDurationMonths: entity.customDurationMonths,
+      cancelledAt: entity.cancelledAt != null
+          ? Timestamp.fromDate(entity.cancelledAt!)
+          : null,
+      cancelledBedId: entity.cancelledBedId,
+      cancelledBedLabel: entity.cancelledBedLabel,
     );
   }
 

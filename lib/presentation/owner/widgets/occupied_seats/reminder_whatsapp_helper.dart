@@ -1,7 +1,7 @@
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 import '../../../../domain/entities/library.dart';
 
-/// Helper utility for building WhatsApp URLs from OccupiedSeatInfo.
+/// Helper utility for building WhatsApp URLs from OccupiedBedInfo.
 class ReminderWhatsAppHelper {
   /// Formats phone number for WhatsApp (with country code, no +).
   static String formatPhoneForWhatsApp(String? phone) {
@@ -31,12 +31,12 @@ class ReminderWhatsAppHelper {
 
   /// Generates reminder message based on tenant stay info and reminder type.
   static String generateReminderMessage({
-    required OccupiedSeatInfo seatInfo,
+    required OccupiedBedInfo bedInfo,
     required Library library,
     required ReminderType type,
     double? amount,
   }) {
-    final tenantName = seatInfo.displayName;
+    final tenantName = bedInfo.displayName;
     final pgName = library.name;
 
     switch (type) {
@@ -59,11 +59,11 @@ Please complete the payment to keep your stay active.
 Thank you!''';
 
       case ReminderType.expiry:
-        final daysRemaining = seatInfo.daysRemaining;
-        final endDate = seatInfo.membership.endDate;
+        final daysRemaining = bedInfo.daysRemaining;
+        final endDate = bedInfo.membership.endDate;
         final formattedDate = '${endDate.day}/${endDate.month}/${endDate.year}';
 
-        if (seatInfo.isExpired) {
+        if (bedInfo.isExpired) {
           return '''Hi $tenantName,
 
 Your stay at *$pgName* expired on *$formattedDate*.
@@ -101,7 +101,7 @@ Thank you!''';
 
   /// Full reminder text, with the owner's UPI ID added when one is set.
   static String buildReminderMessage({
-    required OccupiedSeatInfo seatInfo,
+    required OccupiedBedInfo bedInfo,
     required Library library,
     required ReminderType type,
     double? amount,
@@ -110,7 +110,7 @@ Thank you!''';
     final base = customMessage?.trim().isNotEmpty == true
         ? customMessage!
         : generateReminderMessage(
-            seatInfo: seatInfo,
+            bedInfo: bedInfo,
             library: library,
             type: type,
             amount: amount,
@@ -122,17 +122,17 @@ Thank you!''';
 
   /// Builds complete WhatsApp URL for reminder.
   static String? buildReminderWhatsAppUrl({
-    required OccupiedSeatInfo seatInfo,
+    required OccupiedBedInfo bedInfo,
     required Library library,
     required ReminderType type,
     double? amount,
     String? customMessage,
   }) {
-    final phone = seatInfo.studentPhone ?? seatInfo.membership.phoneNumber;
+    final phone = bedInfo.studentPhone ?? bedInfo.membership.phoneNumber;
     if (phone.isEmpty) return null;
 
     final message = buildReminderMessage(
-      seatInfo: seatInfo,
+      bedInfo: bedInfo,
       library: library,
       type: type,
       amount: amount,

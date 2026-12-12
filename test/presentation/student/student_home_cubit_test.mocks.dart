@@ -3,28 +3,26 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i9;
+import 'dart:async' as _i8;
 
-import 'package:dartz/dartz.dart' as _i5;
+import 'package:dartz/dartz.dart' as _i4;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:pg_manager/domain/core/core.dart' as _i10;
-import 'package:pg_manager/domain/entities/membership.dart' as _i12;
-import 'package:pg_manager/domain/entities/slot.dart' as _i15;
-import 'package:pg_manager/domain/entities/student_document.dart' as _i18;
-import 'package:pg_manager/domain/entities/user.dart' as _i14;
-import 'package:pg_manager/domain/repositories/auth_repository.dart' as _i13;
-import 'package:pg_manager/domain/repositories/invoice_repository.dart' as _i6;
+import 'package:pg_manager/domain/core/core.dart' as _i9;
+import 'package:pg_manager/domain/entities/membership.dart' as _i11;
+import 'package:pg_manager/domain/entities/student_document.dart' as _i16;
+import 'package:pg_manager/domain/entities/user.dart' as _i13;
+import 'package:pg_manager/domain/repositories/auth_repository.dart' as _i12;
+import 'package:pg_manager/domain/repositories/invoice_repository.dart' as _i5;
 import 'package:pg_manager/domain/repositories/library_repository.dart' as _i3;
 import 'package:pg_manager/domain/repositories/membership_repository.dart'
     as _i2;
-import 'package:pg_manager/domain/repositories/slot_repository.dart' as _i4;
 import 'package:pg_manager/domain/repositories/student_document_repository.dart'
-    as _i7;
-import 'package:pg_manager/domain/repositories/user_repository.dart' as _i16;
-import 'package:pg_manager/domain/usecases/get_student_documents.dart' as _i17;
-import 'package:pg_manager/domain/usecases/get_student_memberships.dart' as _i8;
+    as _i6;
+import 'package:pg_manager/domain/repositories/user_repository.dart' as _i14;
+import 'package:pg_manager/domain/usecases/get_student_documents.dart' as _i15;
+import 'package:pg_manager/domain/usecases/get_student_memberships.dart' as _i7;
 import 'package:pg_manager/domain/usecases/sync_memberships_on_login.dart'
-    as _i11;
+    as _i10;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -54,26 +52,20 @@ class _FakeLibraryRepository_1 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeSlotRepository_2 extends _i1.SmartFake
-    implements _i4.SlotRepository {
-  _FakeSlotRepository_2(Object parent, Invocation parentInvocation)
+class _FakeEither_2<L, R> extends _i1.SmartFake implements _i4.Either<L, R> {
+  _FakeEither_2(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeEither_3<L, R> extends _i1.SmartFake implements _i5.Either<L, R> {
-  _FakeEither_3(Object parent, Invocation parentInvocation)
+class _FakeInvoiceRepository_3 extends _i1.SmartFake
+    implements _i5.InvoiceRepository {
+  _FakeInvoiceRepository_3(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeInvoiceRepository_4 extends _i1.SmartFake
-    implements _i6.InvoiceRepository {
-  _FakeInvoiceRepository_4(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeStudentDocumentRepository_5 extends _i1.SmartFake
-    implements _i7.StudentDocumentRepository {
-  _FakeStudentDocumentRepository_5(Object parent, Invocation parentInvocation)
+class _FakeStudentDocumentRepository_4 extends _i1.SmartFake
+    implements _i6.StudentDocumentRepository {
+  _FakeStudentDocumentRepository_4(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -81,7 +73,7 @@ class _FakeStudentDocumentRepository_5 extends _i1.SmartFake
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockGetStudentMemberships extends _i1.Mock
-    implements _i8.GetStudentMemberships {
+    implements _i7.GetStudentMemberships {
   MockGetStudentMemberships() {
     _i1.throwOnMissingStub(this);
   }
@@ -109,34 +101,23 @@ class MockGetStudentMemberships extends _i1.Mock
           as _i3.LibraryRepository);
 
   @override
-  _i4.SlotRepository get slotRepository =>
-      (super.noSuchMethod(
-            Invocation.getter(#slotRepository),
-            returnValue: _FakeSlotRepository_2(
-              this,
-              Invocation.getter(#slotRepository),
-            ),
-          )
-          as _i4.SlotRepository);
-
-  @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i8.StudentMembershipInfo>>> call(
-    _i8.GetStudentMembershipsParams? params,
+  _i8.Future<_i4.Either<_i9.Failure, List<_i7.StudentMembershipInfo>>> call(
+    _i7.GetStudentMembershipsParams? params,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#call, [params]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i8.StudentMembershipInfo>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i7.StudentMembershipInfo>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i8.StudentMembershipInfo>>(
+                  _FakeEither_2<_i9.Failure, List<_i7.StudentMembershipInfo>>(
                     this,
                     Invocation.method(#call, [params]),
                   ),
                 ),
           )
-          as _i9.Future<
-            _i5.Either<_i10.Failure, List<_i8.StudentMembershipInfo>>
+          as _i8.Future<
+            _i4.Either<_i9.Failure, List<_i7.StudentMembershipInfo>>
           >);
 }
 
@@ -144,7 +125,7 @@ class MockGetStudentMemberships extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockSyncMembershipsOnLogin extends _i1.Mock
-    implements _i11.SyncMembershipsOnLogin {
+    implements _i10.SyncMembershipsOnLogin {
   MockSyncMembershipsOnLogin() {
     _i1.throwOnMissingStub(this);
   }
@@ -161,81 +142,81 @@ class MockSyncMembershipsOnLogin extends _i1.Mock
           as _i2.MembershipRepository);
 
   @override
-  _i6.InvoiceRepository get invoiceRepository =>
+  _i5.InvoiceRepository get invoiceRepository =>
       (super.noSuchMethod(
             Invocation.getter(#invoiceRepository),
-            returnValue: _FakeInvoiceRepository_4(
+            returnValue: _FakeInvoiceRepository_3(
               this,
               Invocation.getter(#invoiceRepository),
             ),
           )
-          as _i6.InvoiceRepository);
+          as _i5.InvoiceRepository);
 
   @override
-  _i7.StudentDocumentRepository get documentRepository =>
+  _i6.StudentDocumentRepository get documentRepository =>
       (super.noSuchMethod(
             Invocation.getter(#documentRepository),
-            returnValue: _FakeStudentDocumentRepository_5(
+            returnValue: _FakeStudentDocumentRepository_4(
               this,
               Invocation.getter(#documentRepository),
             ),
           )
-          as _i7.StudentDocumentRepository);
+          as _i6.StudentDocumentRepository);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>> call(
-    _i11.SyncMembershipsOnLoginParams? params,
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>> call(
+    _i10.SyncMembershipsOnLoginParams? params,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#call, [params]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#call, [params]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 }
 
 /// A class which mocks [AuthRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthRepository extends _i1.Mock implements _i13.AuthRepository {
+class MockAuthRepository extends _i1.Mock implements _i12.AuthRepository {
   MockAuthRepository() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i9.Stream<_i14.User?> get authStateChanges =>
+  _i8.Stream<_i13.User?> get authStateChanges =>
       (super.noSuchMethod(
             Invocation.getter(#authStateChanges),
-            returnValue: _i9.Stream<_i14.User?>.empty(),
+            returnValue: _i8.Stream<_i13.User?>.empty(),
           )
-          as _i9.Stream<_i14.User?>);
+          as _i8.Stream<_i13.User?>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, String>> sendOtp(String? phoneNumber) =>
+  _i8.Future<_i4.Either<_i9.Failure, String>> sendOtp(String? phoneNumber) =>
       (super.noSuchMethod(
             Invocation.method(#sendOtp, [phoneNumber]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, String>>.value(
-              _FakeEither_3<_i10.Failure, String>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, String>>.value(
+              _FakeEither_2<_i9.Failure, String>(
                 this,
                 Invocation.method(#sendOtp, [phoneNumber]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, String>>);
+          as _i8.Future<_i4.Either<_i9.Failure, String>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User>> verifyOtp({
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User>> verifyOtp({
     required String? verificationId,
     required String? otp,
     required String? deviceId,
-    required _i14.UserRole? role,
+    required _i13.UserRole? role,
     String? name,
   }) =>
       (super.noSuchMethod(
@@ -246,8 +227,8 @@ class MockAuthRepository extends _i1.Mock implements _i13.AuthRepository {
               #role: role,
               #name: name,
             }),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User>(
                 this,
                 Invocation.method(#verifyOtp, [], {
                   #verificationId: verificationId,
@@ -259,92 +240,92 @@ class MockAuthRepository extends _i1.Mock implements _i13.AuthRepository {
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User?>> getCurrentUser() =>
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User?>> getCurrentUser() =>
       (super.noSuchMethod(
             Invocation.method(#getCurrentUser, []),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User?>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User?>(
                 this,
                 Invocation.method(#getCurrentUser, []),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, void>> signOut() =>
+  _i8.Future<_i4.Either<_i9.Failure, void>> signOut() =>
       (super.noSuchMethod(
             Invocation.method(#signOut, []),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, void>>.value(
-              _FakeEither_3<_i10.Failure, void>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, void>>.value(
+              _FakeEither_2<_i9.Failure, void>(
                 this,
                 Invocation.method(#signOut, []),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, void>>);
+          as _i8.Future<_i4.Either<_i9.Failure, void>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, void>> deleteAccount() =>
+  _i8.Future<_i4.Either<_i9.Failure, void>> deleteAccount() =>
       (super.noSuchMethod(
             Invocation.method(#deleteAccount, []),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, void>>.value(
-              _FakeEither_3<_i10.Failure, void>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, void>>.value(
+              _FakeEither_2<_i9.Failure, void>(
                 this,
                 Invocation.method(#deleteAccount, []),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, void>>);
+          as _i8.Future<_i4.Either<_i9.Failure, void>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User?>> getUserByDeviceId(
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User?>> getUserByDeviceId(
     String? deviceId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getUserByDeviceId, [deviceId]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User?>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User?>(
                 this,
                 Invocation.method(#getUserByDeviceId, [deviceId]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User?>> getUserByPhone(
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User?>> getUserByPhone(
     String? phoneNumber,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getUserByPhone, [phoneNumber]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User?>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User?>(
                 this,
                 Invocation.method(#getUserByPhone, [phoneNumber]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, String>> getDeviceId() =>
+  _i8.Future<_i4.Either<_i9.Failure, String>> getDeviceId() =>
       (super.noSuchMethod(
             Invocation.method(#getDeviceId, []),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, String>>.value(
-              _FakeEither_3<_i10.Failure, String>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, String>>.value(
+              _FakeEither_2<_i9.Failure, String>(
                 this,
                 Invocation.method(#getDeviceId, []),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, String>>);
+          as _i8.Future<_i4.Either<_i9.Failure, String>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User>> updateUserProfile({
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User>> updateUserProfile({
     required String? userId,
     required String? name,
     String? avatarUrl,
@@ -363,8 +344,8 @@ class MockAuthRepository extends _i1.Mock implements _i13.AuthRepository {
               #address: address,
               #gender: gender,
             }),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User>(
                 this,
                 Invocation.method(#updateUserProfile, [], {
                   #userId: userId,
@@ -378,7 +359,7 @@ class MockAuthRepository extends _i1.Mock implements _i13.AuthRepository {
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User>>);
 }
 
 /// A class which mocks [MembershipRepository].
@@ -391,39 +372,39 @@ class MockMembershipRepository extends _i1.Mock
   }
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>> createMembership(
-    _i12.Membership? membership,
+  _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>> createMembership(
+    _i11.Membership? membership,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#createMembership, [membership]),
             returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>>.value(
-                  _FakeEither_3<_i10.Failure, _i12.Membership>(
+                _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>>.value(
+                  _FakeEither_2<_i9.Failure, _i11.Membership>(
                     this,
                     Invocation.method(#createMembership, [membership]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>> getMembershipById(
+  _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>> getMembershipById(
     String? membershipId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getMembershipById, [membershipId]),
             returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>>.value(
-                  _FakeEither_3<_i10.Failure, _i12.Membership>(
+                _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>>.value(
+                  _FakeEither_2<_i9.Failure, _i11.Membership>(
                     this,
                     Invocation.method(#getMembershipById, [membershipId]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>
+  _i8.Future<_i4.Either<_i9.Failure, _i11.Membership?>>
   getActiveMembershipByUserAndLibrary({
     required String? userId,
     required String? libraryId,
@@ -434,8 +415,8 @@ class MockMembershipRepository extends _i1.Mock
               #libraryId: libraryId,
             }),
             returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>.value(
-                  _FakeEither_3<_i10.Failure, _i12.Membership?>(
+                _i8.Future<_i4.Either<_i9.Failure, _i11.Membership?>>.value(
+                  _FakeEither_2<_i9.Failure, _i11.Membership?>(
                     this,
                     Invocation.method(
                       #getActiveMembershipByUserAndLibrary,
@@ -445,37 +426,10 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i11.Membership?>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>
-  getActiveMembershipByUserLibraryAndSlot({
-    required String? userId,
-    required String? libraryId,
-    required _i15.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getActiveMembershipByUserLibraryAndSlot, [], {
-              #userId: userId,
-              #libraryId: libraryId,
-              #slot: slot,
-            }),
-            returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>.value(
-                  _FakeEither_3<_i10.Failure, _i12.Membership?>(
-                    this,
-                    Invocation.method(
-                      #getActiveMembershipByUserLibraryAndSlot,
-                      [],
-                      {#userId: userId, #libraryId: libraryId, #slot: slot},
-                    ),
-                  ),
-                ),
-          )
-          as _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>);
-
-  @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getActiveMembershipsByUserAndLibrary({
     required String? userId,
     required String? libraryId,
@@ -486,10 +440,10 @@ class MockMembershipRepository extends _i1.Mock
               #libraryId: libraryId,
             }),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(
                       #getActiveMembershipsByUserAndLibrary,
@@ -499,52 +453,52 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getMembershipsByUserId(String? userId) =>
       (super.noSuchMethod(
             Invocation.method(#getMembershipsByUserId, [userId]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getMembershipsByUserId, [userId]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getMembershipsByLibraryId(String? libraryId) =>
       (super.noSuchMethod(
             Invocation.method(#getMembershipsByLibraryId, [libraryId]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getMembershipsByLibraryId, [libraryId]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getActiveMembershipsForLibrary(String? libraryId) =>
       (super.noSuchMethod(
             Invocation.method(#getActiveMembershipsForLibrary, [libraryId]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getActiveMembershipsForLibrary, [
                       libraryId,
@@ -552,20 +506,20 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getActiveAndReservedMembershipsForLibrary(String? libraryId) =>
       (super.noSuchMethod(
             Invocation.method(#getActiveAndReservedMembershipsForLibrary, [
               libraryId,
             ]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(
                       #getActiveAndReservedMembershipsForLibrary,
@@ -574,148 +528,70 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
-  getExpiredMembershipsWithSeatsForLibrary({
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
+  getExpiredMembershipsWithBedsForLibrary({
     required String? libraryId,
     required DateTime? currentDate,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#getExpiredMembershipsWithSeatsForLibrary, [], {
+            Invocation.method(#getExpiredMembershipsWithBedsForLibrary, [], {
               #libraryId: libraryId,
               #currentDate: currentDate,
             }),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(
-                      #getExpiredMembershipsWithSeatsForLibrary,
+                      #getExpiredMembershipsWithBedsForLibrary,
                       [],
                       {#libraryId: libraryId, #currentDate: currentDate},
                     ),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, bool>> isSeatSlotOccupied({
-    required String? libraryId,
-    required String? seatId,
-    required _i15.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#isSeatSlotOccupied, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-              #slot: slot,
-            }),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, bool>>.value(
-              _FakeEither_3<_i10.Failure, bool>(
-                this,
-                Invocation.method(#isSeatSlotOccupied, [], {
-                  #libraryId: libraryId,
-                  #seatId: seatId,
-                  #slot: slot,
-                }),
-              ),
-            ),
-          )
-          as _i9.Future<_i5.Either<_i10.Failure, bool>>);
-
-  @override
-  _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>
-  getMembershipBySeatAndSlot({
-    required String? libraryId,
-    required String? seatId,
-    required _i15.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getMembershipBySeatAndSlot, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-              #slot: slot,
-            }),
-            returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>.value(
-                  _FakeEither_3<_i10.Failure, _i12.Membership?>(
-                    this,
-                    Invocation.method(#getMembershipBySeatAndSlot, [], {
-                      #libraryId: libraryId,
-                      #seatId: seatId,
-                      #slot: slot,
-                    }),
-                  ),
-                ),
-          )
-          as _i9.Future<_i5.Either<_i10.Failure, _i12.Membership?>>);
-
-  @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
-  getMembershipsBySeatId({
-    required String? libraryId,
-    required String? seatId,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getMembershipsBySeatId, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-            }),
-            returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
-                >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
-                    this,
-                    Invocation.method(#getMembershipsBySeatId, [], {
-                      #libraryId: libraryId,
-                      #seatId: seatId,
-                    }),
-                  ),
-                ),
-          )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
-
-  @override
-  _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>> updateMembership(
-    _i12.Membership? membership,
+  _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>> updateMembership(
+    _i11.Membership? membership,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#updateMembership, [membership]),
             returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>>.value(
-                  _FakeEither_3<_i10.Failure, _i12.Membership>(
+                _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>>.value(
+                  _FakeEither_2<_i9.Failure, _i11.Membership>(
                     this,
                     Invocation.method(#updateMembership, [membership]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i12.Membership>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i11.Membership>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getExpiredMemberships(DateTime? currentDate) =>
       (super.noSuchMethod(
             Invocation.method(#getExpiredMemberships, [currentDate]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getExpiredMemberships, [currentDate]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getExpiredReservations(
     DateTime? currentTime,
     Duration? reservationDuration,
@@ -726,10 +602,10 @@ class MockMembershipRepository extends _i1.Mock
               reservationDuration,
             ]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getExpiredReservations, [
                       currentTime,
@@ -738,25 +614,25 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, void>> batchUpdateMembershipStatus(
-    List<_i12.Membership>? memberships,
+  _i8.Future<_i4.Either<_i9.Failure, void>> batchUpdateMembershipStatus(
+    List<_i11.Membership>? memberships,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#batchUpdateMembershipStatus, [memberships]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, void>>.value(
-              _FakeEither_3<_i10.Failure, void>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, void>>.value(
+              _FakeEither_2<_i9.Failure, void>(
                 this,
                 Invocation.method(#batchUpdateMembershipStatus, [memberships]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, void>>);
+          as _i8.Future<_i4.Either<_i9.Failure, void>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getExpiringMemberships({
     required String? libraryId,
     required DateTime? currentDate,
@@ -769,10 +645,10 @@ class MockMembershipRepository extends _i1.Mock
               #daysThreshold: daysThreshold,
             }),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getExpiringMemberships, [], {
                       #libraryId: libraryId,
@@ -782,20 +658,20 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getUnregisteredMembershipsByPhone(String? phoneNumber) =>
       (super.noSuchMethod(
             Invocation.method(#getUnregisteredMembershipsByPhone, [
               phoneNumber,
             ]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getUnregisteredMembershipsByPhone, [
                       phoneNumber,
@@ -803,18 +679,18 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getMembershipsByPhoneNumber(String? phoneNumber) =>
       (super.noSuchMethod(
             Invocation.method(#getMembershipsByPhoneNumber, [phoneNumber]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getMembershipsByPhoneNumber, [
                       phoneNumber,
@@ -822,18 +698,18 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
   getPendingApprovalMemberships(String? libraryId) =>
       (super.noSuchMethod(
             Invocation.method(#getPendingApprovalMemberships, [libraryId]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
                     Invocation.method(#getPendingApprovalMemberships, [
                       libraryId,
@@ -841,29 +717,29 @@ class MockMembershipRepository extends _i1.Mock
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>
-  getPendingSeatRequestMemberships(String? libraryId) =>
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
+  getPendingBedRequestMemberships(String? libraryId) =>
       (super.noSuchMethod(
-            Invocation.method(#getPendingSeatRequestMemberships, [libraryId]),
+            Invocation.method(#getPendingBedRequestMemberships, [libraryId]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i12.Membership>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i12.Membership>>(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
                     this,
-                    Invocation.method(#getPendingSeatRequestMemberships, [
+                    Invocation.method(#getPendingBedRequestMemberships, [
                       libraryId,
                     ]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i12.Membership>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, void>> batchLinkMembershipsToUser({
+  _i8.Future<_i4.Either<_i9.Failure, void>> batchLinkMembershipsToUser({
     required String? phoneNumber,
     required String? userId,
   }) =>
@@ -872,8 +748,8 @@ class MockMembershipRepository extends _i1.Mock
               #phoneNumber: phoneNumber,
               #userId: userId,
             }),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, void>>.value(
-              _FakeEither_3<_i10.Failure, void>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, void>>.value(
+              _FakeEither_2<_i9.Failure, void>(
                 this,
                 Invocation.method(#batchLinkMembershipsToUser, [], {
                   #phoneNumber: phoneNumber,
@@ -882,212 +758,257 @@ class MockMembershipRepository extends _i1.Mock
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, void>>);
+          as _i8.Future<_i4.Either<_i9.Failure, void>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, void>> deleteMembership(
+  _i8.Future<_i4.Either<_i9.Failure, bool>> isBedOccupied({
+    required String? libraryId,
+    required String? bedId,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#isBedOccupied, [], {
+              #libraryId: libraryId,
+              #bedId: bedId,
+            }),
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, bool>>.value(
+              _FakeEither_2<_i9.Failure, bool>(
+                this,
+                Invocation.method(#isBedOccupied, [], {
+                  #libraryId: libraryId,
+                  #bedId: bedId,
+                }),
+              ),
+            ),
+          )
+          as _i8.Future<_i4.Either<_i9.Failure, bool>>);
+
+  @override
+  _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>
+  getMembershipsByBedId({required String? libraryId, required String? bedId}) =>
+      (super.noSuchMethod(
+            Invocation.method(#getMembershipsByBedId, [], {
+              #libraryId: libraryId,
+              #bedId: bedId,
+            }),
+            returnValue:
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i11.Membership>>
+                >.value(
+                  _FakeEither_2<_i9.Failure, List<_i11.Membership>>(
+                    this,
+                    Invocation.method(#getMembershipsByBedId, [], {
+                      #libraryId: libraryId,
+                      #bedId: bedId,
+                    }),
+                  ),
+                ),
+          )
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i11.Membership>>>);
+
+  @override
+  _i8.Future<_i4.Either<_i9.Failure, void>> deleteMembership(
     String? membershipId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#deleteMembership, [membershipId]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, void>>.value(
-              _FakeEither_3<_i10.Failure, void>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, void>>.value(
+              _FakeEither_2<_i9.Failure, void>(
                 this,
                 Invocation.method(#deleteMembership, [membershipId]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, void>>);
+          as _i8.Future<_i4.Either<_i9.Failure, void>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, Map<String, int>>>
+  _i8.Future<_i4.Either<_i9.Failure, Map<String, int>>>
   getActiveMembershipCountsByLibrary() =>
       (super.noSuchMethod(
             Invocation.method(#getActiveMembershipCountsByLibrary, []),
             returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, Map<String, int>>>.value(
-                  _FakeEither_3<_i10.Failure, Map<String, int>>(
+                _i8.Future<_i4.Either<_i9.Failure, Map<String, int>>>.value(
+                  _FakeEither_2<_i9.Failure, Map<String, int>>(
                     this,
                     Invocation.method(#getActiveMembershipCountsByLibrary, []),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, Map<String, int>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, Map<String, int>>>);
 }
 
 /// A class which mocks [UserRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUserRepository extends _i1.Mock implements _i16.UserRepository {
+class MockUserRepository extends _i1.Mock implements _i14.UserRepository {
   MockUserRepository() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User>> createUser(_i14.User? user) =>
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User>> createUser(_i13.User? user) =>
       (super.noSuchMethod(
             Invocation.method(#createUser, [user]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User>(
                 this,
                 Invocation.method(#createUser, [user]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User>> getUserById(String? userId) =>
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User>> getUserById(String? userId) =>
       (super.noSuchMethod(
             Invocation.method(#getUserById, [userId]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User>(
                 this,
                 Invocation.method(#getUserById, [userId]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User?>> getUserByEmail(
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User?>> getUserByEmail(
     String? email,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getUserByEmail, [email]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User?>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User?>(
                 this,
                 Invocation.method(#getUserByEmail, [email]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User?>> getUserByPhone(
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User?>> getUserByPhone(
     String? phone,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getUserByPhone, [phone]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User?>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User?>(
                 this,
                 Invocation.method(#getUserByPhone, [phone]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User?>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User?>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, _i14.User>> updateUser(_i14.User? user) =>
+  _i8.Future<_i4.Either<_i9.Failure, _i13.User>> updateUser(_i13.User? user) =>
       (super.noSuchMethod(
             Invocation.method(#updateUser, [user]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, _i14.User>>.value(
-              _FakeEither_3<_i10.Failure, _i14.User>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, _i13.User>>.value(
+              _FakeEither_2<_i9.Failure, _i13.User>(
                 this,
                 Invocation.method(#updateUser, [user]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, _i14.User>>);
+          as _i8.Future<_i4.Either<_i9.Failure, _i13.User>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, Map<String, _i14.User>>> getUsersByIds(
+  _i8.Future<_i4.Either<_i9.Failure, Map<String, _i13.User>>> getUsersByIds(
     List<String>? userIds,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getUsersByIds, [userIds]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, Map<String, _i14.User>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, Map<String, _i13.User>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, Map<String, _i14.User>>(
+                  _FakeEither_2<_i9.Failure, Map<String, _i13.User>>(
                     this,
                     Invocation.method(#getUsersByIds, [userIds]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, Map<String, _i14.User>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, Map<String, _i13.User>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, bool>> userExists(String? userId) =>
+  _i8.Future<_i4.Either<_i9.Failure, bool>> userExists(String? userId) =>
       (super.noSuchMethod(
             Invocation.method(#userExists, [userId]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, bool>>.value(
-              _FakeEither_3<_i10.Failure, bool>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, bool>>.value(
+              _FakeEither_2<_i9.Failure, bool>(
                 this,
                 Invocation.method(#userExists, [userId]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, bool>>);
+          as _i8.Future<_i4.Either<_i9.Failure, bool>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i14.User>>> getUsersByRole(
-    _i14.UserRole? role,
+  _i8.Future<_i4.Either<_i9.Failure, List<_i13.User>>> getUsersByRole(
+    _i13.UserRole? role,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getUsersByRole, [role]),
             returnValue:
-                _i9.Future<_i5.Either<_i10.Failure, List<_i14.User>>>.value(
-                  _FakeEither_3<_i10.Failure, List<_i14.User>>(
+                _i8.Future<_i4.Either<_i9.Failure, List<_i13.User>>>.value(
+                  _FakeEither_2<_i9.Failure, List<_i13.User>>(
                     this,
                     Invocation.method(#getUsersByRole, [role]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i14.User>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i13.User>>>);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, void>> deleteUser(String? userId) =>
+  _i8.Future<_i4.Either<_i9.Failure, void>> deleteUser(String? userId) =>
       (super.noSuchMethod(
             Invocation.method(#deleteUser, [userId]),
-            returnValue: _i9.Future<_i5.Either<_i10.Failure, void>>.value(
-              _FakeEither_3<_i10.Failure, void>(
+            returnValue: _i8.Future<_i4.Either<_i9.Failure, void>>.value(
+              _FakeEither_2<_i9.Failure, void>(
                 this,
                 Invocation.method(#deleteUser, [userId]),
               ),
             ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, void>>);
+          as _i8.Future<_i4.Either<_i9.Failure, void>>);
 }
 
 /// A class which mocks [GetStudentDocuments].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockGetStudentDocuments extends _i1.Mock
-    implements _i17.GetStudentDocuments {
+    implements _i15.GetStudentDocuments {
   MockGetStudentDocuments() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i7.StudentDocumentRepository get repository =>
+  _i6.StudentDocumentRepository get repository =>
       (super.noSuchMethod(
             Invocation.getter(#repository),
-            returnValue: _FakeStudentDocumentRepository_5(
+            returnValue: _FakeStudentDocumentRepository_4(
               this,
               Invocation.getter(#repository),
             ),
           )
-          as _i7.StudentDocumentRepository);
+          as _i6.StudentDocumentRepository);
 
   @override
-  _i9.Future<_i5.Either<_i10.Failure, List<_i18.StudentDocument>>> call(
-    _i17.GetStudentDocumentsParams? params,
+  _i8.Future<_i4.Either<_i9.Failure, List<_i16.StudentDocument>>> call(
+    _i15.GetStudentDocumentsParams? params,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#call, [params]),
             returnValue:
-                _i9.Future<
-                  _i5.Either<_i10.Failure, List<_i18.StudentDocument>>
+                _i8.Future<
+                  _i4.Either<_i9.Failure, List<_i16.StudentDocument>>
                 >.value(
-                  _FakeEither_3<_i10.Failure, List<_i18.StudentDocument>>(
+                  _FakeEither_2<_i9.Failure, List<_i16.StudentDocument>>(
                     this,
                     Invocation.method(#call, [params]),
                   ),
                 ),
           )
-          as _i9.Future<_i5.Either<_i10.Failure, List<_i18.StudentDocument>>>);
+          as _i8.Future<_i4.Either<_i9.Failure, List<_i16.StudentDocument>>>);
 }

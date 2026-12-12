@@ -43,7 +43,7 @@ class DeactivateMembership
       // Clear seat assignment to make it available
       final deactivated = existing
           .copyWith(status: MembershipStatus.cancelled)
-          .clearSeat();
+          .clearBed();
 
       return membershipRepository.updateMembership(deactivated);
     });

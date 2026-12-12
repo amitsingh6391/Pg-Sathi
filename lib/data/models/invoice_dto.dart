@@ -16,10 +16,7 @@ class InvoiceDto {
     required this.studentName,
     required this.studentPhone,
     required this.membershipId,
-    required this.seatNumber,
-    required this.slot,
-    this.slotName,
-    required this.sessionTiming,
+    required this.bedLabel,
     required this.billingMonth,
     required this.amountPaid,
     required this.currency,
@@ -42,10 +39,7 @@ class InvoiceDto {
   final String studentName;
   final String studentPhone;
   final String membershipId;
-  final String seatNumber;
-  final String slot;
-  final String? slotName;
-  final String sessionTiming;
+  final String bedLabel;
   final String billingMonth;
   final double amountPaid;
   final String currency;
@@ -70,10 +64,7 @@ class InvoiceDto {
       studentName: data['studentName'] as String,
       studentPhone: data['studentPhone'] as String? ?? '',
       membershipId: data['membershipId'] as String,
-      seatNumber: data['seatNumber'] as String,
-      slot: data['slot'] as String,
-      slotName: data['slotName'] as String?,
-      sessionTiming: data['sessionTiming'] as String,
+      bedLabel: data['bedLabel'] as String? ?? '',
       billingMonth: data['billingMonth'] as String,
       amountPaid: (data['amountPaid'] as num).toDouble(),
       currency: data['currency'] as String,
@@ -100,10 +91,7 @@ class InvoiceDto {
       'studentName': studentName,
       'studentPhone': studentPhone,
       'membershipId': membershipId,
-      'seatNumber': seatNumber,
-      'slot': slot,
-      'slotName': slotName,
-      'sessionTiming': sessionTiming,
+      'bedLabel': bedLabel,
       'billingMonth': billingMonth,
       'amountPaid': amountPaid,
       'currency': currency,

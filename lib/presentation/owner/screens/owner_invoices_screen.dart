@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../core/utils/indian_currency_format.dart';
 import '../../../domain/entities/invoice.dart';
@@ -45,7 +45,6 @@ class _OwnerInvoicesScreenState extends State<OwnerInvoicesScreen> {
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        backgroundColor: AppUIConstants.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,
@@ -630,16 +629,12 @@ class _InvoiceCard extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         _MetaChip(
-                          icon: UniconsLine.calendar_alt,
+                          icon: Icons.calendar_month_rounded,
                           text: invoice.formattedBillingMonth,
                         ),
                         _MetaChip(
-                          icon: Icons.bed_outlined,
-                          text: 'Bed ${invoice.seatNumber}',
-                        ),
-                        _MetaChip(
-                          icon: UniconsLine.clock,
-                          text: invoice.slotName ?? invoice.slot.shortName,
+                          icon: Icons.bed_rounded,
+                          text: invoice.bedLabel,
                         ),
                       ],
                     ),
@@ -658,25 +653,25 @@ class _InvoiceCard extends StatelessWidget {
                               color: AppUIConstants.primaryLight,
                             ),
                           )
-                        : const Icon(UniconsLine.download_alt, size: 18),
+                        : const Icon(Icons.download_rounded, size: 18),
                   ),
                   _ActionButton(
                     onTap: isDownloading ? null : onShare,
                     tooltip: 'Share',
                     color: AppUIConstants.textSecondary,
-                    child: const Icon(UniconsLine.share_alt, size: 18),
+                    child: const Icon(Icons.share_rounded, size: 18),
                   ),
                   _ActionButton(
                     onTap: isDownloading ? null : onWhatsAppShare,
                     tooltip: 'WhatsApp',
                     color: AppUIConstants.success,
-                    child: const Icon(UniconsLine.whatsapp, size: 18),
+                    child: const FaIcon(FontAwesomeIcons.whatsapp, size: 18),
                   ),
                   _ActionButton(
                     onTap: isDownloading ? null : onDelete,
                     tooltip: 'Delete',
                     color: AppUIConstants.error,
-                    child: const Icon(UniconsLine.trash_alt, size: 18),
+                    child: const Icon(Icons.delete_outline_rounded, size: 18),
                   ),
                 ],
               ),

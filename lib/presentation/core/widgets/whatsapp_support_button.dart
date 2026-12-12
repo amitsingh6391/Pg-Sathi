@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/whatsapp_launcher.dart';
@@ -39,8 +40,8 @@ class WhatsAppSupportButton extends StatelessWidget {
           shape: BoxShape.circle,
           color: AppUIConstants.success.withValues(alpha: 0.18),
         ),
-        child: const Icon(
-          Icons.chat_rounded,
+        child: const FaIcon(
+          FontAwesomeIcons.whatsapp,
           size: 16,
           color: AppUIConstants.success,
         ),

@@ -1,30 +1,16 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:pg_manager/domain/entities/library.dart';
-import 'package:pg_manager/domain/entities/seat.dart';
 import 'package:pg_manager/domain/failures/library_failures.dart';
 import 'package:pg_manager/domain/repositories/library_repository.dart';
-import 'package:pg_manager/domain/repositories/seat_repository.dart';
 import 'package:pg_manager/domain/usecases/create_library.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
 
-import 'create_library_test.mocks.dart';
+class MockLibraryRepository extends Mock implements LibraryRepository {}
 
-@GenerateMocks([LibraryRepository, SeatRepository])
 void main() {
   late CreateLibrary useCase;
   late MockLibraryRepository mockLibraryRepo;
-  late MockSeatRepository mockSeatRepo;
-
-  setUp(() {
-    mockLibraryRepo = MockLibraryRepository();
-    mockSeatRepo = MockSeatRepository();
-    useCase = CreateLibrary(
-      libraryRepository: mockLibraryRepo,
-      seatRepository: mockSeatRepo,
-    );
-  });
 
   const ownerId = 'owner-123';
   const libraryId = 'library-123';
@@ -42,6 +28,15 @@ void main() {
     capacity: capacity,
   );
 
+  setUpAll(() {
+    registerFallbackValue(testLibrary);
+  });
+
+  setUp(() {
+    mockLibraryRepo = MockLibraryRepository();
+    useCase = CreateLibrary(libraryRepository: mockLibraryRepo);
+  });
+
   group('CreateLibrary', () {
     group('validation', () {
       test('should_return_failure_when_name_is_empty', () async {
@@ -55,7 +50,7 @@ void main() {
           (l) => expect(l, isA<InvalidLibraryDataFailure>()),
           (r) => fail('Should return failure'),
         );
-        verifyNever(mockLibraryRepo.ownerHasLibrary(any));
+        verifyNever(() => mockLibraryRepo.createLibrary(any()));
       });
 
       test('should_return_failure_when_name_is_too_short', () async {
@@ -90,74 +85,33 @@ void main() {
           (r) => fail('Should return failure'),
         );
       });
-
-      test('should_return_failure_when_capacity_is_zero', () async {
-        final invalidLibrary = testLibrary.copyWith(capacity: 0);
-        final result = await useCase(
-          CreateLibraryParams(library: invalidLibrary),
-        );
-
-        expect(result.isLeft(), true);
-        result.fold(
-          (l) => expect(l.message, contains('greater than 0')),
-          (r) => fail('Should return failure'),
-        );
-      });
     });
 
     group('business rules', () {
-      test('should_allow_new_branch_when_owner_already_has_library', () async {
+      test('should_create_library_without_touching_rooms_or_beds', () async {
         when(
-          mockLibraryRepo.ownerHasLibrary(any),
-        ).thenAnswer((_) async => const Right(true));
-        when(
-          mockLibraryRepo.createLibrary(any),
+          () => mockLibraryRepo.createLibrary(any()),
         ).thenAnswer((_) async => Right(testLibrary));
-        when(
-          mockSeatRepo.createSeats(
-            libraryId: anyNamed('libraryId'),
-            count: anyNamed('count'),
-          ),
-        ).thenAnswer((_) async => const Right(<Seat>[]));
 
         final result = await useCase(CreateLibraryParams(library: testLibrary));
 
         expect(result.isRight(), true);
-        verify(mockLibraryRepo.createLibrary(any)).called(1);
-        verifyNever(mockLibraryRepo.ownerHasLibrary(any));
+        result.fold(
+          (l) => fail('Should not return failure'),
+          (r) => expect(r.name, name),
+        );
+        verify(() => mockLibraryRepo.createLibrary(any())).called(1);
       });
 
-      test(
-        'should_create_library_and_seats_when_owner_has_no_library',
-        () async {
-          when(
-            mockLibraryRepo.ownerHasLibrary(any),
-          ).thenAnswer((_) async => const Right(false));
-          when(
-            mockLibraryRepo.createLibrary(any),
-          ).thenAnswer((_) async => Right(testLibrary));
-          when(
-            mockSeatRepo.createSeats(
-              libraryId: anyNamed('libraryId'),
-              count: anyNamed('count'),
-            ),
-          ).thenAnswer((_) async => const Right(<Seat>[]));
+      test('should_return_repository_failure_when_create_fails', () async {
+        when(() => mockLibraryRepo.createLibrary(any())).thenAnswer(
+          (_) async => const Left(InvalidLibraryDataFailure(message: 'boom')),
+        );
 
-          final result = await useCase(
-            CreateLibraryParams(library: testLibrary),
-          );
+        final result = await useCase(CreateLibraryParams(library: testLibrary));
 
-          expect(result.isRight(), true);
-          result.fold(
-            (l) => fail('Should not return failure'),
-            (r) => expect(r.name, name),
-          );
-          verify(mockLibraryRepo.createLibrary(any)).called(1);
-          verify(
-            mockSeatRepo.createSeats(libraryId: libraryId, count: capacity),
-          ).called(1);
-        },
-      );
+        expect(result.isLeft(), true);
+      });
     });
   });
 

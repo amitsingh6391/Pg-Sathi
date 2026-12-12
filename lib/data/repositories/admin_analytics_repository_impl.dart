@@ -49,9 +49,6 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
   CollectionReference<Map<String, dynamic>> get _invoicesRef =>
       firestore.collection(InvoiceDto.collectionName);
 
-  CollectionReference<Map<String, dynamic>> get _slotsRef =>
-      firestore.collection('slots');
-
   CollectionReference<Map<String, dynamic>> get _sessionsRef =>
       firestore.collection('user_sessions');
 
@@ -72,14 +69,12 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
         _usersRef.where('role', isEqualTo: 'owner').get(),
         _membershipsRef.where('status', isEqualTo: 'active').get(),
         _subscriptionsRef.where('status', isEqualTo: 'active').get(),
-        _slotsRef.where('isActive', isEqualTo: true).get(),
       ]);
 
       final librariesSnapshot = results[0];
       final ownersSnapshot = results[1];
       final membershipsSnapshot = results[2];
       final subscriptionsSnapshot = results[3];
-      final slotsSnapshot = results[4];
 
       // --- Derive AdminDashboardStats ---
       final stats = _buildDashboardStats(
@@ -98,7 +93,6 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
         ownersSnapshot: ownersSnapshot,
         membershipsSnapshot: membershipsSnapshot,
         subscriptionsSnapshot: subscriptionsSnapshot,
-        slotsSnapshot: slotsSnapshot,
       );
 
       return Right(
@@ -169,7 +163,6 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
     required QuerySnapshot<Map<String, dynamic>> ownersSnapshot,
     required QuerySnapshot<Map<String, dynamic>> membershipsSnapshot,
     required QuerySnapshot<Map<String, dynamic>> subscriptionsSnapshot,
-    required QuerySnapshot<Map<String, dynamic>> slotsSnapshot,
   }) {
     // Owner lookup
     final ownerMap = <String, Map<String, dynamic>>{};
@@ -208,18 +201,6 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
       }
     }
 
-    // Slot capacities per library
-    final slotCapacityMap = <String, int>{};
-    for (final doc in slotsSnapshot.docs) {
-      final data = doc.data();
-      final libraryId = data['libraryId'] as String?;
-      final capacity = data['capacity'] as int? ?? 0;
-      if (libraryId != null) {
-        slotCapacityMap[libraryId] =
-            (slotCapacityMap[libraryId] ?? 0) + capacity;
-      }
-    }
-
     // Build summaries
     final summaries = <LibrarySummary>[];
 
@@ -232,8 +213,8 @@ class AdminAnalyticsRepositoryImpl implements AdminAnalyticsRepository {
       final ownerName = ownerData?['name'] as String? ?? 'Unknown';
       final ownerPhone = ownerData?['phone'] as String? ?? '';
 
-      final totalSeats =
-          slotCapacityMap[doc.id] ?? data['capacity'] as int? ?? 0;
+      // Library capacity is the bed count, kept up to date by room setup.
+      final totalSeats = data['capacity'] as int? ?? 0;
       final activeMemberships = membershipCountMap[doc.id] ?? 0;
       final occupancyPercent = totalSeats > 0
           ? (activeMemberships / totalSeats) * 100

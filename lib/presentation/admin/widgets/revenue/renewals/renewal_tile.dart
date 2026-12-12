@@ -78,13 +78,13 @@ class RenewalTile extends StatelessWidget {
           IconButton(
             tooltip: 'Call',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.phone, size: 18, color: Colors.blue),
+            icon: const Icon(Icons.phone_rounded, size: 18, color: Colors.blue),
             onPressed: () => _call(context),
           ),
           IconButton(
             tooltip: 'WhatsApp',
             visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.message, size: 18, color: AppUIConstants.success),
+            icon: Icon(Icons.message_rounded, size: 18, color: AppUIConstants.success),
             onPressed: () => _whatsApp(context),
           ),
         ],

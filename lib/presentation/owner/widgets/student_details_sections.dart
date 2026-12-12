@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:unicons/unicons.dart';
 import 'dart:io';
 
 import '../../../core/di/injection_container.dart';
@@ -118,7 +117,7 @@ class _CollapsibleSectionState extends State<_CollapsibleSection>
                   RotationTransition(
                     turns: _iconRotation,
                     child: Icon(
-                      UniconsLine.angle_down,
+                      Icons.keyboard_arrow_down_rounded,
                       color: AppUIConstants.textSecondary,
                     ),
                   ),
@@ -152,19 +151,19 @@ class StudentProfileSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fields = [
-      if (student.name.isNotEmpty) (UniconsLine.user, 'Name', student.name),
-      (UniconsLine.phone, 'Phone', student.phone),
+      if (student.name.isNotEmpty) (Icons.person_rounded, 'Name', student.name),
+      (Icons.call_rounded, 'Phone', student.phone),
       if (student.email?.isNotEmpty ?? false)
-        (UniconsLine.envelope, 'Email', student.email!),
+        (Icons.mail_rounded, 'Email', student.email!),
       if (student.address?.isNotEmpty ?? false)
-        (UniconsLine.map_marker, 'Address', student.address!),
+        (Icons.location_on_rounded, 'Address', student.address!),
       if (student.gender?.isNotEmpty ?? false)
-        (UniconsLine.users_alt, 'Gender', student.gender!),
+        (Icons.group_rounded, 'Gender', student.gender!),
     ];
 
     return _CollapsibleSection(
       title: 'Contact & Profile',
-      icon: UniconsLine.user_circle,
+      icon: Icons.account_circle_rounded,
       itemCount: fields.length,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -258,7 +257,7 @@ class StudentInvoicesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CollapsibleSection(
       title: 'Rent & Payments',
-      icon: UniconsLine.receipt,
+      icon: Icons.receipt_long_rounded,
       itemCount: invoices.length,
       child: invoices.isEmpty
           ? Padding(
@@ -267,7 +266,7 @@ class StudentInvoicesSection extends StatelessWidget {
                 child: Column(
                   children: [
                     Icon(
-                      UniconsLine.file_search_alt,
+                      Icons.manage_search_rounded,
                       size: 40,
                       color: AppUIConstants.textTertiary,
                     ),
@@ -384,7 +383,7 @@ class _InvoiceItem extends StatelessWidget {
                       InkWell(
                         onTap: () => _downloadInvoice(context, invoice),
                         child: const Icon(
-                          UniconsLine.download_alt,
+                          Icons.download_rounded,
                           size: 18,
                           color: AppUIConstants.primaryLight,
                         ),
@@ -483,7 +482,7 @@ class StudentDocumentsSection extends StatelessWidget {
 
     return _CollapsibleSection(
       title: 'Documents',
-      icon: UniconsLine.folder_open,
+      icon: Icons.folder_open_rounded,
       itemCount: documents.length,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -495,7 +494,7 @@ class StudentDocumentsSection extends StatelessWidget {
                 child: Column(
                   children: [
                     Icon(
-                      UniconsLine.file_question,
+                      Icons.description_rounded,
                       size: 40,
                       color: AppUIConstants.textTertiary,
                     ),
@@ -529,7 +528,7 @@ class StudentDocumentsSection extends StatelessWidget {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(UniconsLine.upload, size: 18),
+                      : const Icon(Icons.upload_rounded, size: 18),
                   label: Text(
                     cubit.state.isUploading
                         ? 'Uploading...'
@@ -612,7 +611,7 @@ class _DocumentItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
-              isPdf ? UniconsLine.file_alt : UniconsLine.image,
+              isPdf ? Icons.description_rounded : Icons.image_rounded,
               size: 18,
               color: document.isApproved
                   ? AppUIConstants.success
@@ -655,7 +654,7 @@ class _DocumentItem extends StatelessWidget {
           PopupMenuButton<String>(
             color: AppUIConstants.surfaceMuted,
             icon: Icon(
-              UniconsLine.ellipsis_v,
+              Icons.more_vert_rounded,
               size: 18,
               color: AppUIConstants.textSecondary,
             ),
@@ -684,7 +683,7 @@ class _DocumentItem extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      UniconsLine.eye,
+                      Icons.visibility_rounded,
                       size: 18,
                       color: AppUIConstants.textSecondary,
                     ),
@@ -701,7 +700,7 @@ class _DocumentItem extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      UniconsLine.share_alt,
+                      Icons.share_rounded,
                       size: 18,
                       color: AppUIConstants.textSecondary,
                     ),
@@ -719,7 +718,7 @@ class _DocumentItem extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        UniconsLine.check_circle,
+                        Icons.check_circle_rounded,
                         size: 18,
                         color: AppUIConstants.success,
                       ),
@@ -736,7 +735,7 @@ class _DocumentItem extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        UniconsLine.times_circle,
+                        Icons.cancel_rounded,
                         size: 18,
                         color: AppUIConstants.error,
                       ),
@@ -754,7 +753,7 @@ class _DocumentItem extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      UniconsLine.trash_alt,
+                      Icons.delete_outline_rounded,
                       size: 18,
                       color: AppUIConstants.error,
                     ),

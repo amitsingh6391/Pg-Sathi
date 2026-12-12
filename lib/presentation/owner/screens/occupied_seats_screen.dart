@@ -4,22 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/di/injection_container.dart';
-import '../../core/app_ui_constants.dart';
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/library.dart';
 import '../../../domain/entities/payment.dart';
-import '../../../domain/usecases/get_occupied_seats.dart';
-import '../../../domain/usecases/get_slots_by_library.dart';
+import '../../../domain/usecases/get_occupied_beds.dart';
+import '../../core/app_ui_constants.dart';
+import '../../core/widgets/premium_kit.dart';
 import '../cubit/occupied_seats_cubit.dart';
 import '../cubit/occupied_seats_state.dart';
 import '../widgets/occupied_seats/occupied_seats_actions.dart';
 import '../widgets/occupied_seats/occupied_seats_empty_views.dart';
 import '../widgets/occupied_seats/occupied_seats_list.dart';
-import '../../core/widgets/premium_kit.dart';
 
-/// Residents + bed map screen: summary hero, filter chips, bed map and
-/// resident cards. Filters: All | Plans | Expiring | Reserved | Rent due | Expired.
+/// Residents screen: search, filter tabs and resident cards.
+/// Filters: All | New joined | Pending | Partial | Expired | Due Today | Cancelled.
 class OccupiedSeatsScreen extends StatefulWidget {
   const OccupiedSeatsScreen({super.key, required this.library});
 
@@ -36,19 +33,18 @@ class _Filter {
     this.emptyMessage,
     this.emptyIcon,
     this.showExpired = false,
+    this.showCancelled = false,
   });
 
   final String label;
-  final List<OccupiedSeatInfo> Function(OccupiedSeatsState state) pick;
+  final List<OccupiedBedInfo> Function(OccupiedSeatsState state) pick;
   final String? emptyMessage;
   final IconData? emptyIcon;
   final bool showExpired;
+  final bool showCancelled;
 }
 
 class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
-  List<CustomSlot> _customSlots = [];
-  bool _isLoadingSlots = true;
-
   // Search functionality
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
@@ -58,7 +54,7 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
   @override
   void initState() {
     super.initState();
-    _loadSlotsAndSeats();
+    _loadResidents();
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -73,33 +69,8 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
     });
   }
 
-  Future<void> _loadSlotsAndSeats() async {
-    setState(() => _isLoadingSlots = true);
-
-    final getSlotsUseCase = sl<GetSlotsByLibrary>();
-    final slotsResult = await getSlotsUseCase(
-      GetSlotsByLibraryParams(libraryId: widget.library.id, activeOnly: true),
-    );
-    if (!mounted) return;
-
-    slotsResult.fold(
-      (_) => setState(() {
-        _customSlots = [];
-        _isLoadingSlots = false;
-      }),
-      (slots) {
-        setState(() {
-          _customSlots = slots;
-          _isLoadingSlots = false;
-        });
-      },
-    );
-
-    // Load occupied beds
-    context.read<OccupiedSeatsCubit>().load(
-      libraryId: widget.library.id,
-      libraryCapacity: widget.library.capacity,
-    );
+  void _loadResidents() {
+    context.read<OccupiedSeatsCubit>().load(libraryId: widget.library.id);
   }
 
   @override
@@ -117,47 +88,46 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
     _searchFocusNode.unfocus();
   }
 
-  /// Filters mapped onto the existing stay lists.
-  List<_Filter> get _filters => [
-    _Filter(label: 'All', pick: (s) => s.occupiedSeats),
+  static final List<_Filter> _filters = [
+    _Filter(label: 'All', pick: (s) => s.occupiedBeds),
     _Filter(
       label: 'New joined',
-      pick: (s) => s.occupiedSeats.where((e) => e.isJoinedThisMonth).toList(),
+      pick: (s) => s.occupiedBeds.where((e) => e.isJoinedThisMonth).toList(),
       emptyMessage: 'No residents joined this month',
       emptyIcon: Icons.person_add_alt_1_rounded,
     ),
     _Filter(
       label: 'Pending',
-      pick: (s) => s.occupiedSeats.where((e) => e.isReserved).toList(),
+      pick: (s) => s.occupiedBeds.where((e) => e.isReserved).toList(),
       emptyMessage: 'No pending residents',
       emptyIcon: Icons.hourglass_empty_rounded,
     ),
     _Filter(
       label: 'Partial',
       pick: (s) =>
-          s.occupiedSeats.where((e) => e.membership.hasPartialPayment).toList(),
+          s.occupiedBeds.where((e) => e.membership.hasPartialPayment).toList(),
       emptyMessage: 'No partial payments',
-      emptyIcon: Icons.payment_outlined,
+      emptyIcon: Icons.payment_rounded,
     ),
     _Filter(
       label: 'Expired',
-      pick: (s) => s.expiredSeats,
+      pick: (s) => s.expiredBeds,
       emptyMessage: 'No expired stays',
       emptyIcon: Icons.event_busy_rounded,
       showExpired: true,
     ),
     _Filter(
       label: 'Due Today',
-      pick: (s) => s.occupiedSeats.where((e) => e.isExpiringToday).toList(),
+      pick: (s) => s.occupiedBeds.where((e) => e.isExpiringToday).toList(),
       emptyMessage: 'No rent due today',
       emptyIcon: Icons.event_repeat_rounded,
     ),
-    ..._customSlots.map(
-      (slot) => _Filter(
-        label: slot.name,
-        pick: (s) => _filterBySlot(s.occupiedSeats, slot),
-        emptyMessage: 'No residents in ${slot.name}',
-      ),
+    _Filter(
+      label: 'Cancelled',
+      pick: (s) => s.cancelledBeds,
+      emptyMessage: 'No cancelled stays',
+      emptyIcon: Icons.cancel_outlined,
+      showCancelled: true,
     ),
   ];
 
@@ -167,20 +137,34 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filters = _filters;
     return DefaultTabController(
-      // Rebuilt when room types load and the tab count changes.
-      key: ValueKey(filters.length),
-      length: filters.length,
+      length: _filters.length,
       child: Scaffold(
         backgroundColor: AppUIConstants.background,
         body: Column(
           children: [
             _buildTopBar(),
             Expanded(
-              child: _isLoadingSlots
-                  ? const _ResidentsSkeleton()
-                  : _buildContent(),
+              child: BlocBuilder<OccupiedSeatsCubit, OccupiedSeatsState>(
+                buildWhen: (prev, curr) =>
+                    prev.status != curr.status ||
+                    prev.occupiedBeds != curr.occupiedBeds ||
+                    prev.expiredBeds != curr.expiredBeds ||
+                    prev.cancelledBeds != curr.cancelledBeds ||
+                    prev.beds != curr.beds ||
+                    prev.rooms != curr.rooms ||
+                    prev.searchQuery != curr.searchQuery ||
+                    prev.sortBy != curr.sortBy ||
+                    prev.actionStatus != curr.actionStatus,
+                builder: (context, state) {
+                  if (state.isLoading &&
+                      state.occupiedBeds.isEmpty &&
+                      state.expiredBeds.isEmpty) {
+                    return const _ResidentsSkeleton();
+                  }
+                  return _buildContent();
+                },
+              ),
             ),
           ],
         ),
@@ -277,7 +261,6 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
                   IconButton(
                     onPressed: () {
                       HapticFeedback.lightImpact();
-                      _loadSlotsAndSeats();
                       context.read<OccupiedSeatsCubit>().refresh();
                     },
                     icon: const Icon(Icons.refresh_rounded),
@@ -285,7 +268,7 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
                     tooltip: 'Refresh',
                   ),
                   IconButton(
-                    onPressed: () => showOccupiedSeatsSortDialog(context),
+                    onPressed: () => showOccupiedBedsSortDialog(context),
                     icon: const Icon(Icons.sort_rounded),
                     color: AppUIConstants.textSecondary,
                     tooltip: 'Sort',
@@ -344,7 +327,7 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
               ),
               cursorColor: AppUIConstants.primary,
               decoration: InputDecoration(
-                hintText: 'Search by name, phone or bed...',
+                hintText: 'Search by name, phone or room/bed...',
                 hintStyle: const TextStyle(
                   color: AppUIConstants.textTertiary,
                   fontSize: 14,
@@ -386,21 +369,21 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
   }
 
   // -------------------------------------------------------------------------
-  // Scrolling content: hero, filters, bed map, resident cards
+  // Scrolling content: filters, residents
   // -------------------------------------------------------------------------
 
   Widget _buildContent() {
     return BlocConsumer<OccupiedSeatsCubit, OccupiedSeatsState>(
       listener: (context, state) {
         if (state.actionStatus == ActionStatus.success) {
-          showOccupiedSeatsSnackBar(
+          showOccupiedBedsSnackBar(
             context,
             state.actionMessage ?? 'Action completed',
             isError: false,
           );
           context.read<OccupiedSeatsCubit>().resetActionStatus();
         } else if (state.actionStatus == ActionStatus.failure) {
-          showOccupiedSeatsSnackBar(
+          showOccupiedBedsSnackBar(
             context,
             state.actionMessage ?? 'Action failed',
             isError: true,
@@ -414,27 +397,26 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
         }
 
         if (state.status == OccupiedSeatsStatus.error) {
-          return OccupiedSeatsErrorView(
+          return OccupiedBedsErrorView(
             message: state.failure?.message ?? 'Failed to load',
             onRetry: () => context.read<OccupiedSeatsCubit>().refresh(),
           );
         }
 
-        final filters = _filters;
         final tabs = DefaultTabController.of(context);
         return TabBarView(
           children: [
-            for (var i = 0; i < filters.length; i++)
-              _buildSeatsList(
-                seats: sortOccupiedSeats(
-                  state.searchSeats(filters[i].pick(state)),
+            for (var i = 0; i < _filters.length; i++)
+              _buildResidentList(
+                residents: sortOccupiedBeds(
+                  state.searchBeds(_filters[i].pick(state)),
                   state.sortBy,
                 ),
                 state: state,
-                hasActiveSearch: state.hasActiveSearch,
-                emptyMessage: filters[i].emptyMessage,
-                emptyIcon: filters[i].emptyIcon,
-                showExpired: filters[i].showExpired,
+                emptyMessage: _filters[i].emptyMessage,
+                emptyIcon: _filters[i].emptyIcon,
+                showExpired: _filters[i].showExpired,
+                showCancelled: _filters[i].showCancelled,
                 header: const SizedBox(height: 16),
                 emptyActionLabel: i != 0 ? 'Show all residents' : 'Refresh',
                 onEmptyAction: i != 0
@@ -448,36 +430,39 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
   }
 
   /// Builds the resident list, wiring callbacks to action handlers.
-  Widget _buildSeatsList({
-    required List<OccupiedSeatInfo> seats,
+  Widget _buildResidentList({
+    required List<OccupiedBedInfo> residents,
     required OccupiedSeatsState state,
-    required bool hasActiveSearch,
     String? emptyMessage,
     IconData? emptyIcon,
     bool showExpired = false,
-    bool includeReassign = true,
+    bool showCancelled = false,
     Widget? header,
     String? emptyActionLabel,
     VoidCallback? onEmptyAction,
   }) {
-    return OccupiedSeatsList(
-      seats: seats,
+    return OccupiedBedsList(
+      residents: residents,
       isActionInProgress: state.isActionInProgress,
-      onCancel: (seat) => _onCancel(context, seat),
-      onEdit: (seat) => _onEdit(context, seat),
-      onSendReminder: (seat) => _onSendReminder(context, seat),
-      onConvertPending: (seat, {bool forUpcomingPlan = false}) =>
-          _onConvertPending(context, seat, forUpcomingPlan: forUpcomingPlan),
-      onReassign: includeReassign ? (seat) => _onReassign(context, seat) : null,
-      onRefund: (seat) => _onRefund(context, seat),
+      onCancel: (resident) => _onCancel(context, resident),
+      onEdit: (resident) => _onEdit(context, resident),
+      onSendReminder: (resident) => _onSendReminder(context, resident),
+      onConvertPending: (resident, {bool forUpcomingPlan = false}) =>
+          _onConvertPending(
+            context,
+            resident,
+            forUpcomingPlan: forUpcomingPlan,
+          ),
+      onReassign: (resident) => _onEdit(context, resident),
+      onRefund: (resident) => _onRefund(context, resident),
       libraryId: widget.library.id,
-      customSlots: _customSlots,
       library: widget.library,
       emptyMessage: emptyMessage,
       emptyIcon: emptyIcon,
-      hasActiveSearch: hasActiveSearch,
+      hasActiveSearch: state.hasActiveSearch,
       searchQuery: state.searchQuery,
       showExpired: showExpired,
+      showCancelled: showCancelled,
       header: header,
       onClearSearch: _clearSearch,
       emptyActionLabel: emptyActionLabel,
@@ -485,69 +470,60 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
     );
   }
 
-  List<OccupiedSeatInfo> _filterBySlot(
-    List<OccupiedSeatInfo> seats,
-    CustomSlot slot,
-  ) {
-    return seats.where((s) => s.membership.slotId == slot.id).toList();
-  }
-
   // -------------------------------------------------------------------------
   // Action handler delegates
   // -------------------------------------------------------------------------
 
-  void _onCancel(BuildContext context, OccupiedSeatInfo seat) {
+  void _onCancel(BuildContext context, OccupiedBedInfo resident) {
     showCancelMembershipDialog(
       context,
-      seatInfo: seat,
+      bedInfo: resident,
       cubit: context.read<OccupiedSeatsCubit>(),
     );
   }
 
-  void _onEdit(BuildContext context, OccupiedSeatInfo seat) {
-    showEditSeatDialog(
+  void _onEdit(BuildContext context, OccupiedBedInfo resident) {
+    showEditBedDialog(
       context,
-      seatInfo: seat,
+      bedInfo: resident,
       library: widget.library,
-      customSlots: _customSlots,
       cubit: context.read<OccupiedSeatsCubit>(),
     );
   }
 
-  void _onSendReminder(BuildContext context, OccupiedSeatInfo seat) {
-    sendOccupiedSeatsReminder(
+  void _onSendReminder(BuildContext context, OccupiedBedInfo resident) {
+    sendOccupiedBedsReminder(
       context,
-      seatInfo: seat,
+      bedInfo: resident,
       library: widget.library,
-      customSlots: _customSlots,
     );
   }
 
   void _onConvertPending(
     BuildContext context,
-    OccupiedSeatInfo seat, {
+    OccupiedBedInfo resident, {
     bool forUpcomingPlan = false,
   }) {
-    final effectiveSeat = forUpcomingPlan && seat.upcomingMembership != null
-        ? OccupiedSeatInfo(
-            seatId: seat.seatId,
-            membership: seat.upcomingMembership!,
-            studentName: seat.studentName,
-            studentPhone: seat.studentPhone,
-            studentAvatarUrl: seat.studentAvatarUrl,
+    final effectiveResident =
+        forUpcomingPlan && resident.upcomingMembership != null
+        ? OccupiedBedInfo(
+            bedId: resident.bedId,
+            membership: resident.upcomingMembership!,
+            studentName: resident.studentName,
+            studentPhone: resident.studentPhone,
+            studentAvatarUrl: resident.studentAvatarUrl,
             upcomingMembership: null,
           )
-        : seat;
+        : resident;
 
     showConvertPendingDialog(
       context,
-      seatInfo: effectiveSeat,
-      customSlots: _customSlots,
+      bedInfo: effectiveResident,
       onSnackBar: (message, {required isError}) =>
-          showOccupiedSeatsSnackBar(context, message, isError: isError),
+          showOccupiedBedsSnackBar(context, message, isError: isError),
       onExecute:
           (
-            seatInfo,
+            bedInfo,
             ownerId, {
             amountPaid,
             isPartial = false,
@@ -556,12 +532,11 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
             required PaymentMode paymentMethod,
           }) => executeConvertPending(
             context,
-            seatInfo: seatInfo,
+            bedInfo: bedInfo,
             ownerId: ownerId,
-            customSlots: _customSlots,
             cubit: context.read<OccupiedSeatsCubit>(),
             onSnackBar: (message, {required isError}) =>
-                showOccupiedSeatsSnackBar(context, message, isError: isError),
+                showOccupiedBedsSnackBar(context, message, isError: isError),
             amountPaid: amountPaid,
             isPartial: isPartial,
             notes: notes,
@@ -571,19 +546,10 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
     );
   }
 
-  void _onReassign(BuildContext context, OccupiedSeatInfo seat) {
-    navigateToReassign(
+  Future<void> _onRefund(BuildContext context, OccupiedBedInfo resident) async {
+    await handleOccupiedBedsRefund(
       context,
-      seatInfo: seat,
-      library: widget.library,
-      cubit: context.read<OccupiedSeatsCubit>(),
-    );
-  }
-
-  Future<void> _onRefund(BuildContext context, OccupiedSeatInfo seat) async {
-    await handleOccupiedSeatsRefund(
-      context,
-      seatInfo: seat,
+      bedInfo: resident,
       cubit: context.read<OccupiedSeatsCubit>(),
     );
   }
@@ -602,7 +568,7 @@ class PremiumSectionHeaderPadded extends StatelessWidget {
   );
 }
 
-/// Pulsing skeleton shown while slots / residents load.
+/// Pulsing skeleton shown while residents load.
 class _ResidentsSkeleton extends StatefulWidget {
   const _ResidentsSkeleton();
 

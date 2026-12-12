@@ -1,59 +1,59 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:unicons/unicons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../../domain/entities/library.dart';
-import '../../../domain/usecases/get_occupied_seats.dart';
+import '../../../domain/usecases/get_occupied_beds.dart';
 import '../../core/app_ui_constants.dart';
 import '../cubit/student_details_cubit.dart';
 import '../../../domain/entities/membership.dart';
 import '../../core/widgets/premium_kit.dart';
 import 'occupied_seats/resident_status.dart';
 import 'student_details_sections.dart';
+import 'sheet_chrome.dart';
 
 /// Premium student details bottom sheet with expandable sections
 class StudentDetailsBottomSheet extends StatelessWidget {
   const StudentDetailsBottomSheet({
     super.key,
-    required this.seatInfo,
+    required this.bedInfo,
     required this.library,
   });
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
   final Library library;
 
   @override
   Widget build(BuildContext context) {
-    final isUnregistered = seatInfo.membership.userId == null;
+    final isUnregistered = bedInfo.membership.userId == null;
 
     return BlocProvider(
       create: (_) {
         final cubit = sl<StudentDetailsCubit>();
         if (isUnregistered) {
           cubit.loadUnregisteredData(
-            membershipId: seatInfo.membership.id,
-            phoneNumber: seatInfo.membership.phoneNumber,
+            membershipId: bedInfo.membership.id,
+            phoneNumber: bedInfo.membership.phoneNumber,
           );
         } else {
           cubit.loadStudentData(
-            studentId: seatInfo.membership.userId!,
+            studentId: bedInfo.membership.userId!,
             libraryId: library.id,
           );
         }
         return cubit;
       },
-      child: _StudentDetailsContent(seatInfo: seatInfo, library: library),
+      child: _StudentDetailsContent(bedInfo: bedInfo, library: library),
     );
   }
 }
 
 class _StudentDetailsContent extends StatelessWidget {
-  const _StudentDetailsContent({required this.seatInfo, required this.library});
+  const _StudentDetailsContent({required this.bedInfo, required this.library});
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
   final Library library;
 
   @override
@@ -68,24 +68,16 @@ class _StudentDetailsContent extends StatelessWidget {
       child: Column(
         children: [
           // Drag Handle
-          Container(
-            margin: const EdgeInsets.only(top: 10),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppUIConstants.disabled,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
+          SheetHandle(margin: const EdgeInsets.only(top: 10)),
 
           // Premium Header
-          _PremiumHeader(seatInfo: seatInfo),
+          _PremiumHeader(bedInfo: bedInfo),
 
           // Content
           Expanded(
             child: BlocBuilder<StudentDetailsCubit, StudentDetailsState>(
               builder: (context, state) {
-                final isUnregistered = seatInfo.membership.userId == null;
+                final isUnregistered = bedInfo.membership.userId == null;
 
                 if (state.isLoading) {
                   return ListView(
@@ -114,12 +106,12 @@ class _StudentDetailsContent extends StatelessWidget {
                     onRetry: () {
                       if (isUnregistered) {
                         context.read<StudentDetailsCubit>().refreshUnregistered(
-                          membershipId: seatInfo.membership.id,
-                          phoneNumber: seatInfo.membership.phoneNumber,
+                          membershipId: bedInfo.membership.id,
+                          phoneNumber: bedInfo.membership.phoneNumber,
                         );
                       } else {
                         context.read<StudentDetailsCubit>().refresh(
-                          studentId: seatInfo.membership.userId!,
+                          studentId: bedInfo.membership.userId!,
                           libraryId: library.id,
                         );
                       }
@@ -132,10 +124,10 @@ class _StudentDetailsContent extends StatelessWidget {
                   children: [
                     // Unregistered banner
                     if (isUnregistered) ...[
-                      _UnregisteredBanner(seatInfo: seatInfo),
+                      _UnregisteredBanner(bedInfo: bedInfo),
                       const SizedBox(height: 12),
                     ],
-                    _StaySection(seatInfo: seatInfo),
+                    _StaySection(bedInfo: bedInfo),
                     const SizedBox(height: 12),
                     // Profile section (only for registered residents)
                     if (state.student != null)
@@ -148,8 +140,8 @@ class _StudentDetailsContent extends StatelessWidget {
                     StudentDocumentsSection(
                       documents: state.documents,
                       studentId: isUnregistered
-                          ? seatInfo.membership.phoneNumber
-                          : seatInfo.membership.userId!,
+                          ? bedInfo.membership.phoneNumber
+                          : bedInfo.membership.userId!,
                       libraryId: library.id,
                     ),
                   ],
@@ -165,9 +157,9 @@ class _StudentDetailsContent extends StatelessWidget {
 
 /// Premium header: avatar, name, status pill, bed chip and quick contact buttons.
 class _PremiumHeader extends StatelessWidget {
-  const _PremiumHeader({required this.seatInfo});
+  const _PremiumHeader({required this.bedInfo});
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
 
   Future<void> _launch(Uri uri) async {
     if (await canLaunchUrl(uri)) {
@@ -177,8 +169,8 @@ class _PremiumHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = residentStatusOf(seatInfo);
-    final phone = seatInfo.studentPhone ?? seatInfo.membership.phoneNumber;
+    final status = residentStatusOf(bedInfo);
+    final phone = bedInfo.studentPhone ?? bedInfo.membership.phoneNumber;
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     final waNumber = digits.length == 10 ? '91$digits' : digits;
 
@@ -189,8 +181,8 @@ class _PremiumHeader extends StatelessWidget {
           Row(
             children: [
               ResidentAvatar(
-                name: seatInfo.displayName,
-                avatarUrl: seatInfo.studentAvatarUrl,
+                name: bedInfo.displayName,
+                avatarUrl: bedInfo.studentAvatarUrl,
                 color: status.color,
                 size: 60,
               ),
@@ -200,7 +192,7 @@ class _PremiumHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      seatInfo.displayName,
+                      bedInfo.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppUIConstants.headingMd,
@@ -233,7 +225,7 @@ class _PremiumHeader extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Bed ${seatInfo.seatId}',
+                                'Bed ${bedInfo.bedLabel}',
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
@@ -251,7 +243,7 @@ class _PremiumHeader extends StatelessWidget {
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(
-                  UniconsLine.times,
+                  Icons.close_rounded,
                   color: AppUIConstants.textSecondary,
                 ),
                 style: IconButton.styleFrom(
@@ -341,21 +333,21 @@ class _QuickContact extends StatelessWidget {
   }
 }
 
-/// Stay & bed card built from the membership already on the seat info.
+/// Stay and bed card built from the membership already on the resident info.
 class _StaySection extends StatelessWidget {
-  const _StaySection({required this.seatInfo});
+  const _StaySection({required this.bedInfo});
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
 
   @override
   Widget build(BuildContext context) {
-    final m = seatInfo.membership;
+    final m = bedInfo.membership;
     final fmt = DateFormat('dd MMM yyyy');
-    final status = residentStatusOf(seatInfo);
-    final days = seatInfo.daysRemaining;
-    final remaining = seatInfo.isReserved
+    final status = residentStatusOf(bedInfo);
+    final days = bedInfo.daysRemaining;
+    final remaining = bedInfo.isReserved
         ? 'Awaiting rent'
-        : seatInfo.isExpired
+        : bedInfo.isExpired
         ? 'Ended ${-days} ${-days == 1 ? 'day' : 'days'} ago'
         : days == 0
         ? 'Ends today'
@@ -399,7 +391,7 @@ class _StaySection extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _Fact(label: 'Bed', value: seatInfo.seatId),
+                child: _Fact(label: 'Bed', value: bedInfo.bedLabel),
               ),
               Expanded(
                 child: _Fact(label: 'Plan', value: m.planDisplayLabel),
@@ -454,7 +446,7 @@ class _StaySection extends StatelessWidget {
               ),
             ),
           ],
-          if (seatInfo.upcomingMembership != null) ...[
+          if (bedInfo.upcomingMembership != null) ...[
             const SizedBox(height: 14),
             Row(
               children: [
@@ -466,8 +458,8 @@ class _StaySection extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Next stay from ${fmt.format(seatInfo.upcomingMembership!.startDate)}'
-                    '${seatInfo.upcomingMembership!.status == MembershipStatus.pendingPayment ? ' (rent pending)' : ''}',
+                    'Next stay from ${fmt.format(bedInfo.upcomingMembership!.startDate)}'
+                    '${bedInfo.upcomingMembership!.status == MembershipStatus.pendingPayment ? ' (rent pending)' : ''}',
                     style: AppUIConstants.bodySm,
                   ),
                 ),
@@ -531,7 +523,7 @@ class _ErrorState extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                UniconsLine.exclamation_triangle,
+                Icons.warning_amber_rounded,
                 size: 40,
                 color: AppUIConstants.error,
               ),
@@ -548,7 +540,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: onRetry,
-              icon: const Icon(UniconsLine.refresh, size: 18),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Retry'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppUIConstants.primary,
@@ -567,9 +559,9 @@ class _ErrorState extends StatelessWidget {
 
 /// Banner shown for unregistered students with basic info
 class _UnregisteredBanner extends StatelessWidget {
-  const _UnregisteredBanner({required this.seatInfo});
+  const _UnregisteredBanner({required this.bedInfo});
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -585,7 +577,7 @@ class _UnregisteredBanner extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            UniconsLine.user_exclamation,
+            Icons.person_off_rounded,
             size: 22,
             color: AppUIConstants.primaryLight,
           ),

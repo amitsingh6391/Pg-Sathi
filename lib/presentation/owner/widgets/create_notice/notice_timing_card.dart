@@ -68,7 +68,7 @@ class NoticeTimingCard extends StatelessWidget {
             trailing: _trailing(scheduledFor, onClearSchedule),
           ),
           NoticeRow(
-            icon: Icons.event_busy_outlined,
+            icon: Icons.event_busy_rounded,
             iconColor: AppUIConstants.warning,
             title: 'Expires',
             subtitle: expiresAt == null ? 'Never' : _format.format(expiresAt!),

@@ -290,78 +290,191 @@ class _LibraryManagerAppState extends State<LibraryManagerApp>
     const primaryColor = AppUIConstants.primary;
     const accentColor = AppUIConstants.accent;
 
+    final radiusMd = BorderRadius.circular(AppUIConstants.radiusMd);
+    final radiusLg = BorderRadius.circular(AppUIConstants.radiusLg);
+    final inputBorder = OutlineInputBorder(
+      borderRadius: radiusMd,
+      borderSide: BorderSide.none,
+    );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
         primary: primaryColor,
+        onPrimary: Colors.white,
         secondary: accentColor,
         brightness: Brightness.light,
         surface: AppUIConstants.surface,
-        surfaceContainerHighest: AppUIConstants.background,
+        surfaceContainerHighest: AppUIConstants.surfaceMuted,
+        outline: AppUIConstants.border,
+        outlineVariant: AppUIConstants.divider,
       ),
       scaffoldBackgroundColor: AppUIConstants.background,
+      splashFactory: InkSparkle.splashFactory,
       appBarTheme: const AppBarTheme(
-        centerTitle: true,
+        centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: AppUIConstants.surface,
+        backgroundColor: AppUIConstants.background,
         surfaceTintColor: Colors.transparent,
         foregroundColor: AppUIConstants.textPrimary,
+        titleTextStyle: AppUIConstants.headingMd,
         systemOverlayStyle: SystemUiOverlayStyle.dark,
-        shape: Border(bottom: BorderSide(color: AppUIConstants.border)),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: radiusLg,
           side: const BorderSide(color: AppUIConstants.border),
         ),
-        color: Colors.white,
+        color: AppUIConstants.surface,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          disabledBackgroundColor: AppUIConstants.disabled,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: radiusMd),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
           elevation: 0,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryColor,
-          side: BorderSide(color: primaryColor.withValues(alpha: 0.3)),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          side: const BorderSide(color: AppUIConstants.border),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: radiusMd),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: primaryColor),
+        style: TextButton.styleFrom(
+          foregroundColor: primaryColor,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        highlightElevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: radiusLg),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppUIConstants.border),
+        fillColor: AppUIConstants.surfaceMuted,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppUIConstants.border),
+        hintStyle: const TextStyle(
+          color: AppUIConstants.textTertiary,
+          fontWeight: FontWeight.w500,
         ),
+        labelStyle: AppUIConstants.labelMd,
+        floatingLabelStyle: const TextStyle(
+          color: primaryColor,
+          fontWeight: FontWeight.w700,
+        ),
+        border: inputBorder,
+        enabledBorder: inputBorder,
+        disabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: radiusMd,
           borderSide: const BorderSide(color: primaryColor, width: 1.5),
         ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: radiusMd,
+          borderSide: const BorderSide(color: AppUIConstants.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: radiusMd,
+          borderSide: const BorderSide(color: AppUIConstants.error, width: 1.5),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppUIConstants.surface,
+        selectedColor: AppUIConstants.primarySoft,
+        side: const BorderSide(color: AppUIConstants.border),
+        labelStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: AppUIConstants.textPrimary,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: AppUIConstants.primarySoft,
+          selectedForegroundColor: primaryColor,
+          side: const BorderSide(color: AppUIConstants.border),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppUIConstants.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: false,
+        dragHandleColor: AppUIConstants.border,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppUIConstants.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleTextStyle: AppUIConstants.headingMd,
+        contentTextStyle: AppUIConstants.bodyMd,
+        shape: RoundedRectangleBorder(borderRadius: radiusLg),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: AppUIConstants.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: radiusMd),
+      ),
+      listTileTheme: const ListTileThemeData(
+        iconColor: AppUIConstants.textSecondary,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: primaryColor,
+        linearTrackColor: AppUIConstants.surfaceMuted,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? Colors.white
+              : AppUIConstants.textTertiary,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? primaryColor
+              : AppUIConstants.border,
+        ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       dividerTheme: const DividerThemeData(
         color: AppUIConstants.divider,
         thickness: 1,
+        space: 1,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        backgroundColor: AppUIConstants.textPrimary,
+        contentTextStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: radiusMd),
       ),
     );
   }

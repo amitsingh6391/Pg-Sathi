@@ -595,10 +595,10 @@ class _OrderSummaryCard extends StatelessWidget {
           const Divider(height: 1, color: AppUIConstants.divider),
           const SizedBox(height: 10),
           _SummaryRow(label: 'PG', value: info.library?.name ?? 'Unknown'),
-          _SummaryRow(label: 'Slot', value: info.slotName),
+          _SummaryRow(label: 'Bed', value: info.bedLabel),
           _SummaryRow(
-            label: 'Bed',
-            value: membership.assignedSeatId ?? 'Not assigned',
+            label: 'Rent per bed',
+            value: '₹${info.monthlyRent.toStringAsFixed(0)} / month',
           ),
           const SizedBox(height: 10),
           const Divider(height: 1, color: AppUIConstants.divider),
@@ -712,7 +712,7 @@ class _MethodSelector extends StatelessWidget {
       children: [
         if (upiEnabled) ...[
           _MethodTile(
-            icon: Icons.account_balance_outlined,
+            icon: Icons.account_balance_rounded,
             title: 'Pay via UPI',
             subtitle: 'PhonePe, Google Pay, Paytm and more',
             color: AppUIConstants.success,
@@ -723,7 +723,7 @@ class _MethodSelector extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         _MethodTile(
-          icon: Icons.payments_outlined,
+          icon: Icons.payments_rounded,
           title: 'Pay cash at PG',
           subtitle: 'Bed reserved until owner confirms',
           color: AppUIConstants.primaryLight,
@@ -740,7 +740,7 @@ class _MethodSelector extends StatelessWidget {
           child: const Row(
             children: [
               Icon(
-                Icons.shield_outlined,
+                Icons.shield_rounded,
                 size: 18,
                 color: AppUIConstants.textSecondary,
               ),
@@ -1031,7 +1031,7 @@ class _StatusCard extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(
-                    Icons.info_outline,
+                    Icons.info_outline_rounded,
                     size: 18,
                     color: AppUIConstants.textSecondary,
                   ),
@@ -1084,14 +1084,14 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
   static const List<Map<String, dynamic>> _upiApps = [
     {
       'name': 'PhonePe',
-      'icon': Icons.phone_android,
+      'icon': Icons.phone_android_rounded,
       'color': Color(0xFF5F259F),
       'iosScheme': 'phonepe://',
       'androidPackage': 'com.phonepe.app',
     },
     {
       'name': 'Google Pay',
-      'icon': Icons.payment,
+      'icon': Icons.payment_rounded,
       'color': Color(0xFF4285F4),
       'iosScheme': 'tez://',
       'androidPackage': 'com.google.android.apps.nbu.paisa.user',
@@ -1101,7 +1101,7 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
     },
     {
       'name': 'Paytm',
-      'icon': Icons.wallet,
+      'icon': Icons.wallet_rounded,
       'color': Color(0xFF00BAF2),
       'iosScheme': 'paytmmp://',
       'androidPackage': 'net.one97.paytm',
@@ -1136,8 +1136,8 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
                     height: 240,
                     child: Center(
                       child: Icon(
-                        Icons.broken_image,
-                        color: Colors.grey,
+                        Icons.broken_image_rounded,
+                        color: AppUIConstants.textTertiary,
                         size: 48,
                       ),
                     ),
@@ -1148,7 +1148,7 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
             const SizedBox(height: 16),
             TextButton.icon(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              icon: const Icon(Icons.close, color: Colors.white),
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
               label: const Text('Close', style: TextStyle(color: Colors.white)),
             ),
           ],
@@ -1323,8 +1323,8 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
                                 height: 220,
                                 child: Center(
                                   child: Icon(
-                                    Icons.broken_image,
-                                    color: Colors.grey,
+                                    Icons.broken_image_rounded,
+                                    color: AppUIConstants.textTertiary,
                                     size: 40,
                                   ),
                                 ),
@@ -1423,7 +1423,7 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
                   child: Row(
                     children: [
                       const Icon(
-                        Icons.account_balance_outlined,
+                        Icons.account_balance_rounded,
                         size: 16,
                         color: AppUIConstants.textSecondary,
                       ),
@@ -1518,7 +1518,7 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
                             color: AppUIConstants.primaryLight,
                           ),
                         )
-                      : const Icon(Icons.check_circle_outline, size: 20),
+                      : const Icon(Icons.check_circle_outline_rounded, size: 20),
                   label: Text(
                     widget.isProcessing ? 'Processing...' : "I've paid",
                   ),
@@ -1552,7 +1552,7 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
           child: const Row(
             children: [
               Icon(
-                Icons.info_outline,
+                Icons.info_outline_rounded,
                 size: 16,
                 color: AppUIConstants.textTertiary,
               ),

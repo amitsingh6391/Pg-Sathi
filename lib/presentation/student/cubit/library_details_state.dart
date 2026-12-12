@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/core/failure.dart';
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/library.dart';
 import '../../../domain/entities/library_stats.dart';
+import 'bed_availability.dart';
 
 /// State for library details cubit.
 class LibraryDetailsState extends Equatable {
@@ -13,7 +13,7 @@ class LibraryDetailsState extends Equatable {
     this.stats,
     this.failure,
     this.hasActiveMembership = false,
-    this.customSlots = const [],
+    this.beds = const [],
   });
 
   final LibraryDetailsStatus status;
@@ -24,8 +24,8 @@ class LibraryDetailsState extends Equatable {
   /// Whether the student already has an active membership in this library.
   final bool hasActiveMembership;
 
-  /// Custom slots defined by the library.
-  final List<CustomSlot> customSlots;
+  /// Active beds of the PG, each with its room and monthly rent.
+  final List<BedOption> beds;
 
   bool get isLoading => status == LibraryDetailsStatus.loading;
   bool get isLoaded => status == LibraryDetailsStatus.loaded;
@@ -37,7 +37,7 @@ class LibraryDetailsState extends Equatable {
     LibraryStats? stats,
     Failure? failure,
     bool? hasActiveMembership,
-    List<CustomSlot>? customSlots,
+    List<BedOption>? beds,
     bool clearFailure = false,
   }) {
     return LibraryDetailsState(
@@ -46,7 +46,7 @@ class LibraryDetailsState extends Equatable {
       stats: stats ?? this.stats,
       failure: clearFailure ? null : (failure ?? this.failure),
       hasActiveMembership: hasActiveMembership ?? this.hasActiveMembership,
-      customSlots: customSlots ?? this.customSlots,
+      beds: beds ?? this.beds,
     );
   }
 
@@ -57,7 +57,7 @@ class LibraryDetailsState extends Equatable {
     stats,
     failure,
     hasActiveMembership,
-    customSlots,
+    beds,
   ];
 }
 

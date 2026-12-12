@@ -76,19 +76,19 @@ abstract class AnalyticsService {
   });
 
   // ============================================
-  // SEAT MANAGEMENT EVENTS
+  // BED MANAGEMENT EVENTS
   // ============================================
 
-  /// Tracks seat assignment.
-  Future<void> trackSeatAssigned({
-    required String seatNumber,
+  /// Tracks bed assignment.
+  Future<void> trackBedAssigned({
+    required String bedLabel,
     required String studentId,
     Map<String, dynamic>? additionalParams,
   });
 
-  /// Tracks seat unassignment.
-  Future<void> trackSeatUnassigned({
-    required String seatNumber,
+  /// Tracks bed unassignment.
+  Future<void> trackBedUnassigned({
+    required String bedLabel,
     required String studentId,
     Map<String, dynamic>? additionalParams,
   });
@@ -192,9 +192,9 @@ class AnalyticsEventNames {
   static const attendanceMarked = 'attendance_marked';
   static const bulkAttendanceMarked = 'bulk_attendance_marked';
 
-  // Seat management
-  static const seatAssigned = 'seat_assigned';
-  static const seatUnassigned = 'seat_unassigned';
+  // Bed management
+  static const bedAssigned = 'bed_assigned';
+  static const bedUnassigned = 'bed_unassigned';
 
   // Invoice events
   static const invoiceGenerated = 'invoice_generated';
@@ -237,8 +237,8 @@ class AnalyticsParamKeys {
   static const sessionType = 'session_type';
   static const studentCount = 'student_count';
 
-  // Seat
-  static const seatNumber = 'seat_number';
+  // Bed
+  static const bedLabel = 'bed_label';
 
   // Invoice
   static const invoiceId = 'invoice_id';

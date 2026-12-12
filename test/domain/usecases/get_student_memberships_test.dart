@@ -1,33 +1,28 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
 import 'package:pg_manager/domain/entities/library.dart';
 import 'package:pg_manager/domain/entities/membership.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/domain/failures/membership_failures.dart';
 import 'package:pg_manager/domain/repositories/library_repository.dart';
 import 'package:pg_manager/domain/repositories/membership_repository.dart';
-import 'package:pg_manager/domain/repositories/slot_repository.dart';
 import 'package:pg_manager/domain/usecases/get_student_memberships.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
 
 import 'get_student_memberships_test.mocks.dart';
 
-@GenerateMocks([MembershipRepository, LibraryRepository, SlotRepository])
+@GenerateMocks([MembershipRepository, LibraryRepository])
 void main() {
   late GetStudentMemberships useCase;
   late MockMembershipRepository mockMembershipRepo;
   late MockLibraryRepository mockLibraryRepo;
-  late MockSlotRepository mockSlotRepo;
 
   setUp(() {
     mockMembershipRepo = MockMembershipRepository();
     mockLibraryRepo = MockLibraryRepository();
-    mockSlotRepo = MockSlotRepository();
     useCase = GetStudentMemberships(
       membershipRepository: mockMembershipRepo,
       libraryRepository: mockLibraryRepo,
-      slotRepository: mockSlotRepo,
     );
   });
 
@@ -37,442 +32,183 @@ void main() {
   final testLibrary = Library(
     id: testLibraryId,
     ownerId: 'owner-1',
-    name: 'Central Library',
+    name: 'Central PG',
     location: 'Mumbai',
-    capacity: 50,
+    capacity: 10,
   );
 
-  final activeMembership = Membership(
-    id: 'mem-1',
+  final now = DateTime.now();
+
+  Membership stay(
+    String id, {
+    String? bedId = 'bed-1',
+    MembershipStatus status = MembershipStatus.active,
+    DateTime? startDate,
+    DateTime? endDate,
+    double rent = 5000,
+  }) => Membership(
+    id: id,
     userId: testUserId,
     libraryId: testLibraryId,
     plan: MembershipPlan.monthly,
-    startDate: DateTime.now(),
-    endDate: DateTime.now().add(const Duration(days: 30)),
-    status: MembershipStatus.active,
+    startDate: startDate ?? now.subtract(const Duration(days: 5)),
+    endDate: endDate ?? now.add(const Duration(days: 25)),
+    status: status,
     phoneNumber: '+919876543210',
-    assignedSeatId: 'S05',
-    slot: Slot.morning,
+    roomId: bedId == null ? null : 'room-1',
+    bedId: bedId,
+    bedLabel: bedId == null ? null : 'Room 101 · Bed 2',
+    monthlyRent: rent,
   );
 
-  final pendingMembership = Membership(
-    id: 'mem-2',
-    userId: testUserId,
-    libraryId: testLibraryId,
-    plan: MembershipPlan.weekly,
-    startDate: DateTime.now(),
-    endDate: DateTime.now().add(const Duration(days: 7)),
-    status: MembershipStatus.pendingPayment,
-    phoneNumber: '+919876543210',
-    assignedSeatId: 'S10',
-    slot: Slot.evening,
-  );
+  void stubMemberships(List<Membership> memberships) {
+    when(
+      mockMembershipRepo.getMembershipsByUserId(testUserId),
+    ).thenAnswer((_) async => Right(memberships));
+  }
 
-  final expiredMembership = Membership(
-    id: 'mem-3',
-    userId: testUserId,
-    libraryId: testLibraryId,
-    plan: MembershipPlan.daily,
-    startDate: DateTime.now().subtract(const Duration(days: 2)),
-    endDate: DateTime.now().subtract(const Duration(days: 1)),
-    status: MembershipStatus.expired,
-    phoneNumber: '+919876543210',
-    assignedSeatId: 'S01',
-    slot: Slot.morning,
-  );
+  void stubLibrary([Library? library]) {
+    when(
+      mockLibraryRepo.getLibraryById(testLibraryId),
+    ).thenAnswer((_) async => Right(library ?? testLibrary));
+  }
+
+  Future<List<StudentMembershipInfo>> run() async {
+    final result = await useCase(
+      const GetStudentMembershipsParams(userId: testUserId),
+    );
+    return result.getOrElse(() => fail('Should not return failure'));
+  }
 
   group('GetStudentMemberships', () {
-    test('should return empty list when user has no memberships', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => const Right([]));
+    test('returns an empty list when the student has no stays', () async {
+      stubMemberships([]);
 
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
-
-      // Assert
-      expect(result.isRight(), true);
-      result.fold(
-        (l) => fail('Should not return failure'),
-        (r) => expect(r, isEmpty),
-      );
+      expect(await run(), isEmpty);
     });
 
-    test('should return only active and pending memberships', () async {
-      // Arrange
-      when(mockMembershipRepo.getMembershipsByUserId(testUserId)).thenAnswer(
-        (_) async =>
-            Right([activeMembership, pendingMembership, expiredMembership]),
-      );
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
+    test('shows an active stay as current with the library name', () async {
+      stubMemberships([stay('m1')]);
+      stubLibrary();
 
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
+      final infos = await run();
 
-      // Assert
-      expect(result.isRight(), true);
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.length, 2); // Only active and pending
-        expect(r.any((m) => m.membership.id == 'mem-1'), true);
-        expect(r.any((m) => m.membership.id == 'mem-2'), true);
-        expect(
-          r.any((m) => m.membership.id == 'mem-3'),
-          false,
-        ); // Expired excluded
-      });
+      expect(infos, hasLength(1));
+      expect(infos.first.isActive, true);
+      expect(infos.first.isPendingPayment, false);
+      expect(infos.first.libraryName, 'Central PG');
     });
 
-    test('should include library name for each membership', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
+    test('marks a pending-payment stay as pending', () async {
+      stubMemberships([stay('m1', status: MembershipStatus.pendingPayment)]);
+      stubLibrary();
 
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
+      final infos = await run();
 
-      // Assert
-      expect(result.isRight(), true);
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.length, 1);
-        expect(r.first.libraryName, 'Central Library');
-      });
+      expect(infos.first.isPendingPayment, true);
+      expect(infos.first.isActive, false);
     });
 
-    test('should set isActive true for active membership', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
+    test('exposes the bed label and monthly rent of the stay', () async {
+      stubMemberships([stay('m1', rent: 6500)]);
+      stubLibrary();
 
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
+      final info = (await run()).first;
 
-      // Assert
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.first.isActive, true);
-        expect(r.first.isPendingPayment, false);
-      });
+      expect(info.bedLabel, 'Room 101 · Bed 2');
+      expect(info.monthlyRent, 6500);
     });
 
-    test('should set isPendingPayment true for pending membership', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([pendingMembership]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
+    test('payment amount is bed rent for the stay length', () async {
+      stubMemberships([stay('m1', rent: 6000)]);
+      stubLibrary();
 
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
+      final info = (await run()).first;
+      final expected = 6000 * info.membership.effectiveDurationInDays / 30.0;
 
-      // Assert
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.first.isActive, false);
-        expect(r.first.isPendingPayment, true);
-      });
+      expect(info.paymentAmount, closeTo(expected, 0.01));
     });
 
-    test('should sort memberships by slot (morning first)', () async {
-      // Arrange - evening membership created first but should appear second
-      when(mockMembershipRepo.getMembershipsByUserId(testUserId)).thenAnswer(
-        (_) async =>
-            Right([pendingMembership, activeMembership]), // evening, morning
-      );
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
+    test('one card per bed when the student holds two beds', () async {
+      stubMemberships([stay('m1', bedId: 'bed-1'), stay('m2', bedId: 'bed-2')]);
+      stubLibrary();
 
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
+      final infos = await run();
 
-      // Assert
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.first.membership.slot, Slot.morning);
-        expect(r.last.membership.slot, Slot.evening);
-      });
+      expect(infos, hasLength(2));
+      expect(infos.map((i) => i.membership.bedId).toSet(), {'bed-1', 'bed-2'});
     });
 
-    test('should propagate repository failure', () async {
-      // Arrange
+    test(
+      'a later stay on the same bed shows as upcoming on the card',
+      () async {
+        stubMemberships([
+          stay('m1', bedId: 'bed-1'),
+          stay(
+            'm2',
+            bedId: 'bed-1',
+            status: MembershipStatus.pendingPayment,
+            startDate: now.add(const Duration(days: 30)),
+            endDate: now.add(const Duration(days: 60)),
+          ),
+        ]);
+        stubLibrary();
+
+        final infos = await run();
+
+        expect(infos, hasLength(1));
+        expect(infos.first.membership.id, 'm1');
+        expect(infos.first.upcomingMembership?.id, 'm2');
+      },
+    );
+
+    test('an expired stay with nothing newer is still listed', () async {
+      stubMemberships([
+        stay(
+          'm1',
+          status: MembershipStatus.expired,
+          startDate: now.subtract(const Duration(days: 60)),
+          endDate: now.subtract(const Duration(days: 30)),
+        ),
+      ]);
+      stubLibrary();
+
+      final infos = await run();
+
+      expect(infos, hasLength(1));
+      expect(infos.first.isExpired, true);
+      expect(infos.first.isActive, false);
+    });
+
+    test('cancelled stays are not listed', () async {
+      stubMemberships([stay('m1', status: MembershipStatus.cancelled)]);
+      stubLibrary();
+
+      expect(await run(), isEmpty);
+    });
+
+    test('propagates a repository failure', () async {
       when(
         mockMembershipRepo.getMembershipsByUserId(testUserId),
       ).thenAnswer((_) async => const Left(MembershipNotFoundFailure()));
 
-      // Act
       final result = await useCase(
         const GetStudentMembershipsParams(userId: testUserId),
       );
 
-      // Assert
       expect(result.isLeft(), true);
     });
 
-    test('should handle library not found gracefully', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership]));
+    test('still returns the stay when the library cannot be loaded', () async {
+      stubMemberships([stay('m1')]);
       when(
         mockLibraryRepo.getLibraryById(testLibraryId),
       ).thenAnswer((_) async => const Right(null));
-      // Slot repo won't be called if library is null, but mock it anyway
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
 
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
+      final infos = await run();
 
-      // Assert
-      expect(result.isRight(), true);
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.length, 1);
-        expect(r.first.libraryName, isNull); // Library not found
-      });
-    });
-
-    test(
-      'should attach stacked active renewal as upcoming when both periods overlap',
-      () async {
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
-        final currentPlan = Membership(
-          id: 'mem-current',
-          userId: testUserId,
-          libraryId: testLibraryId,
-          plan: MembershipPlan.monthly,
-          startDate: today.subtract(const Duration(days: 30)),
-          endDate: today,
-          status: MembershipStatus.active,
-          phoneNumber: '+919876543210',
-          assignedSeatId: 'S05',
-          slot: Slot.morning,
-        );
-        final renewalPlan = Membership(
-          id: 'mem-renewal',
-          userId: testUserId,
-          libraryId: testLibraryId,
-          plan: MembershipPlan.monthly,
-          startDate: today,
-          endDate: today.add(const Duration(days: 30)),
-          status: MembershipStatus.active,
-          phoneNumber: '+919876543210',
-          assignedSeatId: 'S05',
-          slot: Slot.morning,
-        );
-
-        when(
-          mockMembershipRepo.getMembershipsByUserId(testUserId),
-        ).thenAnswer((_) async => Right([renewalPlan, currentPlan]));
-        when(
-          mockLibraryRepo.getLibraryById(testLibraryId),
-        ).thenAnswer((_) async => Right(testLibrary));
-        when(
-          mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-        ).thenAnswer((_) async => const Right([]));
-
-        final result = await useCase(
-          const GetStudentMembershipsParams(userId: testUserId),
-        );
-
-        expect(result.isRight(), true);
-        result.fold((l) => fail('Should not return failure'), (r) {
-          expect(r.length, 1);
-          expect(r.first.membership.id, 'mem-current');
-          expect(r.first.upcomingMembership?.id, 'mem-renewal');
-        });
-      },
-    );
-
-    test('should cache library name for same libraryId', () async {
-      // Arrange - two memberships with same libraryId
-      final membership2 = activeMembership.copyWith(
-        id: 'mem-4',
-        slot: Slot.evening,
-        status: MembershipStatus.pendingPayment,
-      );
-
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership, membership2]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
-
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
-
-      // Assert
-      expect(result.isRight(), true);
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.length, 2);
-        expect(r[0].libraryName, 'Central Library');
-        expect(r[1].libraryName, 'Central Library');
-      });
-      // Verify library was fetched only once (cached)
-      verify(mockLibraryRepo.getLibraryById(testLibraryId)).called(1);
-    });
-  });
-
-  group('StudentMembershipInfo', () {
-    test('should calculate daysRemaining correctly', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
-
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
-
-      // Assert
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.first.daysRemaining, inInclusiveRange(29, 30));
-      });
-    });
-
-    test('seatNumber should return assignedSeatId', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
-
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
-
-      // Assert
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.first.seatNumber, 'S05');
-      });
-    });
-
-    test('slotName should return slot displayName', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
-
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
-
-      // Assert
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.first.slotName, 'Morning');
-      });
-    });
-
-    test('validTill should return membership endDate', () async {
-      // Arrange
-      when(
-        mockMembershipRepo.getMembershipsByUserId(testUserId),
-      ).thenAnswer((_) async => Right([activeMembership]));
-      when(
-        mockLibraryRepo.getLibraryById(testLibraryId),
-      ).thenAnswer((_) async => Right(testLibrary));
-      when(
-        mockSlotRepo.getSlotsByLibraryId(testLibraryId),
-      ).thenAnswer((_) async => const Right([]));
-
-      // Act
-      final result = await useCase(
-        const GetStudentMembershipsParams(userId: testUserId),
-      );
-
-      // Assert
-      result.fold((l) => fail('Should not return failure'), (r) {
-        expect(r.first.validTill, activeMembership.endDate);
-      });
-    });
-
-    test('paymentAmount should return correct amount for each plan', () {
-      final plans = {
-        MembershipPlan.daily: 50.0,
-        MembershipPlan.weekly: 300.0,
-        MembershipPlan.monthly: 1000.0,
-        MembershipPlan.quarterly: 2500.0,
-        MembershipPlan.yearly: 8000.0,
-      };
-
-      for (final entry in plans.entries) {
-        final membership = activeMembership.copyWith(plan: entry.key);
-        final info = StudentMembershipInfo(
-          membership: membership,
-          daysRemaining: 30,
-          isPendingPayment: false,
-          isActive: true,
-          isExpired: false,
-          libraryName: 'Test Library',
-        );
-        expect(info.paymentAmount, entry.value);
-      }
+      expect(infos, hasLength(1));
+      expect(infos.first.libraryName, isNull);
     });
   });
 }

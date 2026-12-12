@@ -5,7 +5,6 @@ import '../../../data/services/library_form_draft_service.dart';
 import '../../../domain/entities/library.dart';
 import '../../../domain/usecases/create_library.dart';
 import '../../../domain/usecases/get_owner_library.dart';
-import '../../../domain/usecases/get_slots_by_library.dart';
 import '../../../domain/usecases/update_library.dart';
 import 'library_form_state.dart';
 
@@ -16,14 +15,12 @@ class LibraryFormCubit extends Cubit<LibraryFormState> {
     required this.getOwnerLibrary,
     required this.createLibrary,
     required this.updateLibrary,
-    required this.getSlotsByLibrary,
     required this.draftService,
   }) : super(const LibraryFormState());
 
   final GetOwnerLibrary getOwnerLibrary;
   final CreateLibrary createLibrary;
   final UpdateLibrary updateLibrary;
-  final GetSlotsByLibrary getSlotsByLibrary;
   final LibraryFormDraftService draftService;
 
   String? _ownerPhone;
@@ -220,14 +217,6 @@ class LibraryFormCubit extends Cubit<LibraryFormState> {
     _saveDraft(updated);
   }
 
-  /// Sets (or clears, with null) the PG's total bed capacity.
-  void updateTotalSeatCapacity(int? total) {
-    if (state.library == null) return;
-    final updated = state.library!.copyWith(totalSeatCapacity: total);
-    emit(state.copyWith(library: updated));
-    _saveDraft(updated);
-  }
-
   /// Sets (or clears, with null) the owner's UPI QR code image URL.
   void updateOwnerUpiQrUrl(String? qrUrl) {
     if (state.library == null) return;
@@ -244,9 +233,8 @@ class LibraryFormCubit extends Cubit<LibraryFormState> {
 
     emit(state.copyWith(status: LibraryFormStatus.saving));
 
-    // Capacity is managed after PG profile creation through slots/rooms/beds.
-    // New profiles should not be blocked from saving when capacity is still 0.
-    int calculatedCapacity = 0;
+    // The bed count (capacity) is maintained by room setup, so the form does
+    // not change it. New profiles can be saved before any rooms exist.
     Library? savedLibrary;
 
     if (!state.isEditing) {
@@ -256,7 +244,6 @@ class LibraryFormCubit extends Cubit<LibraryFormState> {
           library: state.library!.copyWith(
             isProfileComplete: false, // Will update after final validation
             ownerPhone: _ownerPhone,
-            capacity: state.library!.capacity,
             updatedAt: DateTime.now(),
           ),
         ),
@@ -280,32 +267,15 @@ class LibraryFormCubit extends Cubit<LibraryFormState> {
 
       if (!createSuccess) return;
     } else {
-      // For existing libraries, fetch slots and calculate capacity
       savedLibrary = state.library;
-      final slotsResult = await getSlotsByLibrary(
-        GetSlotsByLibraryParams(libraryId: savedLibrary!.id, activeOnly: false),
-      );
-
-      slotsResult.fold((_) => calculatedCapacity = savedLibrary!.capacity, (
-        slots,
-      ) {
-        calculatedCapacity = slots.fold<int>(
-          0,
-          (sum, slot) => sum + slot.capacity,
-        );
-      });
     }
 
-    // Update library with calculated capacity
     final libraryWithCapacity = savedLibrary!.copyWith(
-      capacity: calculatedCapacity > 0
-          ? calculatedCapacity
-          : savedLibrary!.capacity,
       ownerPhone: _ownerPhone,
       updatedAt: DateTime.now(),
     );
 
-    // Validate with the calculated capacity
+    // Validate the profile
     final validation = libraryWithCapacity.validate();
     if (!validation.isValid) {
       emit(
@@ -318,7 +288,7 @@ class LibraryFormCubit extends Cubit<LibraryFormState> {
       return;
     }
 
-    // Update library with calculated capacity and mark complete
+    // Mark the profile complete
     final libraryToSave = libraryWithCapacity.copyWith(isProfileComplete: true);
 
     if (state.isEditing) {
@@ -344,7 +314,7 @@ class LibraryFormCubit extends Cubit<LibraryFormState> {
         },
       );
     } else {
-      // For new libraries, already created above, just update with capacity
+      // For new libraries, already created above, just finish the profile
       final updateResult = await updateLibrary(
         UpdateLibraryParams(library: libraryToSave),
       );

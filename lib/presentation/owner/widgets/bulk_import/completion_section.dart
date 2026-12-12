@@ -80,21 +80,21 @@ class CompletionSection extends StatelessWidget {
           Row(
             children: [
               SummaryCard(
-                icon: Icons.check_circle,
+                icon: Icons.check_circle_rounded,
                 label: 'Imported',
                 value: summary.successCount.toString(),
                 color: AppUIConstants.success,
               ),
               const SizedBox(width: 12),
               SummaryCard(
-                icon: Icons.skip_next,
+                icon: Icons.skip_next_rounded,
                 label: 'Skipped',
                 value: summary.skippedCount.toString(),
                 color: AppUIConstants.primaryLight,
               ),
               const SizedBox(width: 12),
               SummaryCard(
-                icon: Icons.error,
+                icon: Icons.error_rounded,
                 label: 'Failed',
                 value: summary.failedCount.toString(),
                 color: AppUIConstants.error,
@@ -167,8 +167,8 @@ class _ResultCard extends StatelessWidget {
         ? AppUIConstants.primaryLight
         : AppUIConstants.error;
     final icon = result.status == ImportStatus.skipped
-        ? Icons.skip_next
-        : Icons.error;
+        ? Icons.skip_next_rounded
+        : Icons.error_rounded;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),

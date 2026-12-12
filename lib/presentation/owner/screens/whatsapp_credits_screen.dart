@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode, debugPrint;
 import 'package:material_ui/material_ui.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../domain/entities/subscription_plan.dart';
 import '../../../domain/entities/whatsapp_credits.dart';
@@ -121,7 +121,7 @@ class _WhatsAppCreditsScreenState extends State<WhatsAppCreditsScreen> {
       SnackBar(
         content: Text(message),
         backgroundColor:
-            isError ? const Color(0xFFDC2626) : AppUIConstants.success,
+            isError ? AppUIConstants.error : AppUIConstants.success,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -132,16 +132,8 @@ class _WhatsAppCreditsScreenState extends State<WhatsAppCreditsScreen> {
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        backgroundColor: AppUIConstants.surface,
         elevation: 0,
-        title: const Text(
-          'WhatsApp Credits',
-          style: TextStyle(
-            color: AppUIConstants.textPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
+        title: const Text('WhatsApp Credits', style: AppUIConstants.headingMd),
         iconTheme: const IconThemeData(color: AppUIConstants.textPrimary),
       ),
       body: BlocConsumer<WhatsAppCreditsCubit, WhatsAppCreditsState>(
@@ -213,7 +205,7 @@ class _BalanceCard extends StatelessWidget {
     final isEmpty = available <= 0;
     const brand = Color(0xFF25D366);
     final numberColor =
-        isEmpty ? const Color(0xFFDC2626) : AppUIConstants.textPrimary;
+        isEmpty ? AppUIConstants.error : AppUIConstants.textPrimary;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -242,7 +234,7 @@ class _BalanceCard extends StatelessWidget {
                   color: brand.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(UniconsLine.whatsapp,
+                child: const FaIcon(FontAwesomeIcons.whatsapp,
                     color: brand, size: 24),
               ),
               const SizedBox(width: 14),
@@ -303,7 +295,7 @@ class _BalanceCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: (isEmpty ? const Color(0xFFDC2626) : brand)
+              color: (isEmpty ? AppUIConstants.error : brand)
                   .withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
             ),
@@ -314,7 +306,7 @@ class _BalanceCard extends StatelessWidget {
                       ? Icons.error_outline_rounded
                       : Icons.check_circle_outline_rounded,
                   size: 16,
-                  color: isEmpty ? const Color(0xFFDC2626) : brand,
+                  color: isEmpty ? AppUIConstants.error : brand,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -327,7 +319,7 @@ class _BalanceCard extends StatelessWidget {
                       height: 1.3,
                       fontWeight: FontWeight.w500,
                       color: isEmpty
-                          ? const Color(0xFFDC2626)
+                          ? AppUIConstants.error
                           : AppUIConstants.textSecondary,
                     ),
                   ),

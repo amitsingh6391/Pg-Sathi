@@ -2,24 +2,24 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/utils/reminder_qr_share.dart';
 import '../../../../core/utils/whatsapp_launcher.dart';
 import '../../../../domain/entities/library.dart';
 import '../../../../domain/entities/reminder_template.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 import '../../../core/app_ui_constants.dart';
 import '../../cubit/reminder_template_cubit.dart';
 import '../../cubit/reminder_template_state.dart';
 import 'reminder_delivery_selector.dart';
 import 'reminder_template_actions.dart';
 import 'reminder_whatsapp_helper.dart';
+import '../sheet_chrome.dart';
 
 void showReminderBottomSheet({
   required BuildContext context,
-  required OccupiedSeatInfo seatInfo,
+  required OccupiedBedInfo bedInfo,
   required Library library,
   required String notificationTitle,
   required String notificationBody,
@@ -35,7 +35,7 @@ void showReminderBottomSheet({
     builder: (context) => BlocProvider(
       create: (_) => sl<ReminderTemplateCubit>()..load(),
       child: ReminderBottomSheet(
-        seatInfo: seatInfo,
+        bedInfo: bedInfo,
         library: library,
         notificationTitle: notificationTitle,
         notificationBody: notificationBody,
@@ -52,7 +52,7 @@ void showReminderBottomSheet({
 class ReminderBottomSheet extends StatefulWidget {
   const ReminderBottomSheet({
     super.key,
-    required this.seatInfo,
+    required this.bedInfo,
     required this.library,
     required this.notificationTitle,
     required this.notificationBody,
@@ -62,7 +62,7 @@ class ReminderBottomSheet extends StatefulWidget {
     this.customMessage,
   });
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
   final Library library;
   final String notificationTitle;
   final String notificationBody;
@@ -82,14 +82,14 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
   bool _isSending = false;
 
   bool get _hasPhone =>
-      (widget.seatInfo.studentPhone?.isNotEmpty ?? false) ||
-      widget.seatInfo.membership.phoneNumber.isNotEmpty;
+      (widget.bedInfo.studentPhone?.isNotEmpty ?? false) ||
+      widget.bedInfo.membership.phoneNumber.isNotEmpty;
 
   ReminderTemplateValues get _templateValues {
-    final endDate = widget.seatInfo.membership.endDate;
+    final endDate = widget.bedInfo.membership.endDate;
     final amount = widget.amount;
     return ReminderTemplateValues(
-      studentName: widget.seatInfo.displayName,
+      studentName: widget.bedInfo.displayName,
       libraryName: widget.library.name,
       expiry: '${endDate.day}/${endDate.month}/${endDate.year}',
       amountText: amount == null ? null : '₹${amount.toStringAsFixed(0)}',
@@ -101,7 +101,7 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
     super.initState();
     _bodyController = TextEditingController(
       text: ReminderWhatsAppHelper.buildReminderMessage(
-        seatInfo: widget.seatInfo,
+        bedInfo: widget.bedInfo,
         library: widget.library,
         type: widget.reminderType,
         amount: widget.amount,
@@ -145,15 +145,7 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
           ),
           child: Column(
             children: [
-              Container(
-                margin: const EdgeInsets.only(top: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppUIConstants.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+              SheetHandle(margin: const EdgeInsets.only(top: 12)),
               Expanded(
                 child: SingleChildScrollView(
                   controller: scrollController,
@@ -192,7 +184,7 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
   Widget _buildHeader() {
     return Row(
       children: [
-        _IconBadge(icon: UniconsLine.bell, color: AppUIConstants.primary),
+        _IconBadge(icon: Icons.notifications_rounded, color: AppUIConstants.primary),
         const SizedBox(width: 12),
         Expanded(child: Text('Send Reminder', style: AppUIConstants.headingLg)),
       ],
@@ -210,14 +202,14 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
       child: Row(
         children: [
           Icon(
-            UniconsLine.user_circle,
+            Icons.account_circle_rounded,
             color: AppUIConstants.primary,
             size: 20,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Send reminder to ${widget.seatInfo.displayName}',
+              'Send reminder to ${widget.bedInfo.displayName}',
               style: AppUIConstants.bodyLg.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -298,7 +290,7 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
       child: Row(
         children: [
           _IconBadge(
-            icon: UniconsLine.rupee_sign,
+            icon: Icons.currency_rupee_rounded,
             color: AppUIConstants.warning,
           ),
           const SizedBox(width: 12),
@@ -361,7 +353,7 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
                     ),
                   ),
                 )
-              : const Icon(UniconsLine.message, size: 18),
+              : const Icon(Icons.chat_bubble_rounded, size: 18),
           label: Text(
             _isSending ? 'Sending...' : 'Send Reminder',
             style: AppUIConstants.headingSm.copyWith(
@@ -389,7 +381,7 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
     }
     final needsPaste = await shareReminderWithQr(
       phone: ReminderWhatsAppHelper.formatPhoneForWhatsApp(
-        widget.seatInfo.studentPhone ?? widget.seatInfo.membership.phoneNumber,
+        widget.bedInfo.studentPhone ?? widget.bedInfo.membership.phoneNumber,
       ),
       message: _bodyController.text,
       qrFile: qrFile,
@@ -422,7 +414,7 @@ class _ReminderBottomSheetState extends State<ReminderBottomSheet> {
       if (_selectedOption == ReminderDeliveryOption.whatsappOnly ||
           _selectedOption == ReminderDeliveryOption.both) {
         final whatsappUrl = ReminderWhatsAppHelper.buildReminderWhatsAppUrl(
-          seatInfo: widget.seatInfo,
+          bedInfo: widget.bedInfo,
           library: widget.library,
           type: widget.reminderType,
           amount: widget.amount,

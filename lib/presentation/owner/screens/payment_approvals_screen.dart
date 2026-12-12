@@ -68,7 +68,7 @@ class _PaymentApprovalsScreenState extends State<PaymentApprovalsScreen>
       color: approve ? AppUIConstants.success : AppUIConstants.error,
       icon: approve
           ? Icons.check_circle_outline_rounded
-          : Icons.cancel_outlined,
+          : Icons.cancel_rounded,
     );
     if (!ok || !mounted) return;
     if (approve) {

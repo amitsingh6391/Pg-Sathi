@@ -195,19 +195,19 @@ class AnalyticsServiceImpl implements AnalyticsService {
   }
 
   // ============================================
-  // SEAT MANAGEMENT EVENTS
+  // BED MANAGEMENT EVENTS
   // ============================================
 
   @override
-  Future<void> trackSeatAssigned({
-    required String seatNumber,
+  Future<void> trackBedAssigned({
+    required String bedLabel,
     required String studentId,
     Map<String, dynamic>? additionalParams,
   }) async {
     await trackEvent(
-      AnalyticsEventNames.seatAssigned,
+      AnalyticsEventNames.bedAssigned,
       parameters: {
-        AnalyticsParamKeys.seatNumber: seatNumber,
+        AnalyticsParamKeys.bedLabel: bedLabel,
         AnalyticsParamKeys.studentId: studentId,
         ...?additionalParams,
       },
@@ -215,15 +215,15 @@ class AnalyticsServiceImpl implements AnalyticsService {
   }
 
   @override
-  Future<void> trackSeatUnassigned({
-    required String seatNumber,
+  Future<void> trackBedUnassigned({
+    required String bedLabel,
     required String studentId,
     Map<String, dynamic>? additionalParams,
   }) async {
     await trackEvent(
-      AnalyticsEventNames.seatUnassigned,
+      AnalyticsEventNames.bedUnassigned,
       parameters: {
-        AnalyticsParamKeys.seatNumber: seatNumber,
+        AnalyticsParamKeys.bedLabel: bedLabel,
         AnalyticsParamKeys.studentId: studentId,
         ...?additionalParams,
       },

@@ -166,9 +166,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           Text(
             '${_currentPage + 1} / ${_pages.length}',
-            style: const TextStyle(
+            style: AppUIConstants.labelMd.copyWith(
               color: AppUIConstants.textTertiary,
-              fontSize: 13,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
             ),
@@ -186,9 +185,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   vertical: 8,
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Skip',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                style: AppUIConstants.bodyLg.copyWith(
+                  color: AppUIConstants.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -209,17 +211,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutCubic,
             height: 56,
-            width: _isLastPage ? 190 : 120,
+            width: _isLastPage ? 196 : 128,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
-              color: _isLastPage
-                  ? AppUIConstants.accent
-                  : AppUIConstants.primary,
+              borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+              color: AppUIConstants.primary,
+              boxShadow: [
+                BoxShadow(
+                  color: AppUIConstants.primary.withValues(alpha: 0.28),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
+                borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
                 onTap: _nextPage,
                 child: Center(
                   child: Row(
@@ -227,17 +234,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     children: [
                       Text(
                         _isLastPage ? 'Get Started' : 'Next',
-                        style: const TextStyle(
-                          color: AppUIConstants.background,
+                        style: AppUIConstants.headingSm.copyWith(
+                          color: AppUIConstants.surface,
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(width: 8),
                       const Icon(
                         Icons.arrow_forward_rounded,
                         size: 20,
-                        color: AppUIConstants.background,
+                        color: AppUIConstants.surface,
                       ),
                     ],
                   ),
@@ -258,10 +264,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.only(right: 6),
-          width: active ? 28 : 8,
+          width: active ? 24 : 8,
           height: 8,
           decoration: BoxDecoration(
-            color: active ? accent : AppUIConstants.disabled,
+            color: active ? accent : AppUIConstants.border,
             borderRadius: BorderRadius.circular(4),
           ),
         );

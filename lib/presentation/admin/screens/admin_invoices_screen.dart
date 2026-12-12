@@ -279,7 +279,7 @@ class _AdminInvoicesViewState extends State<_AdminInvoicesView> {
 
   Widget _buildEmptyState(AdminInvoicesState state) {
     return AdminEmptyState(
-      icon: Icons.receipt_long_outlined,
+      icon: Icons.receipt_long_rounded,
       title: 'No invoices found',
       message: 'Try adjusting your search or filters',
       actionLabel: _hasFilters(state) ? 'Clear filters' : null,
@@ -543,7 +543,7 @@ class _DatePickerField extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              Icons.calendar_today,
+              Icons.calendar_today_rounded,
               size: 18,
               color: AppUIConstants.textSecondary,
             ),
@@ -615,9 +615,9 @@ class _InvoiceCard extends StatelessWidget {
           ),
           const SizedBox(height: AppUIConstants.spacingSm),
           _DetailRow(
-            icon: Icons.bed_outlined,
-            label: 'Bed ${invoice.seatNumber}',
-            subtitle: invoice.sessionTiming,
+            icon: Icons.bed_rounded,
+            label: invoice.bedLabel,
+            subtitle: invoice.invoiceNumber,
           ),
           const SizedBox(height: AppUIConstants.spacingMd),
           const Divider(color: AppUIConstants.divider, height: 1),

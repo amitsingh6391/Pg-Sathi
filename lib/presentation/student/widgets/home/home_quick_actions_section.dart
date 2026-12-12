@@ -34,7 +34,7 @@ class HomeQuickActionsSection extends StatelessWidget {
           HomeQuickActions(
             actions: [
               HomeQuickAction(
-                icon: Icons.receipt_long_outlined,
+                icon: Icons.receipt_long_rounded,
                 label: 'Invoices',
                 onTap: () => navigator.invoices(context),
               ),

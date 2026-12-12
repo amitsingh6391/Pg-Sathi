@@ -13,7 +13,7 @@ import '../subscription_widgets/shimmer_box.dart';
 enum TrialFilter {
   expiring('Expiring Soon (≤7d)', Icons.timer_off_rounded),
   active('Active Trials (>7d)', Icons.timer_rounded),
-  expired('Expired Trials', Icons.cancel_outlined),
+  expired('Expired Trials', Icons.cancel_rounded),
   all('All Trials', Icons.list_rounded);
 
   const TrialFilter(this.label, this.icon);
@@ -257,13 +257,13 @@ class _ExpiringSoonTabState extends State<ExpiringSoonTab>
       addGroup('Active Trials', Icons.timer_rounded, activeTrials);
     }
     if (showExpired) {
-      addGroup('Expired Trials', Icons.cancel_outlined, expiredTrials);
+      addGroup('Expired Trials', Icons.cancel_rounded, expiredTrials);
     }
 
     if (children.isEmpty) {
       return AdminEmptyState(
         icon: widget.searchQuery.isEmpty
-            ? Icons.inbox_outlined
+            ? Icons.inbox_rounded
             : Icons.search_off_rounded,
         title: widget.searchQuery.isEmpty
             ? 'No trials in this category'

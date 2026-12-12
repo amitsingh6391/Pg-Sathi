@@ -821,7 +821,7 @@ class _CheckStep extends StatelessWidget {
                       ? Icons.priority_high_rounded
                       : done
                       ? Icons.check_rounded
-                      : Icons.circle,
+                      : Icons.circle_rounded,
                   size: done || warn ? 16 : 7,
                   color: done ? AppUIConstants.background : color,
                 ),

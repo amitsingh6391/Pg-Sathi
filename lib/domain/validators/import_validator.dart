@@ -1,24 +1,20 @@
-import '../entities/membership.dart';
-import '../entities/payment.dart';
-import '../entities/slot.dart';
 import '../../presentation/owner/models/import_row_data.dart';
 
 /// Validates import rows for business rules before bulk import.
 ///
 /// Business rules validated:
-/// - Required fields (name, phone, seat)
+/// - Required fields (name, phone, room, bed)
 /// - Phone number format
-/// - Date validity (end > start)
+/// - Date validity (end after start)
 /// - Amount validity
-/// - Seat+slot overlap detection within import batch
+/// - Overlapping stays on the same bed within the import batch
 class ImportValidator {
   List<ImportRowData> validate(List<ImportRowData> rows) {
     final validatedRows = <ImportRowData>[];
-    final seatSlotCombinations = <String, List<int>>{};
+    final bedRows = <String, List<ImportRowData>>{};
 
     for (final row in rows) {
-      final key = _getSeatSlotKey(row);
-      seatSlotCombinations.putIfAbsent(key, () => []).add(row.rowIndex);
+      bedRows.putIfAbsent(_bedKey(row), () => []).add(row);
     }
 
     for (final row in rows) {
@@ -34,8 +30,12 @@ class ImportValidator {
         errors.add('Invalid phone number format');
       }
 
-      if (row.seatNumber.isEmpty) {
-        errors.add('Seat number is required');
+      if (row.roomNumber.trim().isEmpty) {
+        errors.add('Room number is required');
+      }
+
+      if (row.bedNumber.trim().isEmpty) {
+        errors.add('Bed number is required');
       }
 
       if (row.endDate.isBefore(row.startDate)) {
@@ -46,43 +46,22 @@ class ImportValidator {
         errors.add('Amount must be greater than 0');
       }
 
-      final key = _getSeatSlotKey(row);
-      final seatSlotRowIndices = seatSlotCombinations[key] ?? [];
+      final sameBed = bedRows[_bedKey(row)] ?? const <ImportRowData>[];
+      final overlapping = sameBed
+          .where(
+            (other) =>
+                other.rowIndex != row.rowIndex &&
+                row.startDate.isBefore(other.endDate) &&
+                row.endDate.isAfter(other.startDate),
+          )
+          .map((other) => other.rowIndex)
+          .toList();
 
-      if (seatSlotRowIndices.length > 1) {
-        final overlappingRows = <int>[];
-
-        for (final otherRowIndex in seatSlotRowIndices) {
-          if (otherRowIndex == row.rowIndex) continue;
-
-          final otherRow = rows.firstWhere(
-            (r) => r.rowIndex == otherRowIndex,
-            orElse: () => ImportRowData(
-              rowIndex: -1,
-              studentName: '',
-              phone: '',
-              seatNumber: '',
-              slot: Slot.morning,
-              startDate: DateTime.now(),
-              endDate: DateTime.now(),
-              amount: 0,
-              plan: MembershipPlan.monthly,
-              paymentMode: PaymentMode.cash,
-            ),
-          );
-          if (otherRow.rowIndex == -1) continue;
-
-          if (row.startDate.isBefore(otherRow.endDate) &&
-              row.endDate.isAfter(otherRow.startDate)) {
-            overlappingRows.add(otherRowIndex);
-          }
-        }
-
-        if (overlappingRows.isNotEmpty) {
-          errors.add(
-            'Date overlaps with another membership on same seat+slot in rows: ${[row.rowIndex, ...overlappingRows].join(', ')}',
-          );
-        }
+      if (overlapping.isNotEmpty) {
+        errors.add(
+          'Date overlaps with another membership on the same bed in rows: '
+          '${[row.rowIndex, ...overlapping].join(', ')}',
+        );
       }
 
       validatedRows.add(row.copyWith(validationErrors: errors));
@@ -91,17 +70,9 @@ class ImportValidator {
     return validatedRows;
   }
 
-  String _getSeatSlotKey(ImportRowData row) {
-    if (row.slotStartMinutes != null && row.slotEndMinutes != null) {
-      return '${row.seatNumber}_${row.slotStartMinutes}_${row.slotEndMinutes}';
-    }
-
-    if (row.rawTiming != null && row.rawTiming!.isNotEmpty) {
-      return '${row.seatNumber}_${row.rawTiming}';
-    }
-
-    return '${row.seatNumber}_${row.slot.name}';
-  }
+  /// Bed identity inside the import batch: room number + bed number.
+  String _bedKey(ImportRowData row) =>
+      '${row.roomNumber.trim().toUpperCase()}|${row.bedNumber.trim().toUpperCase()}';
 
   bool _isValidPhone(String phone) {
     final digits = phone.replaceAll(RegExp(r'[^\d]'), '');

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../domain/entities/custom_slot.dart';
 import '../../../../domain/entities/membership.dart';
 import '../../../../domain/entities/payment.dart';
 import '../../../core/app_ui_constants.dart';
@@ -21,7 +20,7 @@ class MembershipAssignmentFormCard extends StatelessWidget {
     required this.formKey,
     required this.phoneController,
     this.nameController,
-    required this.selectedSeatId,
+    this.selectedBedLabel,
     required this.expiryDate,
     required this.selectedPlan,
     required this.isSubmitting,
@@ -29,8 +28,7 @@ class MembershipAssignmentFormCard extends StatelessWidget {
     required this.onPlanChanged,
     required this.onSubmit,
     required this.onCancel,
-    this.selectedCustomSlotId,
-    this.selectedCustomSlot,
+    this.selectedRoomLabel,
     this.paymentMethod,
     this.markCashReceived = false,
     this.onPaymentMethodChanged,
@@ -60,9 +58,10 @@ class MembershipAssignmentFormCard extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController phoneController;
   final TextEditingController? nameController;
-  final String selectedSeatId;
-  final String? selectedCustomSlotId;
-  final CustomSlot? selectedCustomSlot;
+
+  /// Label of the chosen bed, e.g. "Room 101 · Bed 2". Null until a bed is chosen.
+  final String? selectedBedLabel;
+  final String? selectedRoomLabel;
   final DateTime expiryDate;
   final MembershipPlan selectedPlan;
   final bool isSubmitting;
@@ -143,13 +142,11 @@ class MembershipAssignmentFormCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Assign to Bed $selectedSeatId',
+                        'Assign to ${selectedBedLabel ?? 'bed'}',
                         style: AppUIConstants.headingSm,
                       ),
                       Text(
-                        selectedCustomSlot != null
-                            ? '${selectedCustomSlot!.name} (${selectedCustomSlot!.displayTime})'
-                            : 'Enter tenant details below',
+                        selectedRoomLabel ?? 'Enter tenant details below',
                         style: AppUIConstants.bodySm,
                       ),
                     ],
@@ -570,7 +567,7 @@ class MembershipAssignmentFormCard extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    Icons.calendar_today,
+                    Icons.calendar_today_rounded,
                     size: 18,
                     color: AppUIConstants.textTertiary,
                   ),
@@ -674,7 +671,7 @@ class MembershipAssignmentFormCard extends StatelessWidget {
                         if (amount < 0) {
                           return 'Invalid amount';
                         }
-                        if (isPartialPayment && selectedCustomSlot != null) {
+                        if (isPartialPayment && selectedBedLabel != null) {
                           final totalPrice =
                               onCalculateTotalPrice!() -
                               (double.tryParse(

@@ -268,7 +268,7 @@ class _FilterChipsSection extends StatelessWidget {
       case LibraryFacility.drinkingWater:
         return Icons.water_drop_rounded;
       case LibraryFacility.washroom:
-        return Icons.bathtub_outlined;
+        return Icons.bathtub_rounded;
     }
   }
 
@@ -683,7 +683,7 @@ class _EmptyView extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.home_work_outlined,
+                Icons.home_work_rounded,
                 size: 42,
                 color: AppUIConstants.primary,
               ),

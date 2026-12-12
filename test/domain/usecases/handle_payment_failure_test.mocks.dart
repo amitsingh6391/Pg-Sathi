@@ -7,14 +7,13 @@ import 'dart:async' as _i4;
 
 import 'package:dartz/dartz.dart' as _i2;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:pg_manager/core/services/analytics_service.dart' as _i10;
+import 'package:pg_manager/core/services/analytics_service.dart' as _i9;
 import 'package:pg_manager/domain/core/failure.dart' as _i5;
 import 'package:pg_manager/domain/entities/membership.dart' as _i6;
-import 'package:pg_manager/domain/entities/payment.dart' as _i9;
-import 'package:pg_manager/domain/entities/slot.dart' as _i7;
+import 'package:pg_manager/domain/entities/payment.dart' as _i8;
 import 'package:pg_manager/domain/repositories/membership_repository.dart'
     as _i3;
-import 'package:pg_manager/domain/repositories/payment_repository.dart' as _i8;
+import 'package:pg_manager/domain/repositories/payment_repository.dart' as _i7;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -97,33 +96,6 @@ class MockMembershipRepository extends _i1.Mock
                       #getActiveMembershipByUserAndLibrary,
                       [],
                       {#userId: userId, #libraryId: libraryId},
-                    ),
-                  ),
-                ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>
-  getActiveMembershipByUserLibraryAndSlot({
-    required String? userId,
-    required String? libraryId,
-    required _i7.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getActiveMembershipByUserLibraryAndSlot, [], {
-              #userId: userId,
-              #libraryId: libraryId,
-              #slot: slot,
-            }),
-            returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>.value(
-                  _FakeEither_0<_i5.Failure, _i6.Membership?>(
-                    this,
-                    Invocation.method(
-                      #getActiveMembershipByUserLibraryAndSlot,
-                      [],
-                      {#userId: userId, #libraryId: libraryId, #slot: slot},
                     ),
                   ),
                 ),
@@ -224,12 +196,12 @@ class MockMembershipRepository extends _i1.Mock
 
   @override
   _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
-  getExpiredMembershipsWithSeatsForLibrary({
+  getExpiredMembershipsWithBedsForLibrary({
     required String? libraryId,
     required DateTime? currentDate,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#getExpiredMembershipsWithSeatsForLibrary, [], {
+            Invocation.method(#getExpiredMembershipsWithBedsForLibrary, [], {
               #libraryId: libraryId,
               #currentDate: currentDate,
             }),
@@ -238,86 +210,10 @@ class MockMembershipRepository extends _i1.Mock
                   _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
                     this,
                     Invocation.method(
-                      #getExpiredMembershipsWithSeatsForLibrary,
+                      #getExpiredMembershipsWithBedsForLibrary,
                       [],
                       {#libraryId: libraryId, #currentDate: currentDate},
                     ),
-                  ),
-                ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, bool>> isSeatSlotOccupied({
-    required String? libraryId,
-    required String? seatId,
-    required _i7.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#isSeatSlotOccupied, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-              #slot: slot,
-            }),
-            returnValue: _i4.Future<_i2.Either<_i5.Failure, bool>>.value(
-              _FakeEither_0<_i5.Failure, bool>(
-                this,
-                Invocation.method(#isSeatSlotOccupied, [], {
-                  #libraryId: libraryId,
-                  #seatId: seatId,
-                  #slot: slot,
-                }),
-              ),
-            ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, bool>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>
-  getMembershipBySeatAndSlot({
-    required String? libraryId,
-    required String? seatId,
-    required _i7.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getMembershipBySeatAndSlot, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-              #slot: slot,
-            }),
-            returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>.value(
-                  _FakeEither_0<_i5.Failure, _i6.Membership?>(
-                    this,
-                    Invocation.method(#getMembershipBySeatAndSlot, [], {
-                      #libraryId: libraryId,
-                      #seatId: seatId,
-                      #slot: slot,
-                    }),
-                  ),
-                ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
-  getMembershipsBySeatId({
-    required String? libraryId,
-    required String? seatId,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getMembershipsBySeatId, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-            }),
-            returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
-                    this,
-                    Invocation.method(#getMembershipsBySeatId, [], {
-                      #libraryId: libraryId,
-                      #seatId: seatId,
-                    }),
                   ),
                 ),
           )
@@ -475,14 +371,14 @@ class MockMembershipRepository extends _i1.Mock
 
   @override
   _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
-  getPendingSeatRequestMemberships(String? libraryId) =>
+  getPendingBedRequestMemberships(String? libraryId) =>
       (super.noSuchMethod(
-            Invocation.method(#getPendingSeatRequestMemberships, [libraryId]),
+            Invocation.method(#getPendingBedRequestMemberships, [libraryId]),
             returnValue:
                 _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>.value(
                   _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
                     this,
-                    Invocation.method(#getPendingSeatRequestMemberships, [
+                    Invocation.method(#getPendingBedRequestMemberships, [
                       libraryId,
                     ]),
                   ),
@@ -511,6 +407,49 @@ class MockMembershipRepository extends _i1.Mock
             ),
           )
           as _i4.Future<_i2.Either<_i5.Failure, void>>);
+
+  @override
+  _i4.Future<_i2.Either<_i5.Failure, bool>> isBedOccupied({
+    required String? libraryId,
+    required String? bedId,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#isBedOccupied, [], {
+              #libraryId: libraryId,
+              #bedId: bedId,
+            }),
+            returnValue: _i4.Future<_i2.Either<_i5.Failure, bool>>.value(
+              _FakeEither_0<_i5.Failure, bool>(
+                this,
+                Invocation.method(#isBedOccupied, [], {
+                  #libraryId: libraryId,
+                  #bedId: bedId,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.Either<_i5.Failure, bool>>);
+
+  @override
+  _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
+  getMembershipsByBedId({required String? libraryId, required String? bedId}) =>
+      (super.noSuchMethod(
+            Invocation.method(#getMembershipsByBedId, [], {
+              #libraryId: libraryId,
+              #bedId: bedId,
+            }),
+            returnValue:
+                _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
+                    this,
+                    Invocation.method(#getMembershipsByBedId, [], {
+                      #libraryId: libraryId,
+                      #bedId: bedId,
+                    }),
+                  ),
+                ),
+          )
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>);
 
   @override
   _i4.Future<_i2.Either<_i5.Failure, void>> deleteMembership(
@@ -546,50 +485,50 @@ class MockMembershipRepository extends _i1.Mock
 /// A class which mocks [PaymentRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
+class MockPaymentRepository extends _i1.Mock implements _i7.PaymentRepository {
   MockPaymentRepository() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>> createPayment(
-    _i9.Payment? payment,
+  _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>> createPayment(
+    _i8.Payment? payment,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#createPayment, [payment]),
-            returnValue: _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>>.value(
-              _FakeEither_0<_i5.Failure, _i9.Payment>(
+            returnValue: _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>>.value(
+              _FakeEither_0<_i5.Failure, _i8.Payment>(
                 this,
                 Invocation.method(#createPayment, [payment]),
               ),
             ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>>);
+          as _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>> getPaymentById(
+  _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>> getPaymentById(
     String? paymentId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getPaymentById, [paymentId]),
-            returnValue: _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>>.value(
-              _FakeEither_0<_i5.Failure, _i9.Payment>(
+            returnValue: _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>>.value(
+              _FakeEither_0<_i5.Failure, _i8.Payment>(
                 this,
                 Invocation.method(#getPaymentById, [paymentId]),
               ),
             ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>>);
+          as _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, _i9.Payment?>> getPaymentByMembershipId(
+  _i4.Future<_i2.Either<_i5.Failure, _i8.Payment?>> getPaymentByMembershipId(
     String? membershipId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getPaymentByMembershipId, [membershipId]),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, _i9.Payment?>>.value(
-                  _FakeEither_0<_i5.Failure, _i9.Payment?>(
+                _i4.Future<_i2.Either<_i5.Failure, _i8.Payment?>>.value(
+                  _FakeEither_0<_i5.Failure, _i8.Payment?>(
                     this,
                     Invocation.method(#getPaymentByMembershipId, [
                       membershipId,
@@ -597,16 +536,16 @@ class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, _i9.Payment?>>);
+          as _i4.Future<_i2.Either<_i5.Failure, _i8.Payment?>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>
+  _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>
   getPaymentsByMembershipId(String? membershipId) =>
       (super.noSuchMethod(
             Invocation.method(#getPaymentsByMembershipId, [membershipId]),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i9.Payment>>(
+                _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i8.Payment>>(
                     this,
                     Invocation.method(#getPaymentsByMembershipId, [
                       membershipId,
@@ -614,16 +553,16 @@ class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>);
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, _i9.Payment?>>
+  _i4.Future<_i2.Either<_i5.Failure, _i8.Payment?>>
   getPendingPaymentByMembershipId(String? membershipId) =>
       (super.noSuchMethod(
             Invocation.method(#getPendingPaymentByMembershipId, [membershipId]),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, _i9.Payment?>>.value(
-                  _FakeEither_0<_i5.Failure, _i9.Payment?>(
+                _i4.Future<_i2.Either<_i5.Failure, _i8.Payment?>>.value(
+                  _FakeEither_0<_i5.Failure, _i8.Payment?>(
                     this,
                     Invocation.method(#getPendingPaymentByMembershipId, [
                       membershipId,
@@ -631,31 +570,31 @@ class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, _i9.Payment?>>);
+          as _i4.Future<_i2.Either<_i5.Failure, _i8.Payment?>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>> updatePayment(
-    _i9.Payment? payment,
+  _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>> updatePayment(
+    _i8.Payment? payment,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#updatePayment, [payment]),
-            returnValue: _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>>.value(
-              _FakeEither_0<_i5.Failure, _i9.Payment>(
+            returnValue: _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>>.value(
+              _FakeEither_0<_i5.Failure, _i8.Payment>(
                 this,
                 Invocation.method(#updatePayment, [payment]),
               ),
             ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, _i9.Payment>>);
+          as _i4.Future<_i2.Either<_i5.Failure, _i8.Payment>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>
+  _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>
   getExpiredPendingPayments(DateTime? currentTime) =>
       (super.noSuchMethod(
             Invocation.method(#getExpiredPendingPayments, [currentTime]),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i9.Payment>>(
+                _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i8.Payment>>(
                     this,
                     Invocation.method(#getExpiredPendingPayments, [
                       currentTime,
@@ -663,41 +602,41 @@ class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>);
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>> getPendingCashPayments(
+  _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>> getPendingCashPayments(
     String? libraryId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getPendingCashPayments, [libraryId]),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i9.Payment>>(
+                _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i8.Payment>>(
                     this,
                     Invocation.method(#getPendingCashPayments, [libraryId]),
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>);
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>
+  _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>
   getPendingApprovalPayments(String? libraryId) =>
       (super.noSuchMethod(
             Invocation.method(#getPendingApprovalPayments, [libraryId]),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i9.Payment>>(
+                _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i8.Payment>>(
                     this,
                     Invocation.method(#getPendingApprovalPayments, [libraryId]),
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>);
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>> getCompletedPayments({
+  _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>> getCompletedPayments({
     required String? libraryId,
     DateTime? startDate,
     DateTime? endDate,
@@ -709,8 +648,8 @@ class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
               #endDate: endDate,
             }),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i9.Payment>>(
+                _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i8.Payment>>(
                     this,
                     Invocation.method(#getCompletedPayments, [], {
                       #libraryId: libraryId,
@@ -720,23 +659,23 @@ class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>);
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>);
 
   @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>> getPaymentsByLibraryId(
+  _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>> getPaymentsByLibraryId(
     String? libraryId,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#getPaymentsByLibraryId, [libraryId]),
             returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i9.Payment>>(
+                _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i8.Payment>>(
                     this,
                     Invocation.method(#getPaymentsByLibraryId, [libraryId]),
                   ),
                 ),
           )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i9.Payment>>>);
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i8.Payment>>>);
 
   @override
   _i4.Future<_i2.Either<_i5.Failure, void>> deletePayment(String? paymentId) =>
@@ -755,7 +694,7 @@ class MockPaymentRepository extends _i1.Mock implements _i8.PaymentRepository {
 /// A class which mocks [AnalyticsService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAnalyticsService extends _i1.Mock implements _i10.AnalyticsService {
+class MockAnalyticsService extends _i1.Mock implements _i9.AnalyticsService {
   MockAnalyticsService() {
     _i1.throwOnMissingStub(this);
   }
@@ -881,14 +820,14 @@ class MockAnalyticsService extends _i1.Mock implements _i10.AnalyticsService {
           as _i4.Future<void>);
 
   @override
-  _i4.Future<void> trackSeatAssigned({
-    required String? seatNumber,
+  _i4.Future<void> trackBedAssigned({
+    required String? bedLabel,
     required String? studentId,
     Map<String, dynamic>? additionalParams,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#trackSeatAssigned, [], {
-              #seatNumber: seatNumber,
+            Invocation.method(#trackBedAssigned, [], {
+              #bedLabel: bedLabel,
               #studentId: studentId,
               #additionalParams: additionalParams,
             }),
@@ -898,14 +837,14 @@ class MockAnalyticsService extends _i1.Mock implements _i10.AnalyticsService {
           as _i4.Future<void>);
 
   @override
-  _i4.Future<void> trackSeatUnassigned({
-    required String? seatNumber,
+  _i4.Future<void> trackBedUnassigned({
+    required String? bedLabel,
     required String? studentId,
     Map<String, dynamic>? additionalParams,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#trackSeatUnassigned, [], {
-              #seatNumber: seatNumber,
+            Invocation.method(#trackBedUnassigned, [], {
+              #bedLabel: bedLabel,
               #studentId: studentId,
               #additionalParams: additionalParams,
             }),

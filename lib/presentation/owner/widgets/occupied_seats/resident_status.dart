@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_ui_constants.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 
 /// Visual status of a bed/resident, shared by bed map, cards and profile sheet.
 enum ResidentStatus { occupied, reserved, due, expiring, expired }
@@ -25,14 +25,14 @@ extension ResidentStatusX on ResidentStatus {
 }
 
 /// Derives the display status of a stay from existing entity getters.
-ResidentStatus residentStatusOf(OccupiedSeatInfo seat) {
-  if (seat.isReserved) return ResidentStatus.reserved;
-  if (seat.isExpired) return ResidentStatus.expired;
-  if (seat.membership.hasPartialPayment ||
-      seat.hasFuturePendingPlanNeedingPayment) {
+ResidentStatus residentStatusOf(OccupiedBedInfo resident) {
+  if (resident.isReserved) return ResidentStatus.reserved;
+  if (resident.isExpired) return ResidentStatus.expired;
+  if (resident.membership.hasPartialPayment ||
+      resident.hasFuturePendingPlanNeedingPayment) {
     return ResidentStatus.due;
   }
-  if (seat.isExpiringSoon) return ResidentStatus.expiring;
+  if (resident.isExpiringSoon) return ResidentStatus.expiring;
   return ResidentStatus.occupied;
 }
 

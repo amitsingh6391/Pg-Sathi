@@ -190,7 +190,7 @@ class _FilePickerSectionState extends State<FilePickerSection> {
         ),
         title: Row(
           children: [
-            Icon(Icons.warning, color: AppUIConstants.error),
+            Icon(Icons.warning_rounded, color: AppUIConstants.error),
             const SizedBox(width: 8),
             const Text('Confirm Cleanup', style: AppUIConstants.headingMd),
           ],
@@ -216,7 +216,7 @@ class _FilePickerSectionState extends State<FilePickerSection> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.error, color: AppUIConstants.error),
+                  Icon(Icons.error_rounded, color: AppUIConstants.error),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(

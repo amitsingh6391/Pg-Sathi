@@ -239,7 +239,7 @@ class PreviewSection extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber, color: AppUIConstants.warning),
+                  Icon(Icons.warning_amber_rounded, color: AppUIConstants.warning),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(

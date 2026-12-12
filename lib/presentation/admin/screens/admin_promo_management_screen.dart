@@ -218,7 +218,7 @@ class _AdminPromoManagementScreenState
 
   Widget _buildEmptyState() {
     return AdminEmptyState(
-      icon: Icons.local_offer_outlined,
+      icon: Icons.local_offer_rounded,
       title: 'No promos yet',
       message:
           'Create a popup offer to reach owners right from their dashboard.',

@@ -36,8 +36,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
     DateTime? expiresAt,
     bool sendPushNotification = true,
     bool sendWhatsApp = false,
-    List<String> targetSlotIds = const [],
-    List<String> targetSeatIds = const [],
+    List<String> targetBedIds = const [],
   }) async {
     try {
       final noticeId = const Uuid().v4();
@@ -80,8 +79,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
         createdAt: now,
         sendPushNotification: sendPushNotification,
         sendWhatsApp: sendWhatsApp,
-        targetSlotIds: targetSlotIds,
-        targetSeatIds: targetSeatIds,
+        targetBedIds: targetBedIds,
       );
 
       await firestore
@@ -113,8 +111,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
     DateTime? scheduledFor,
     DateTime? expiresAt,
     bool? sendPushNotification,
-    List<String>? targetSlotIds,
-    List<String>? targetSeatIds,
+    List<String>? targetBedIds,
   }) async {
     try {
       final docRef = firestore.collection('notices').doc(noticeId);
@@ -164,8 +161,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
       if (sendPushNotification != null) {
         updateData['sendPushNotification'] = sendPushNotification;
       }
-      if (targetSlotIds != null) updateData['targetSlotIds'] = targetSlotIds;
-      if (targetSeatIds != null) updateData['targetSeatIds'] = targetSeatIds;
+      if (targetBedIds != null) updateData['targetBedIds'] = targetBedIds;
 
       // Update attachments if changed
       if (existingAttachments != null || newAttachmentFiles != null) {
@@ -185,8 +181,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
         expiresAt: expiresAt ?? currentNotice.expiresAt,
         sendPushNotification:
             sendPushNotification ?? currentNotice.sendPushNotification,
-        targetSlotIds: targetSlotIds ?? currentNotice.targetSlotIds,
-        targetSeatIds: targetSeatIds ?? currentNotice.targetSeatIds,
+        targetBedIds: targetBedIds ?? currentNotice.targetBedIds,
         attachments: updatedAttachments,
         updatedAt: DateTime.now(),
       );
@@ -321,7 +316,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
         return activeStudentIds;
       }
 
-      // Slot-wise and seat-wise targeting not implemented yet
+      // Bed-wise targeting not implemented yet
       return [];
     } catch (e) {
       return [];
@@ -642,9 +637,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
         return true;
       case NoticeTargetAudience.activeStudents:
         return hasActiveMembership;
-      case NoticeTargetAudience.slot:
-        return false;
-      case NoticeTargetAudience.seat:
+      case NoticeTargetAudience.bed:
         return false;
     }
   }

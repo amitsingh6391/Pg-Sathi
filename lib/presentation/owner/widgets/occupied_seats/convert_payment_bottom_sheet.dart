@@ -2,15 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../domain/entities/payment.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 import 'package:pg_manager/presentation/core/app_ui_constants.dart';
+import '../sheet_chrome.dart';
 
 /// Bottom sheet for marking pending tenant rent as received.
 /// Supports full rent, partial rent, and discount.
 class ConvertPaymentBottomSheet extends StatefulWidget {
   const ConvertPaymentBottomSheet({
     super.key,
-    required this.seatInfo,
+    required this.bedInfo,
     required this.fullAmount,
     required this.existingPaid,
     required this.existingRemaining,
@@ -19,7 +20,7 @@ class ConvertPaymentBottomSheet extends StatefulWidget {
     required this.onConvert,
   });
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
   final double fullAmount;
   final double existingPaid;
   final double existingRemaining;
@@ -53,7 +54,7 @@ class _ConvertPaymentBottomSheetState extends State<ConvertPaymentBottomSheet> {
   void initState() {
     super.initState();
     _selectedPaymentMethod =
-        widget.seatInfo.membership.paymentMethod == PaymentMode.upi
+        widget.bedInfo.membership.paymentMethod == PaymentMode.upi
         ? PaymentMode.upi
         : PaymentMode.cash;
 
@@ -177,15 +178,7 @@ class _ConvertPaymentBottomSheetState extends State<ConvertPaymentBottomSheet> {
   }
 
   Widget _buildDragHandle() {
-    return Container(
-      margin: const EdgeInsets.only(top: 8, bottom: 4),
-      width: 40,
-      height: 4,
-      decoration: BoxDecoration(
-        color: AppUIConstants.border,
-        borderRadius: BorderRadius.circular(2),
-      ),
-    );
+    return SheetHandle(margin: const EdgeInsets.only(top: 8, bottom: 4));
   }
 
   Widget _buildHeader() {
@@ -216,7 +209,7 @@ class _ConvertPaymentBottomSheetState extends State<ConvertPaymentBottomSheet> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  widget.seatInfo.displayName,
+                  widget.bedInfo.displayName,
                   style: TextStyle(
                     fontSize: 14,
                     color: AppUIConstants.textSecondary,
@@ -448,7 +441,7 @@ class _ConvertPaymentBottomSheetState extends State<ConvertPaymentBottomSheet> {
               ButtonSegment<PaymentMode>(
                 value: PaymentMode.cash,
                 label: Text('Cash'),
-                icon: Icon(Icons.payments_outlined, size: 16),
+                icon: Icon(Icons.payments_rounded, size: 16),
               ),
               ButtonSegment<PaymentMode>(
                 value: PaymentMode.upi,
@@ -679,7 +672,7 @@ class _ConvertPaymentBottomSheetState extends State<ConvertPaymentBottomSheet> {
           maxLines: 3,
           decoration: InputDecoration(
             hintText: 'Add any notes about this rent payment...',
-            prefixIcon: const Icon(Icons.note_outlined),
+            prefixIcon: const Icon(Icons.note_rounded),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             filled: true,
             fillColor: AppUIConstants.surfaceMuted,

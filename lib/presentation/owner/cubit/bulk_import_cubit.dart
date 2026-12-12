@@ -5,18 +5,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/services/analytics_service.dart';
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/membership.dart';
 import '../../../domain/entities/payment.dart';
-import '../../../domain/entities/slot.dart';
+import '../../../domain/entities/pg_bed.dart';
+import '../../../domain/entities/pg_room.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/repositories/invoice_repository.dart';
 import '../../../domain/repositories/library_repository.dart';
 import '../../../domain/repositories/membership_repository.dart';
 import '../../../domain/repositories/payment_repository.dart';
-import '../../../domain/repositories/seat_repository.dart';
-import '../../../domain/repositories/slot_repository.dart';
+import '../../../domain/repositories/room_repository.dart';
 import '../../../domain/repositories/user_repository.dart';
+import '../../../domain/room_setup/room_number_parser.dart';
 import '../../../domain/usecases/generate_invoice.dart';
 import '../../../domain/validators/import_validator.dart';
 import '../../../data/services/excel_parser.dart';
@@ -36,8 +36,7 @@ class BulkImportCubit extends Cubit<BulkImportState> {
   BulkImportCubit({
     required this.userRepository,
     required this.membershipRepository,
-    required this.seatRepository,
-    required this.slotRepository,
+    required this.roomRepository,
     required this.paymentRepository,
     required this.invoiceRepository,
     required this.libraryRepository,
@@ -47,8 +46,7 @@ class BulkImportCubit extends Cubit<BulkImportState> {
 
   final UserRepository userRepository;
   final MembershipRepository membershipRepository;
-  final SeatRepository seatRepository;
-  final SlotRepository slotRepository;
+  final RoomRepository roomRepository;
   final PaymentRepository paymentRepository;
   final InvoiceRepository invoiceRepository;
   final LibraryRepository libraryRepository;
@@ -60,24 +58,49 @@ class BulkImportCubit extends Cubit<BulkImportState> {
 
   String? _libraryId;
   String? _ownerId;
-  List<CustomSlot> _availableSlots = [];
   final _uuid = const Uuid();
+
+  /// Rooms of the PG keyed by normalised room number.
+  Map<String, PgRoom> _roomsByNumber = {};
+
+  /// Beds of the PG keyed by "roomId|bedNumber".
+  Map<String, PgBed> _bedsByRoomAndNumber = {};
 
   void initialize({required String libraryId, required String ownerId}) {
     _libraryId = libraryId;
     _ownerId = ownerId;
-    _loadSlots();
   }
 
-  Future<void> _loadSlots() async {
-    if (_libraryId == null) return;
+  /// Loads the PG's rooms and beds so Excel rows can be matched to beds.
+  /// Returns false when the inventory could not be loaded.
+  Future<bool> _loadBedIndex() async {
+    if (_libraryId == null) return false;
 
-    final result = await slotRepository.getSlotsByLibraryId(_libraryId!);
-    result.fold(
-      (failure) =>
-          log('BulkImportCubit: Failed to load slots - ${failure.message}'),
-      (slots) => _availableSlots = slots,
-    );
+    final roomsResult = await roomRepository.getRoomsByLibrary(_libraryId!);
+    final bedsResult = await roomRepository.getBedsByLibrary(_libraryId!);
+
+    final rooms = roomsResult.fold<List<PgRoom>?>((failure) {
+      log('BulkImportCubit: Failed to load rooms - ${failure.message}');
+      return null;
+    }, (rooms) => rooms);
+    final beds = bedsResult.fold<List<PgBed>?>((failure) {
+      log('BulkImportCubit: Failed to load beds - ${failure.message}');
+      return null;
+    }, (beds) => beds);
+    if (rooms == null || beds == null) return false;
+
+    _roomsByNumber = {
+      for (final room in rooms.where((r) => r.isActive))
+        RoomNumberParser.normalize(room.roomNumber): room,
+    };
+    final activeRoomIds = {for (final room in _roomsByNumber.values) room.id};
+    _bedsByRoomAndNumber = {
+      for (final bed in beds.where(
+        (b) => b.isActive && activeRoomIds.contains(b.roomId),
+      ))
+        '${bed.roomId}|${_normalizeBedNumber(bed.bedNumber)}': bed,
+    };
+    return true;
   }
 
   Future<void> parseExcelFile(Uint8List bytes, String fileName) async {
@@ -120,13 +143,6 @@ class BulkImportCubit extends Cubit<BulkImportState> {
     );
   }
 
-  String _normalizeSeatNumber(String seat) {
-    final match = RegExp(r'(\d+)').firstMatch(seat);
-    if (match == null) return seat;
-    final num = int.tryParse(match.group(1)!) ?? 0;
-    return 'B$num';
-  }
-
   Future<void> startImport() async {
     if (_libraryId == null || _ownerId == null) {
       emit(
@@ -143,6 +159,17 @@ class BulkImportCubit extends Cubit<BulkImportState> {
         state.copyWith(
           status: BulkImportStatus.error,
           errorMessage: 'No valid rows to import',
+        ),
+      );
+      return;
+    }
+
+    if (!await _loadBedIndex()) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: BulkImportStatus.error,
+          errorMessage: 'Could not load rooms and beds. Try again.',
         ),
       );
       return;
@@ -248,45 +275,34 @@ class BulkImportCubit extends Cubit<BulkImportState> {
 
       final (userId, studentCreated) = studentResult;
 
-      // 2. Validate seat exists and get the normalized seat number
-      // Note: assignedSeatId stores seat NUMBER (e.g., "S01"), NOT Firestore doc ID
-      final seatNumber = await _validateAndGetSeatNumber(row.seatNumber);
-      if (seatNumber == null) {
-        return ImportRowResult(
-          rowIndex: row.rowIndex,
-          phone: row.phone,
-          status: ImportStatus.failed,
-          message: 'Bed ${row.seatNumber} not found in PG',
-          studentId: userId,
-        );
-      }
-
-      // 3. Find or create slot based on timing
-      final slotId = await _findOrCreateMatchingSlot(row);
-      if (slotId == null) {
+      // 2. Resolve the room and bed named in the row
+      final bed = _findBed(row);
+      if (bed == null) {
         return ImportRowResult(
           rowIndex: row.rowIndex,
           phone: row.phone,
           status: ImportStatus.failed,
           message:
-              'Failed to find or create slot for timing: ${row.rawTiming ?? row.slot.displayName}',
+              'Room ${row.roomNumber} bed ${row.bedNumber} not found in PG',
+          studentId: userId,
         );
       }
+      final room = _roomsByNumber[RoomNumberParser.normalize(row.roomNumber)]!;
+      final bedLabel = bedLabelFor(room.roomNumber, bed.bedNumber);
 
-      // 4. Check if bed is already occupied/reserved (using bed number)
-      final isOccupied = await _isSeatOccupiedByNumber(seatNumber);
-      if (isOccupied) {
+      // 3. The bed must be free for the dates of this row
+      final isBusy = await _isBedBusyFor(row, bed.id);
+      if (isBusy) {
         return ImportRowResult(
           rowIndex: row.rowIndex,
           phone: row.phone,
           status: ImportStatus.skipped,
-          message: 'Bed $seatNumber already occupied',
+          message: '$bedLabel is already occupied for these dates',
           studentId: userId,
         );
       }
 
-      // 5. Create membership
-      // IMPORTANT: assignedSeatId stores the seat NUMBER (e.g., "S01"), NOT Firestore doc ID
+      // 4. Create membership on the bed (its rent is the bed's monthly rent)
       final membershipId = _uuid.v4();
       final membership = Membership(
         id: membershipId,
@@ -298,8 +314,10 @@ class BulkImportCubit extends Cubit<BulkImportState> {
         endDate: row.endDate,
         status: MembershipStatus.active,
         phoneNumber: row.phone,
-        assignedSeatId: seatNumber, // Use seat NUMBER, not Firestore doc ID!
-        slotId: slotId,
+        roomId: room.id,
+        bedId: bed.id,
+        bedLabel: bedLabel,
+        monthlyRent: bed.monthlyRent,
         createdAt: DateTime.now(),
         paymentMethod: row.paymentMode,
         paymentStatus: MembershipPaymentStatus.markedPaid,
@@ -472,253 +490,37 @@ class BulkImportCubit extends Cubit<BulkImportState> {
     }
   }
 
-  /// Finds or creates a matching custom slot based on timing from Excel.
-  /// Priority:
-  /// 1. Exact timing match (same start and end time)
-  /// 2. Close timing match (within 30 minutes)
-  /// 3. Create new slot with the Excel timing
-  Future<String?> _findOrCreateMatchingSlot(ImportRowData row) async {
-    // Reload slots to ensure we have latest
-    await _loadSlots();
-
-    final startMinutes = row.slotStartMinutes;
-    final endMinutes = row.slotEndMinutes;
-
-    // If we have timing info, try to match by time
-    if (startMinutes != null &&
-        endMinutes != null &&
-        _availableSlots.isNotEmpty) {
-      // 1. Try exact match
-      for (final slot in _availableSlots) {
-        if (slot.isActive &&
-            slot.startTime == startMinutes &&
-            slot.endTime == endMinutes) {
-          log('BulkImportCubit: Found exact slot match: ${slot.name}');
-          return slot.id;
-        }
-      }
-
-      // 2. Try close match (within 30 minutes tolerance)
-      for (final slot in _availableSlots) {
-        if (slot.isActive &&
-            (slot.startTime - startMinutes).abs() <= 30 &&
-            (slot.endTime - endMinutes).abs() <= 30) {
-          log('BulkImportCubit: Found close slot match: ${slot.name}');
-          return slot.id;
-        }
-      }
-
-      // 3. Create new slot with the timing from Excel
-      final newSlot = await _createSlotWithTiming(
-        startMinutes: startMinutes,
-        endMinutes: endMinutes,
-        rawTiming: row.rawTiming,
-      );
-      if (newSlot != null) {
-        _availableSlots.add(newSlot); // Cache it
-        return newSlot.id;
-      }
-    }
-
-    // Fallback: Match by slot name (morning/evening)
-    if (_availableSlots.isNotEmpty) {
-      final legacySlot = row.slot;
-      final matchingSlot = _availableSlots.firstWhere(
-        (s) =>
-            s.isActive &&
-            ((legacySlot == Slot.morning &&
-                    s.name.toLowerCase().contains('morning')) ||
-                (legacySlot == Slot.evening &&
-                    s.name.toLowerCase().contains('evening')) ||
-                s.name.toLowerCase().contains(legacySlot.name.toLowerCase())),
-        orElse: () => _availableSlots.firstWhere(
-          (s) => s.isActive,
-          orElse: () => _availableSlots.first,
-        ),
-      );
-      return matchingSlot.id;
-    }
-
-    return null;
+  /// Finds the bed named in an Excel row: room number first, then bed number
+  /// inside that room. Returns null when either is not in the PG.
+  PgBed? _findBed(ImportRowData row) {
+    final room = _roomsByNumber[RoomNumberParser.normalize(row.roomNumber)];
+    if (room == null) return null;
+    return _bedsByRoomAndNumber['${room.id}|${_normalizeBedNumber(row.bedNumber)}'];
   }
 
-  /// Creates a new slot with the specified timing.
-  Future<CustomSlot?> _createSlotWithTiming({
-    required int startMinutes,
-    required int endMinutes,
-    String? rawTiming,
-  }) async {
-    if (_libraryId == null) return null;
+  /// Bed numbers are stored as plain numbers ("1", "2"). Accepts "2", "02"
+  /// and "Bed 2" from Excel. Anything without digits is compared as typed.
+  String _normalizeBedNumber(String raw) {
+    final digits = raw.replaceAll(RegExp(r'[^\d]'), '');
+    if (digits.isEmpty) return raw.trim().toUpperCase();
+    return int.parse(digits).toString();
+  }
 
-    // Generate slot name based on timing
-    final slotName = _generateSlotName(startMinutes, endMinutes, rawTiming);
-    final slotId = _uuid.v4();
-
-    log(
-      'BulkImportCubit: Creating new slot "$slotName" ($startMinutes - $endMinutes)',
-    );
-
-    final newSlot = CustomSlot(
-      id: slotId,
+  /// True when an active or pending stay on the bed overlaps the row's dates.
+  Future<bool> _isBedBusyFor(ImportRowData row, String bedId) async {
+    final result = await membershipRepository.getMembershipsByBedId(
       libraryId: _libraryId!,
-      name: slotName,
-      startTime: startMinutes,
-      endTime: endMinutes,
-      price: 500.0, // Default price
-      capacity: 100, // Default capacity
-      isActive: true,
-      createdAt: DateTime.now(),
+      bedId: bedId,
     );
-
-    final result = await slotRepository.createSlot(newSlot);
-    return result.fold(
-      (failure) {
-        log('BulkImportCubit: Failed to create slot - ${failure.message}');
-        return null;
-      },
-      (createdSlot) {
-        log('BulkImportCubit: Successfully created slot: ${createdSlot.name}');
-        return createdSlot;
-      },
-    );
-  }
-
-  /// Generates a human-readable slot name from timing.
-  String _generateSlotName(
-    int startMinutes,
-    int endMinutes,
-    String? rawTiming,
-  ) {
-    // Try to use a descriptive name based on timing
-    final startHour = startMinutes ~/ 60;
-    final endHour = endMinutes ~/ 60;
-
-    // Common slot patterns
-    if (startHour >= 5 && startHour <= 7 && endHour >= 12 && endHour <= 14) {
-      return 'Morning Slot';
-    }
-    if (startHour >= 12 && startHour <= 14 && endHour >= 20 && endHour <= 22) {
-      return 'Evening Slot';
-    }
-    if (startHour >= 5 && startHour <= 7 && endHour >= 20 && endHour <= 24) {
-      return 'Full Day Slot';
-    }
-    if (startHour >= 18 && (endHour >= 22 || endHour <= 2)) {
-      return 'Night Slot';
-    }
-
-    // Use raw timing or generate from times
-    if (rawTiming != null && rawTiming.isNotEmpty) {
-      return 'Slot ($rawTiming)';
-    }
-
-    return 'Slot (${_formatHour(startHour)}-${_formatHour(endHour)})';
-  }
-
-  String _formatHour(int hour) {
-    if (hour == 0 || hour == 24) return '12 AM';
-    if (hour == 12) return '12 PM';
-    if (hour < 12) return '$hour AM';
-    return '${hour - 12} PM';
-  }
-
-  /// Checks if a bed is already occupied/reserved by bed number.
-  /// Note: assignedSeatId stores bed NUMBER (e.g., "B01"), NOT Firestore doc ID.
-  Future<bool> _isSeatOccupiedByNumber(String seatNumber) async {
-    final membershipsResult = await membershipRepository
-        .getMembershipsByLibraryId(_libraryId!);
-
-    return membershipsResult.fold(
-      (failure) => false, // Assume not occupied on error
-      (memberships) {
-        final isOccupied = memberships.any(
-          (m) =>
-              m.assignedSeatId == seatNumber &&
-              (m.status == MembershipStatus.active ||
-                  m.status == MembershipStatus.pendingPayment),
-        );
-        if (isOccupied) {
-          log('BulkImportCubit: Bed $seatNumber is already occupied');
-        }
-        return isOccupied;
-      },
-    );
-  }
-
-  /// Validates that a seat exists and returns the normalized seat number.
-  /// Returns the seat number (e.g., "S01") if valid, null otherwise.
-  /// Note: assignedSeatId stores the seat NUMBER (like "S01"), NOT the Firestore doc ID!
-  Future<String?> _validateAndGetSeatNumber(String seatNumber) async {
-    final seatsResult = await seatRepository.getSeatsByLibraryId(_libraryId!);
-
-    return seatsResult.fold(
-      (failure) {
-        log('BulkImportCubit: Failed to get beds - ${failure.message}');
-        return null;
-      },
-      (seats) {
-        if (seats.isEmpty) {
-          log('BulkImportCubit: No beds found for PG $_libraryId');
-          return null;
-        }
-
-        // Normalize the input seat number
-        final normalizedInput = _normalizeSeatNumber(seatNumber);
-        final seatNum = int.tryParse(
-          seatNumber.replaceAll(RegExp(r'[^\d]'), ''),
-        );
-
-        log(
-          'BulkImportCubit: Looking for bed "$seatNumber" (normalized: "$normalizedInput", num: $seatNum) in ${seats.length} beds',
-        );
-
-        // 1. Try exact match on seatNumber field
-        for (final seat in seats) {
-          if (seat.seatNumber == seatNumber ||
-              seat.seatNumber == normalizedInput) {
-            log('BulkImportCubit: Found exact bed match: ${seat.seatNumber}');
-            return seat.seatNumber; // Return the seat NUMBER, not doc ID
-          }
-        }
-
-        // 2. Try normalized comparison
-        for (final seat in seats) {
-          final normalizedSeat = _normalizeSeatNumber(seat.seatNumber);
-          if (normalizedSeat == normalizedInput) {
-            log(
-              'BulkImportCubit: Found normalized bed match: ${seat.seatNumber}',
-            );
-            return seat.seatNumber; // Return the seat NUMBER, not doc ID
-          }
-        }
-
-        // 3. Try by position if we have a valid seat number
-        if (seatNum != null && seatNum > 0 && seatNum <= seats.length) {
-          // Seats are sorted by seatNumber, so position matches
-          final seat = seats[seatNum - 1];
-          log(
-            'BulkImportCubit: Using bed at position ${seatNum - 1}: ${seat.seatNumber}',
-          );
-          return seat.seatNumber; // Return the seat NUMBER, not doc ID
-        }
-
-        // 4. Try extracting number from each seat and matching
-        for (final seat in seats) {
-          final existingSeatNum = int.tryParse(
-            seat.seatNumber.replaceAll(RegExp(r'[^\d]'), ''),
-          );
-          if (existingSeatNum == seatNum) {
-            log(
-              'BulkImportCubit: Found bed by number extraction: ${seat.seatNumber}',
-            );
-            return seat.seatNumber; // Return the seat NUMBER, not doc ID
-          }
-        }
-
-        log('BulkImportCubit: No matching bed found for "$seatNumber"');
-        return null;
-      },
-    );
+    return result.fold((failure) => false, (memberships) {
+      return memberships.any(
+        (m) =>
+            (m.status == MembershipStatus.active ||
+                m.status == MembershipStatus.pendingPayment) &&
+            row.startDate.isBefore(m.endDate) &&
+            row.endDate.isAfter(m.startDate),
+      );
+    });
   }
 
   /// Resets the cubit to initial state.

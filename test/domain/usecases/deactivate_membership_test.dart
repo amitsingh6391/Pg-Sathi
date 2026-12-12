@@ -23,7 +23,7 @@ void main() {
     id: 'mem-1',
     userId: 'user-1',
     libraryId: 'lib-1',
-    assignedSeatId: 'S01',
+    bedId: 'S01',
     plan: MembershipPlan.monthly,
     startDate: DateTime.now(),
     endDate: DateTime.now().add(const Duration(days: 30)),
@@ -108,7 +108,7 @@ void main() {
       expect(result.isRight(), true);
       result.fold((l) => fail('Should not return failure'), (r) {
         expect(r.status, MembershipStatus.cancelled);
-        expect(r.assignedSeatId, null); // Seat cleared
+        expect(r.bedId, null); // Seat cleared
       });
       verify(mockRepo.updateMembership(any)).called(1);
     });

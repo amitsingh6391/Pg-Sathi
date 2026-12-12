@@ -16,10 +16,10 @@ class PgBrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = onLight
-        ? const Color(0xFF0B0F14)
+        ? AppUIConstants.textPrimary
         : AppUIConstants.textPrimary;
     final sub = onLight
-        ? const Color(0xFF5B6673)
+        ? AppUIConstants.textSecondary
         : AppUIConstants.textSecondary;
 
     return Row(

@@ -38,7 +38,7 @@ class ProfileCompletionBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppUIConstants.radiusSm),
                 ),
                 child: const Icon(
-                  Icons.badge_outlined,
+                  Icons.badge_rounded,
                   color: AppUIConstants.primaryLight,
                   size: 20,
                 ),

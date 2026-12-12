@@ -3,18 +3,19 @@ import 'dart:typed_data';
 import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
 
-import '../../domain/usecases/get_occupied_seats.dart';
+import '../../domain/usecases/get_occupied_beds.dart';
 
-/// Generates an Excel workbook from occupied seat data for audit submission.
+/// Generates an Excel workbook from occupied bed data for audit submission.
 class MemberExportService {
   const MemberExportService();
 
   static final _dateFormat = DateFormat('dd/MM/yyyy');
 
-  /// Builds an .xlsx file containing all member data from [seats].
-  /// Columns: S.No, Student Name, Phone, Plan, Start Date, End Date, Seat No, Slot/Branch, Status
+  /// Builds an .xlsx file containing all member data from [residents].
+  /// Columns: S.No, Student Name, Phone, Plan, Start Date, End Date,
+  /// Room & Bed, Monthly Rent, Status
   Uint8List generateMemberExcel({
-    required List<OccupiedSeatInfo> seats,
+    required List<OccupiedBedInfo> residents,
     required String libraryName,
   }) {
     final excel = Excel.createExcel();
@@ -39,8 +40,8 @@ class MemberExportService {
       'Plan Type',
       'Start Date',
       'End Date',
-      'Seat Number',
-      'Slot / Branch',
+      'Room & Bed',
+      'Monthly Rent',
       'Status',
     ];
 
@@ -60,8 +61,8 @@ class MemberExportService {
     sheet.setColumnWidth(3, 14); // Plan
     sheet.setColumnWidth(4, 14); // Start Date
     sheet.setColumnWidth(5, 14); // End Date
-    sheet.setColumnWidth(6, 12); // Seat No
-    sheet.setColumnWidth(7, 18); // Slot/Branch
+    sheet.setColumnWidth(6, 18); // Room & Bed
+    sheet.setColumnWidth(7, 14); // Monthly Rent
     sheet.setColumnWidth(8, 14); // Status
 
     // Alternating row styles
@@ -82,38 +83,44 @@ class MemberExportService {
       horizontalAlign: HorizontalAlign.Left,
     );
 
-    for (int i = 0; i < seats.length; i++) {
-      final seat = seats[i];
+    for (int i = 0; i < residents.length; i++) {
+      final resident = residents[i];
       final rowIndex = i + 1;
       final isEven = i % 2 == 0;
-      final basStyle = isEven ? evenRowStyle : oddRowStyle;
+      final baseStyle = isEven ? evenRowStyle : oddRowStyle;
       final nStyle = isEven ? nameStyle : nameOddStyle;
 
-      final membership = seat.membership;
-      final slotLabel = _slotLabel(seat);
-      final statusLabel = _statusLabel(seat);
+      final membership = resident.membership;
+      final statusLabel = _statusLabel(resident);
 
       void writeCell(int col, CellValue value, [CellStyle? style]) {
         final cell = sheet.cell(
           CellIndex.indexByColumnRow(columnIndex: col, rowIndex: rowIndex),
         );
         cell.value = value;
-        cell.cellStyle = style ?? basStyle;
+        cell.cellStyle = style ?? baseStyle;
       }
 
       writeCell(0, IntCellValue(i + 1));
-      writeCell(1, TextCellValue(seat.displayName), nStyle);
+      writeCell(1, TextCellValue(resident.displayName), nStyle);
       writeCell(
         2,
         TextCellValue(
-          _formatPhone(seat.studentPhone ?? membership.phoneNumber),
+          _formatPhone(resident.studentPhone ?? membership.phoneNumber),
         ),
       );
       writeCell(3, TextCellValue(membership.planDisplayLabel));
       writeCell(4, TextCellValue(_dateFormat.format(membership.startDate)));
       writeCell(5, TextCellValue(_dateFormat.format(membership.endDate)));
-      writeCell(6, TextCellValue(seat.seatId));
-      writeCell(7, TextCellValue(slotLabel));
+      writeCell(6, TextCellValue(resident.bedLabel));
+      writeCell(
+        7,
+        TextCellValue(
+          membership.monthlyRent == null
+              ? '-'
+              : membership.monthlyRent!.toStringAsFixed(0),
+        ),
+      );
       writeCell(8, TextCellValue(statusLabel));
     }
 
@@ -138,29 +145,10 @@ class MemberExportService {
     return phone;
   }
 
-  String _slotLabel(OccupiedSeatInfo seat) {
-    final membership = seat.membership;
-    if (membership.slotId != null && membership.slotId!.isNotEmpty) {
-      // Custom slot — just show the ID for now; caller can enrich if slots are passed
-      return membership.slotId!;
-    }
-    if (membership.slot != null) {
-      switch (membership.slot!.name) {
-        case 'morning':
-          return 'Morning';
-        case 'evening':
-          return 'Evening';
-        default:
-          return membership.slot!.name;
-      }
-    }
-    return '-';
-  }
-
-  String _statusLabel(OccupiedSeatInfo seat) {
-    if (seat.isExpired) return 'Expired';
-    if (seat.isReserved) return 'Pending';
-    if (seat.membership.hasPartialPayment) return 'Partial';
+  String _statusLabel(OccupiedBedInfo resident) {
+    if (resident.isExpired) return 'Expired';
+    if (resident.isReserved) return 'Pending';
+    if (resident.membership.hasPartialPayment) return 'Partial';
     return 'Active';
   }
 }

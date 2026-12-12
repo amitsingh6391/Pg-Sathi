@@ -1,45 +1,42 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/services/analytics_service.dart';
+import '../../../domain/core/failure.dart';
 import '../../../domain/entities/membership.dart';
 import '../../../domain/entities/payment.dart';
 import '../../../domain/entities/payment_breakdown.dart';
 import '../../../domain/repositories/membership_repository.dart';
-import '../../../domain/usecases/assign_membership.dart';
-import '../../../domain/usecases/assign_membership_with_custom_slot.dart';
-import '../../../domain/usecases/get_slots_by_library.dart';
+import '../../../domain/repositories/room_repository.dart';
+import '../../../domain/usecases/assign_membership_to_bed.dart';
 import '../../../domain/usecases/update_membership.dart';
 import '../../../domain/usecases/validate_seat_limit.dart';
 import 'membership_assignment_state.dart';
 
-/// Cubit for membership assignment flow with slot awareness.
-/// Handles bed group selection, bed assignment, and updates.
-/// Supports both legacy slots (morning/evening) and custom slots.
+/// Cubit for the owner's bed-first membership assignment flow.
+///
+/// Loads rooms, beds and current stays of the PG, lets the owner pick a bed,
+/// then assigns a stay on that bed. Pricing comes from the bed's rent.
 class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
   MembershipAssignmentCubit({
-    required this.assignMembership,
-    required this.assignMembershipWithCustomSlot,
+    required this.assignMembershipToBed,
     required this.updateMembership,
     required this.membershipRepository,
-    required this.getSlotsByLibrary,
+    required this.roomRepository,
     required this.analyticsService,
     required this.validateSeatLimit,
   }) : super(const MembershipAssignmentState());
 
-  final AssignMembership assignMembership;
-  final AssignMembershipWithCustomSlot assignMembershipWithCustomSlot;
+  final AssignMembershipToBed assignMembershipToBed;
   final UpdateMembership updateMembership;
   final MembershipRepository membershipRepository;
+  final RoomRepository roomRepository;
   final ValidateSeatLimit validateSeatLimit;
-  final GetSlotsByLibrary getSlotsByLibrary;
   final AnalyticsService analyticsService;
 
   String? _libraryId;
   String? _ownerId;
 
-  /// Loads active and reserved memberships for the library.
-  /// This includes both occupied seats (active) and reserved seats (pending payment).
-  /// Also loads custom slots for the library.
+  /// Loads rooms, beds and active/reserved stays of the PG.
   Future<void> loadMemberships({
     required String libraryId,
     required String ownerId,
@@ -48,67 +45,53 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
     _ownerId = ownerId;
     emit(state.copyWith(status: MembershipAssignmentStatus.loading));
 
-    // Load memberships and custom slots in parallel
     final membershipResult = await membershipRepository
         .getActiveAndReservedMembershipsForLibrary(libraryId);
-    final slotsResult = await getSlotsByLibrary(
-      GetSlotsByLibraryParams(libraryId: libraryId),
-    );
+    final roomsResult = await roomRepository.getRoomsByLibrary(libraryId);
+    final bedsResult = await roomRepository.getBedsByLibrary(libraryId);
 
-    membershipResult.fold(
-      (failure) => emit(
+    final failure =
+        membershipResult.fold<Failure?>((f) => f, (_) => null) ??
+        roomsResult.fold<Failure?>((f) => f, (_) => null) ??
+        bedsResult.fold<Failure?>((f) => f, (_) => null);
+    if (failure != null) {
+      emit(
         state.copyWith(
           status: MembershipAssignmentStatus.error,
           failure: failure,
         ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: MembershipAssignmentStatus.loaded,
+        memberships: membershipResult.getOrElse(() => const []),
+        rooms: roomsResult.getOrElse(() => const []),
+        beds: bedsResult.getOrElse(() => const []),
       ),
-      (memberships) {
-        slotsResult.fold(
-          (failure) => emit(
-            state.copyWith(
-              status: MembershipAssignmentStatus.error,
-              failure: failure,
-            ),
-          ),
-          (customSlots) => emit(
-            state.copyWith(
-              status: MembershipAssignmentStatus.loaded,
-              memberships: memberships,
-              customSlots: customSlots,
-            ),
-          ),
-        );
-      },
     );
   }
 
-  /// Selects a seat for assignment.
-  void selectSeat(String seatId, {bool clearCustomSlot = false}) {
+  /// Selects a bed. The room is taken from the bed when it is known.
+  void selectBed(String bedId, {String? roomId}) {
     emit(
       state.copyWith(
-        selectedSeatId: seatId,
-        clearSelectedCustomSlot: clearCustomSlot,
+        selectedBedId: bedId,
+        selectedRoomId: roomId,
         clearFailure: true,
       ),
     );
   }
 
-  /// Selects a custom slot for assignment.
-  void selectCustomSlot(String slotId) {
-    emit(state.copyWith(selectedCustomSlotId: slotId, clearFailure: true));
-  }
-
-  /// Clears the selection.
+  /// Clears the bed selection.
   void clearSelection() {
-    emit(
-      state.copyWith(clearSelectedSeat: true, clearSelectedCustomSlot: true),
-    );
+    emit(state.copyWith(clearSelectedBed: true));
   }
 
-  /// Assigns a membership to a student with slot.
-  /// Supports both legacy slots and custom slots.
-  /// Supports partial payments via paymentBreakdown.
-  /// Supports custom start date and duration.
+  /// Assigns a stay on the selected bed to a student.
+  /// Supports partial payments, custom start date and custom duration.
   Future<void> assign({
     required String studentPhone,
     String? studentName,
@@ -123,14 +106,8 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
     String? excludeMembershipId,
     DateTime? paymentReceivedDate,
   }) async {
-    if (_libraryId == null ||
-        state.selectedSeatId == null ||
-        _ownerId == null) {
-      return;
-    }
-
-    // Must have custom slot selected
-    if (state.selectedCustomSlotId == null) {
+    final bedId = state.selectedBedId;
+    if (_libraryId == null || bedId == null || _ownerId == null) {
       return;
     }
 
@@ -141,11 +118,9 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
       ),
     );
 
-    // Validate seat limit before assignment
     final seatLimitResult = await validateSeatLimit(
       ValidateSeatLimitParams(ownerId: _ownerId!),
     );
-
     if (seatLimitResult.isLeft()) {
       emit(
         state.copyWith(
@@ -158,15 +133,13 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
 
     final membershipId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    // Use custom slot assignment
-    final result = await assignMembershipWithCustomSlot(
-      AssignMembershipWithCustomSlotParams(
+    final result = await assignMembershipToBed(
+      AssignMembershipToBedParams(
         membershipId: membershipId,
         libraryId: _libraryId!,
         studentPhone: studentPhone,
         studentName: studentName,
-        seatId: state.selectedSeatId!,
-        slotId: state.selectedCustomSlotId!,
+        bedId: bedId,
         expiryDate: expiryDate,
         plan: plan,
         paymentMethod: paymentMethod,
@@ -188,29 +161,23 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
         ),
       ),
       (membership) {
-        // Track successful membership creation
         _trackMembershipCreated(membership, plan);
-
-        // Add new membership to list
-        final updatedList = [...state.memberships, membership];
         emit(
           state.copyWith(
             status: MembershipAssignmentStatus.success,
-            memberships: updatedList,
+            memberships: [...state.memberships, membership],
             savedMembership: membership,
-            clearSelectedSeat: true,
-            clearSelectedCustomSlot: true,
+            clearSelectedBed: true,
           ),
         );
       },
     );
   }
 
-  /// Updates an existing membership (seat or custom slot change).
+  /// Moves an existing stay to another bed and/or changes its expiry date.
   Future<void> update({
     required String membershipId,
-    String? newSeatId,
-    String? newCustomSlotId,
+    String? newBedId,
     DateTime? newExpiryDate,
   }) async {
     emit(
@@ -223,8 +190,7 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
     final result = await updateMembership(
       UpdateMembershipParams(
         membershipId: membershipId,
-        newSeatId: newSeatId,
-        newSlot: null, // Legacy slot - not used anymore
+        newBedId: newBedId,
         newExpiryDate: newExpiryDate,
       ),
     );
@@ -237,7 +203,6 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
         ),
       ),
       (membership) {
-        // Update membership in list
         final updatedList = state.memberships.map((m) {
           return m.id == membership.id ? membership : m;
         }).toList();
@@ -253,29 +218,19 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
     );
   }
 
-  /// Checks if a bed is occupied, regardless of bed group.
-  bool isSeatCustomSlotOccupied(String seatId, String slotId) {
-    return state.memberships.any(
-      (m) => m.assignedSeatId == seatId && m.status == MembershipStatus.active,
-    );
-  }
-
   /// Resets to loaded state (for form reset).
   void resetForm() {
     emit(
       state.copyWith(
         status: MembershipAssignmentStatus.loaded,
-        clearSelectedSeat: true,
-        clearSelectedCustomSlot: true,
+        clearSelectedBed: true,
         clearFailure: true,
         clearSavedMembership: true,
       ),
     );
   }
 
-  /// Tracks membership creation event.
   void _trackMembershipCreated(Membership membership, MembershipPlan plan) {
-    // Calculate amount from payment breakdown or use 0 as placeholder
     final amount = membership.paymentBreakdown?.totalAmount ?? 0.0;
 
     analyticsService.trackMembershipCreated(
@@ -284,8 +239,8 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
       duration: _calculateDuration(membership),
       amount: amount,
       additionalParams: {
-        'seat_id': membership.assignedSeatId ?? 'none',
-        'slot_id': membership.slotId ?? 'none',
+        'bed_id': membership.bedId ?? 'none',
+        'room_id': membership.roomId ?? 'none',
         'payment_method': membership.paymentMethod?.name ?? 'none',
         'is_partial_payment': membership.paymentBreakdown != null
             ? 'true'
@@ -297,7 +252,6 @@ class MembershipAssignmentCubit extends Cubit<MembershipAssignmentState> {
     );
   }
 
-  /// Calculates membership duration in days.
   String _calculateDuration(Membership membership) {
     final duration = membership.endDate.difference(membership.startDate).inDays;
     return '${duration}d';

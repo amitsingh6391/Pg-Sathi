@@ -15,10 +15,10 @@ class NoticeAudienceSelector extends StatelessWidget {
   final ValueChanged<NoticeTargetAudience>? onChanged;
 
   static const _options = [
-    (NoticeTargetAudience.all, Icons.groups_outlined, 'All tenants'),
+    (NoticeTargetAudience.all, Icons.groups_rounded, 'All tenants'),
     (
       NoticeTargetAudience.activeStudents,
-      Icons.verified_user_outlined,
+      Icons.verified_user_rounded,
       'Active only',
     ),
   ];

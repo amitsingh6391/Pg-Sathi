@@ -9,6 +9,5 @@ export 'membership_repository.dart';
 export 'payment_repository.dart';
 export 'notification_repository.dart';
 export 'promo_repository.dart';
-export 'seat_repository.dart';
-export 'slot_repository.dart';
+export 'room_repository.dart';
 export 'user_repository.dart';

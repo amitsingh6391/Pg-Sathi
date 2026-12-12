@@ -29,7 +29,7 @@ class PendingOwnerCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.person_outline, color: AppUIConstants.warning),
+              Icon(Icons.person_outline_rounded, color: AppUIConstants.warning),
               const SizedBox(width: AppUIConstants.spacingMd),
               Expanded(
                 child: Column(
@@ -83,7 +83,7 @@ class PendingOwnerCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _call(context),
-                  icon: const Icon(Icons.phone, size: 18, color: Colors.blue),
+                  icon: const Icon(Icons.phone_rounded, size: 18, color: Colors.blue),
                   label: const Text('Call'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.blue,
@@ -96,7 +96,7 @@ class PendingOwnerCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => _whatsApp(context),
                   icon: Icon(
-                    Icons.message,
+                    Icons.message_rounded,
                     size: 18,
                     color: AppUIConstants.success,
                   ),

@@ -123,7 +123,7 @@ class NoticeImageGallery extends StatelessWidget {
         errorBuilder: (_, _, _) => Container(
           color: AppUIConstants.divider,
           child: const Icon(
-            Icons.broken_image_outlined,
+            Icons.broken_image_rounded,
             color: AppUIConstants.textTertiary,
           ),
         ),

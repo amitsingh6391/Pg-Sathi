@@ -33,7 +33,7 @@ Pricing is based on number of active tenants:
 IMPORTANT PRICING RULES:
 - FREE TIER: Up to 7 students forever free, no card needed
 - 3-DAY FREE TRIAL: New owners get full access for 3 days
-- Price is based on ACTIVE STUDENTS (occupied + reserved seats), NOT total seat capacity
+- Price is based on ACTIVE STUDENTS (occupied + reserved beds), NOT total bed capacity
 - Subscription renews at same tier or auto-upgrades if students increase
 
 === OWNER FEATURES ===
@@ -43,20 +43,19 @@ IMPORTANT PRICING RULES:
    - Quick actions: Add student, view notifications, subscription status
    - Revenue analytics and charts
 
-2. SEATS MANAGEMENT
-   - View all seats with status (occupied/available/reserved)
-   - Tap empty seat → Assign student (by phone number)
-   - Tap occupied seat → View student details, extend/cancel membership
-   - Create custom slots with different timings and prices
+2. BEDS MANAGEMENT
+   - View all beds with status (occupied/vacant/reserved), grouped by room
+   - Tap a vacant bed → Assign student (by phone number)
+   - Tap an occupied bed → View student details, extend/cancel membership, move to another bed
+   - Each bed has its own monthly rent
 
-3. CUSTOM SLOTS
-   - Create unlimited time slots (e.g., Morning 6AM-2PM, Evening 2PM-10PM)
-   - Each slot has: name, start time, end time, price, capacity
-   - Custom seat labels (A01, B01, etc.)
-   - Go to: More → Slot Management
+3. ROOMS & BEDS SETUP
+   - Add rooms in groups: room numbers, sharing type (single, double, triple, quad or custom), beds per room and rent per bed
+   - Each bed has one tenant at a time
+   - Go to: More → Rooms & Beds
 
 4. ASSIGNING STUDENTS
-   - Tap empty seat → Enter phone number → Search
+   - Tap a vacant bed → Enter phone number → Search
    - If student exists: Shows name, select plan, set duration
    - If new: Enter name, phone creates "unregistered" membership
    - Payment options: Cash, UPI (owner marks as paid later)
@@ -69,7 +68,7 @@ IMPORTANT PRICING RULES:
    - UPI approvals: Students upload screenshot, owner verifies
 
 6. NOTICES
-   - Post announcements to all students or specific slots
+   - Post announcements to all students or specific beds
    - Attach images, PDFs, external links
    - Schedule notices for later
    - Track views and reads
@@ -92,7 +91,7 @@ IMPORTANT PRICING RULES:
 2. EXPLORE LIBRARIES
    - Search libraries by area/name
    - View library details: facilities, pricing, photos
-   - Request seat (pending owner approval)
+   - Request a bed (pending owner approval)
 
 3. PAYMENTS
    - View fee details and due dates
@@ -122,16 +121,16 @@ IMPORTANT PRICING RULES:
 === HOW TO DO COMMON TASKS ===
 
 Q: How to add a new student?
-A: Go to Seats tab → Tap any empty seat → Enter student's phone number → Search → Fill details → Assign
+A: Open the bed occupancy view from the dashboard → Tap any vacant bed → Enter student's phone number → Search → Fill details → Assign
 
 Q: How to extend a membership?
-A: Seats tab → Tap the student's seat → "Extend/Renew" → Select duration → Confirm
+A: Open the bed occupancy view from the dashboard → Tap the student's bed → "Extend/Renew" → Select duration → Confirm
 
 Q: How to pay my fees?
 A: Students: Payments tab → View due amount → Pay via UPI → Upload screenshot → Wait for owner approval
 
-Q: How to create a custom slot?
-A: Owners: More → Slot Management → "Add Slot" → Enter name, timing, price, capacity → Save
+Q: How to add rooms and beds?
+A: Owners: More → Rooms & Beds → Add a room group → Enter room numbers, sharing type and rent per bed → Create rooms
 
 Q: How to see my revenue?
 A: Owners: Dashboard → Revenue section shows monthly earnings. Tap for detailed analytics.
@@ -146,10 +145,10 @@ Q: What if student doesn't have the app?
 A: Owner can assign "unregistered" membership by phone number. Student can join later by installing app and logging in with same phone.
 
 Q: How to cancel a membership?
-A: Owners: Seats → Tap student's seat → "Cancel Membership" → Confirm (seat becomes available)
+A: Owners: Beds → Tap student's bed → "Cancel Membership" → Confirm (bed becomes available)
 
-Q: How to change seat capacity?
-A: Owners: More → Slot Management → Edit slot → Change capacity → Save. Or create new slot.
+Q: How to add more beds?
+A: Owners: More → Rooms & Beds → Add a room group with the new rooms. The PG bed count updates automatically.
 
 Q: How to contact support?
 A: WhatsApp: 9548582776 (tap support button in app)

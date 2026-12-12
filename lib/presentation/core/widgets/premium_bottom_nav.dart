@@ -11,8 +11,8 @@ class PremiumNavDestination {
   final int badge;
 }
 
-/// Full-width dark bar. The active tab gets a glowing indicator on the top
-/// edge, a tinted icon well and a bold label; labels are always visible.
+/// Light, floating-feel bar. The active tab shows a soft indigo pill behind
+/// its icon and a bold label; inactive tabs stay quiet grey.
 class PremiumBottomNav extends StatelessWidget {
   const PremiumBottomNav({
     super.key,
@@ -28,15 +28,14 @@ class PremiumBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppUIConstants.surface,
         border: Border(top: BorderSide(color: AppUIConstants.border)),
-        boxShadow: [AppUIConstants.shadowLg],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
+          height: 68,
           child: Row(
             children: [
               for (var i = 0; i < destinations.length; i++)
@@ -69,9 +68,13 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected
-        ? AppUIConstants.primaryLight
+        ? AppUIConstants.primary
         : AppUIConstants.textTertiary;
-    final icon = Icon(destination.icon, size: 22, color: color);
+    final icon = Icon(
+      destination.icon,
+      size: 24,
+      color: color,
+    );
 
     return Semantics(
       button: true,
@@ -79,76 +82,50 @@ class _NavItem extends StatelessWidget {
       label: destination.label,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
         child: ExcludeSemantics(
-          child: Stack(
-            alignment: Alignment.topCenter,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
-                width: selected ? 36 : 0,
-                height: 3,
-                decoration: BoxDecoration(
-                  color: AppUIConstants.primaryLight,
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(4),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 5,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppUIConstants.primaryLight.withValues(
-                        alpha: selected ? 0.6 : 0,
-                      ),
-                      blurRadius: 12,
-                      spreadRadius: 1,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? AppUIConstants.primarySoft
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(
+                      AppUIConstants.radiusFull,
                     ),
-                  ],
+                  ),
+                  child: destination.badge > 0
+                      ? Badge(
+                          label: Text(
+                            destination.badge > 99
+                                ? '99+'
+                                : '${destination.badge}',
+                          ),
+                          child: icon,
+                        )
+                      : icon,
                 ),
-              ),
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppUIConstants.primarySoft
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(
-                          AppUIConstants.radiusFull,
-                        ),
-                      ),
-                      child: destination.badge > 0
-                          ? Badge(
-                              label: Text(
-                                destination.badge > 99
-                                    ? '99+'
-                                    : '${destination.badge}',
-                              ),
-                              child: icon,
-                            )
-                          : icon,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      destination.label,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: color,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  destination.label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: color,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

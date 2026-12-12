@@ -189,7 +189,7 @@ class _SubscriptionStrip extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.workspace_premium_outlined,
+            Icons.workspace_premium_rounded,
             size: 18,
             color: style.statusColor,
           ),
@@ -233,12 +233,12 @@ class _InfoRow extends StatelessWidget {
       runSpacing: AppUIConstants.spacingSm,
       children: [
         _InfoItem(
-          icon: Icons.event_seat_outlined,
+          icon: Icons.event_seat_rounded,
           text: '${library.activeMemberships}/${library.totalSeats} seats',
         ),
-        _InfoItem(icon: Icons.phone_outlined, text: library.ownerPhone),
+        _InfoItem(icon: Icons.phone_rounded, text: library.ownerPhone),
         _InfoItem(
-          icon: Icons.calendar_today_outlined,
+          icon: Icons.calendar_today_rounded,
           text: 'Joined ${DateFormat('MMM d, yyyy').format(library.createdAt)}',
         ),
       ],
@@ -277,25 +277,25 @@ class _ActionBar extends StatelessWidget {
       child: Row(
         children: [
           _ActionButton(
-            icon: Icons.phone,
+            icon: Icons.phone_rounded,
             label: 'Call',
             color: Colors.blue,
             onTap: () => callLibraryOwner(context, library),
           ),
           _ActionButton(
-            icon: Icons.message,
+            icon: Icons.message_rounded,
             label: 'WhatsApp',
             color: AppUIConstants.success,
             onTap: () => whatsAppLibraryOwner(context, library),
           ),
           _ActionButton(
-            icon: Icons.notifications_active,
+            icon: Icons.notifications_active_rounded,
             label: 'Notify',
             color: AppUIConstants.primary,
             onTap: () => showSendNotificationDialog(context, library),
           ),
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: AppUIConstants.textSecondary),
+            icon: Icon(Icons.more_vert_rounded, color: AppUIConstants.textSecondary),
             onSelected: (_) => showDeleteLibraryDialog(context, library),
             itemBuilder: (_) => [
               PopupMenuItem(
@@ -303,7 +303,7 @@ class _ActionBar extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.delete_sweep,
+                      Icons.delete_sweep_rounded,
                       size: 18,
                       color: AppUIConstants.error,
                     ),

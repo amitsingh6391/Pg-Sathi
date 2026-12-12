@@ -135,10 +135,9 @@ class WhatsAppNotificationRepositoryImpl
       'libraryLogoUrl': invoice.libraryLogoUrl ?? '',
       'ownerName': invoice.ownerName,
       'ownerContact': invoice.ownerContact,
-      'seatNumber': invoice.seatNumber,
-      'slotName': invoice.slotName ?? '',
-      'sessionTiming': invoice.sessionTiming,
-      'plan': invoice.slotName ?? invoice.slot.name,
+      // Key kept as 'seatNumber' because the WhatsApp template maps it.
+      'seatNumber': invoice.bedLabel,
+      'plan': 'Monthly',
       'amountPaid': invoice.amountPaid,
       'discountAmount': 0,
       'paymentDate': invoice.paymentDate.toIso8601String(),

@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/domain/entities/membership.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/data/failures/data_failures.dart';
 import 'package:pg_manager/domain/repositories/invoice_repository.dart';
 import 'package:pg_manager/domain/repositories/membership_repository.dart';
@@ -46,8 +45,7 @@ void main() {
     endDate: DateTime.now().add(const Duration(days: 30)),
     status: MembershipStatus.active,
     phoneNumber: testPhoneNumber,
-    assignedSeatId: 'S05',
-    slot: Slot.morning,
+    bedId: 'S05',
   );
 
   final linkedMembership = unregisteredMembership.linkToUser(testUserId);

@@ -43,7 +43,7 @@ class LibraryPreviewScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: PremiumStatTile(
-                          icon: Icons.bed_outlined,
+                          icon: Icons.bed_rounded,
                           value: '$totalSeats',
                           label: 'Total beds',
                         ),
@@ -51,7 +51,7 @@ class LibraryPreviewScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: PremiumStatTile(
-                          icon: Icons.event_available_outlined,
+                          icon: Icons.event_available_rounded,
                           value: '$availableSeats',
                           label: 'Vacant',
                           color: availableSeats > 0
@@ -62,7 +62,7 @@ class LibraryPreviewScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: PremiumStatTile(
-                          icon: Icons.people_outline,
+                          icon: Icons.people_outline_rounded,
                           value: '$occupied',
                           label: 'Residents',
                           color: AppUIConstants.primaryLight,
@@ -146,7 +146,7 @@ class _PhotoHeaderState extends State<_PhotoHeader> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.add_photo_alternate_outlined,
+                      Icons.add_photo_alternate_rounded,
                       size: 44,
                       color: Colors.white.withValues(alpha: 0.7),
                     ),
@@ -178,7 +178,7 @@ class _PhotoHeaderState extends State<_PhotoHeader> {
                   color: AppUIConstants.surfaceMuted,
                   child: const Center(
                     child: Icon(
-                      Icons.image_not_supported_outlined,
+                      Icons.image_not_supported_rounded,
                       color: AppUIConstants.textTertiary,
                       size: 36,
                     ),
@@ -229,7 +229,7 @@ class _PhotoHeaderState extends State<_PhotoHeader> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.visibility_outlined,
+                        Icons.visibility_rounded,
                         size: 14,
                         color: Colors.white,
                       ),
@@ -440,17 +440,17 @@ class _AmenitiesCard extends StatelessWidget {
   IconData _getIcon(LibraryFacility facility) {
     switch (facility) {
       case LibraryFacility.wifi:
-        return Icons.wifi;
+        return Icons.wifi_rounded;
       case LibraryFacility.ac:
-        return Icons.ac_unit;
+        return Icons.ac_unit_rounded;
       case LibraryFacility.powerBackup:
-        return Icons.power;
+        return Icons.power_rounded;
       case LibraryFacility.washroom:
-        return Icons.wc;
+        return Icons.wc_rounded;
       case LibraryFacility.drinkingWater:
-        return Icons.water_drop;
+        return Icons.water_drop_rounded;
       case LibraryFacility.cctv:
-        return Icons.videocam;
+        return Icons.videocam_rounded;
     }
   }
 
@@ -586,7 +586,7 @@ class _AddressCard extends StatelessWidget {
     final address = library.fullAddress;
     if (address == null || address.isEmpty) {
       return const _InfoRowCard(
-        icon: Icons.location_off_outlined,
+        icon: Icons.location_off_rounded,
         title: 'No address added',
         subtitle: 'Edit your PG profile to add the address and location.',
       );
@@ -607,7 +607,7 @@ class _AddressCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppUIConstants.radiusSm),
                 ),
                 child: const Icon(
-                  Icons.location_on_outlined,
+                  Icons.location_on_rounded,
                   color: AppUIConstants.primaryLight,
                   size: 20,
                 ),
@@ -632,7 +632,7 @@ class _AddressCard extends StatelessWidget {
                   child: Row(
                     children: [
                       const Icon(
-                        Icons.map_outlined,
+                        Icons.map_rounded,
                         color: AppUIConstants.primaryLight,
                         size: 24,
                       ),
@@ -651,7 +651,7 @@ class _AddressCard extends StatelessWidget {
                         ),
                       ),
                       const Icon(
-                        Icons.open_in_new,
+                        Icons.open_in_new_rounded,
                         size: 18,
                         color: AppUIConstants.textTertiary,
                       ),
@@ -725,7 +725,7 @@ class _ContactBar extends StatelessWidget {
               ? Row(
                   children: [
                     const Icon(
-                      Icons.phone_disabled_outlined,
+                      Icons.phone_disabled_rounded,
                       color: AppUIConstants.textTertiary,
                       size: 20,
                     ),
@@ -739,7 +739,7 @@ class _ContactBar extends StatelessWidget {
                     if (hasCoords)
                       TextButton.icon(
                         onPressed: () => _openMaps(context, library),
-                        icon: const Icon(Icons.directions_outlined, size: 18),
+                        icon: const Icon(Icons.directions_rounded, size: 18),
                         label: const Text('Directions'),
                       ),
                   ],
@@ -786,7 +786,7 @@ class _ContactBar extends StatelessWidget {
                               ),
                             ),
                           ),
-                          child: const Icon(Icons.directions_outlined),
+                          child: const Icon(Icons.directions_rounded),
                         ),
                       ),
                     ],

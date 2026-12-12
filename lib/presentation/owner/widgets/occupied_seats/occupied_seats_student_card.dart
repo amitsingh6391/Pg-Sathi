@@ -3,75 +3,79 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/app_ui_constants.dart';
-import '../../../../domain/entities/custom_slot.dart';
 import '../../../../domain/entities/library.dart';
 import '../../../../domain/entities/membership.dart';
-import '../../../../domain/entities/slot.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
+import '../room_setup/room_setup_widgets.dart';
 import '../student_details_bottom_sheet.dart';
 import 'resident_status.dart';
 import 'student_card_sections.dart';
 
 /// Resident card, same layout as Library Manager's student card.
 /// Extracted from occupied_seats_screen.dart for maintainability.
-class OccupiedSeatsStudentCard extends StatelessWidget {
-  const OccupiedSeatsStudentCard({
+class OccupiedBedsStudentCard extends StatelessWidget {
+  const OccupiedBedsStudentCard({
     super.key,
-    required this.seatInfo,
+    required this.bedInfo,
     required this.isActionInProgress,
     required this.onCancel,
     required this.onEdit,
     required this.onSendReminder,
     required this.onConvertPending,
     required this.libraryId,
-    required this.customSlots,
     required this.library,
     this.highlightQuery,
     this.onReassign,
     this.onRefund,
     this.showExpired = false,
+    this.showCancelled = false,
   });
 
-  final OccupiedSeatInfo seatInfo;
+  final OccupiedBedInfo bedInfo;
   final bool isActionInProgress;
   final VoidCallback onCancel;
   final VoidCallback onEdit;
   final VoidCallback onSendReminder;
-  final void Function(OccupiedSeatInfo seat, {bool forUpcomingPlan})
+  final void Function(OccupiedBedInfo resident, {bool forUpcomingPlan})
   onConvertPending;
   final VoidCallback? onReassign;
   final VoidCallback? onRefund;
   final String libraryId;
-  final List<CustomSlot> customSlots;
   final Library library;
   final String? highlightQuery;
   final bool showExpired;
 
+  /// Read-only card for a cancelled stay: shows a Cancelled badge and no
+  /// action footer (the stay is kept for records).
+  final bool showCancelled;
+
   @override
   Widget build(BuildContext context) {
-    final isPending = seatInfo.isReserved;
-    final hasPartialPayment = seatInfo.membership.hasPartialPayment;
-    final isExpiring = seatInfo.isExpiringSoon;
-    final isExpired = seatInfo.isExpired;
+    final isPending = bedInfo.isReserved;
+    final hasPartialPayment = bedInfo.membership.hasPartialPayment;
+    final isExpiring = bedInfo.isExpiringSoon;
+    final isExpired = bedInfo.isExpired;
     // Check if there is an active upcoming plan (payment complete, status = active).
     // If there is, hide Reassign and Remind buttons
     final hasActiveUpcomingPlan =
-        seatInfo.upcomingMembership != null &&
-        seatInfo.upcomingMembership!.status == MembershipStatus.active;
-    final needsFuturePlanPayment = seatInfo.hasFuturePendingPlanNeedingPayment;
+        bedInfo.upcomingMembership != null &&
+        bedInfo.upcomingMembership!.status == MembershipStatus.active;
+    final needsFuturePlanPayment = bedInfo.hasFuturePendingPlanNeedingPayment;
     VoidCallback? onCompletePayment;
     if (!isPending && !isExpired) {
       if (hasPartialPayment) {
-        onCompletePayment = () => onConvertPending(seatInfo);
+        onCompletePayment = () => onConvertPending(bedInfo);
       } else if (needsFuturePlanPayment) {
         onCompletePayment = () =>
-            onConvertPending(seatInfo, forUpcomingPlan: true);
+            onConvertPending(bedInfo, forUpcomingPlan: true);
       }
     }
-    final slotName = _getSlotName(seatInfo, customSlots);
-    final slotTiming = _getSlotTiming(seatInfo, customSlots);
-    final paymentNotes = seatInfo.membership.paymentBreakdown?.notes;
-    final isUpcoming = seatInfo.isUpcoming;
+    final labelParts = bedInfo.bedLabel.split(' · ');
+    final roomLabel = labelParts.first;
+    final bedLabel = labelParts.length > 1 ? labelParts.last : bedInfo.bedLabel;
+    final monthlyRent = bedInfo.membership.monthlyRent;
+    final paymentNotes = bedInfo.membership.paymentBreakdown?.notes;
+    final isUpcoming = bedInfo.isUpcoming;
 
     return Container(
       decoration: BoxDecoration(
@@ -89,7 +93,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          onTap: () => _showStudentDetails(context, seatInfo),
+          onTap: () => _showStudentDetails(context, bedInfo),
           borderRadius: BorderRadius.circular(16),
           child: Column(
             children: [
@@ -100,8 +104,8 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ResidentAvatar(
-                      name: seatInfo.displayName,
-                      avatarUrl: seatInfo.studentAvatarUrl,
+                      name: bedInfo.displayName,
+                      avatarUrl: bedInfo.studentAvatarUrl,
                       color: isPending
                           ? AppUIConstants.warning
                           : AppUIConstants.primary,
@@ -115,17 +119,19 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: _buildHighlightedText(
-                                  seatInfo.displayName,
+                                  bedInfo.displayName,
                                   highlightQuery,
                                   const TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1a1a2e),
+                                    color: AppUIConstants.textPrimary,
                                     letterSpacing: -0.3,
                                   ),
                                 ),
                               ),
-                              if (isPending)
+                              if (showCancelled)
+                                _buildCancelledBadge()
+                              else if (isPending)
                                 _buildPendingBadge()
                               else if (isUpcoming)
                                 _buildUpcomingBadge()
@@ -138,9 +144,9 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          if (seatInfo.studentPhone != null)
+                          if (bedInfo.studentPhone != null)
                             _buildHighlightedText(
-                              seatInfo.studentPhone!,
+                              bedInfo.studentPhone!,
                               highlightQuery,
                               TextStyle(
                                 fontSize: 14,
@@ -171,16 +177,16 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                         Expanded(
                           child: _buildInfoTile(
                             'Room',
-                            slotName ?? '—',
-                            Icons.meeting_room_outlined,
+                            roomLabel,
+                            Icons.meeting_room_rounded,
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _buildInfoTile(
                             'Bed',
-                            seatInfo.seatId,
-                            Icons.bed_outlined,
+                            bedLabel,
+                            Icons.bed_rounded,
                           ),
                         ),
                       ],
@@ -191,8 +197,8 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                         Expanded(
                           child: _buildInfoTile(
                             'Stay',
-                            seatInfo.membership.planDisplayLabel,
-                            Icons.card_membership_outlined,
+                            bedInfo.membership.planDisplayLabel,
+                            Icons.card_membership_rounded,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -202,16 +208,16 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                                   'Starts',
                                   DateFormat(
                                     'dd MMM yyyy',
-                                  ).format(seatInfo.membership.startDate),
-                                  Icons.play_circle_outline,
-                                  valueColor: const Color(0xFF4F46E5),
+                                  ).format(bedInfo.membership.startDate),
+                                  Icons.play_circle_outline_rounded,
+                                  valueColor: AppUIConstants.primaryLight,
                                 )
                               : _buildInfoTile(
                                   isExpired ? 'Ended' : 'Due date',
                                   DateFormat(
                                     'dd MMM yyyy',
-                                  ).format(seatInfo.membership.endDate),
-                                  Icons.event_outlined,
+                                  ).format(bedInfo.membership.endDate),
+                                  Icons.event_rounded,
                                   valueColor: isExpired
                                       ? Colors.red.shade600
                                       : isExpiring
@@ -221,20 +227,20 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (slotTiming != null) ...[
+                    if (monthlyRent != null) ...[
                       const SizedBox(height: 12),
                       _buildInfoTile(
-                        'Timing',
-                        slotTiming,
-                        Icons.schedule_outlined,
+                        'Rent',
+                        '${formatRupees(monthlyRent)} / month',
+                        Icons.currency_rupee_rounded,
                       ),
                     ],
 
                     // Upcoming stay notice
-                    if (seatInfo.upcomingMembership != null) ...[
+                    if (bedInfo.upcomingMembership != null) ...[
                       const SizedBox(height: 16),
                       _buildUpcomingMembershipNotice(
-                        seatInfo.upcomingMembership!,
+                        bedInfo.upcomingMembership!,
                       ),
                     ],
 
@@ -242,7 +248,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                     if (hasPartialPayment) ...[
                       const SizedBox(height: 16),
                       PartialPaymentSection(
-                        membership: seatInfo.membership,
+                        membership: bedInfo.membership,
                         paymentNotes: paymentNotes,
                       ),
                     ],
@@ -250,8 +256,9 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                 ),
               ),
 
-              // Actions Footer
-              StudentCardActions(
+              // Actions Footer (none for cancelled stays)
+              if (!showCancelled)
+                StudentCardActions(
                 isPending: isPending,
                 isExpired: isExpired,
                 isExpiring: isExpiring,
@@ -259,10 +266,10 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                 needsFuturePlanPayment: needsFuturePlanPayment,
                 hasActiveUpcomingPlan: hasActiveUpcomingPlan,
                 isActionInProgress: isActionInProgress,
-                studentPhone: seatInfo.studentPhone,
+                studentPhone: bedInfo.studentPhone,
                 onReassign: onReassign,
                 onEdit: onEdit,
-                onConvertPending: () => onConvertPending(seatInfo),
+                onConvertPending: () => onConvertPending(bedInfo),
                 onCompletePayment: onCompletePayment,
                 onSendReminder: onSendReminder,
                 onCancel: onCancel,
@@ -316,6 +323,14 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
     Colors.red.shade700,
   );
 
+  Widget _buildCancelledBadge() => _badge(
+    'Cancelled',
+    Colors.grey.shade100,
+    Colors.grey.shade400,
+    Colors.grey.shade700,
+    icon: Icons.cancel_outlined,
+  );
+
   Widget _buildPendingBadge() => _badge(
     'Pending',
     Colors.amber.shade50,
@@ -325,7 +340,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
   );
 
   Widget _buildExpiryBadge() {
-    final d = seatInfo.daysRemaining;
+    final d = bedInfo.daysRemaining;
     final label = d == 0
         ? 'Today'
         : d == 1
@@ -341,9 +356,9 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
 
   Widget _buildUpcomingBadge() => _badge(
     'Upcoming',
-    const Color(0xFF6366F1).withValues(alpha: 0.08),
-    const Color(0xFF6366F1).withValues(alpha: 0.35),
-    const Color(0xFF4F46E5),
+    AppUIConstants.accent.withValues(alpha: 0.08),
+    AppUIConstants.accent.withValues(alpha: 0.35),
+    AppUIConstants.primaryLight,
     icon: Icons.schedule_rounded,
   );
 
@@ -352,7 +367,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
     Colors.green.shade50,
     Colors.green.shade200,
     Colors.green.shade700,
-    icon: Icons.check_circle,
+    icon: Icons.check_circle_rounded,
   );
 
   Widget _buildInfoTile(
@@ -364,7 +379,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: AppUIConstants.background,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -388,7 +403,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
                   value,
                   style: TextStyle(
                     fontSize: 13,
-                    color: valueColor ?? const Color(0xFF1a1a2e),
+                    color: valueColor ?? AppUIConstants.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                   maxLines: 1,
@@ -424,7 +439,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                isActive ? Icons.check_circle_outline : Icons.schedule_outlined,
+                isActive ? Icons.check_circle_outline_rounded : Icons.schedule_rounded,
                 color: color,
                 size: 18,
               ),
@@ -502,7 +517,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
     );
   }
 
-  void _showStudentDetails(BuildContext context, OccupiedSeatInfo seatInfo) {
+  void _showStudentDetails(BuildContext context, OccupiedBedInfo bedInfo) {
     HapticFeedback.mediumImpact();
     showModalBottomSheet(
       context: context,
@@ -510,59 +525,7 @@ class OccupiedSeatsStudentCard extends StatelessWidget {
       backgroundColor: Colors.transparent,
       useSafeArea: false,
       builder: (context) =>
-          StudentDetailsBottomSheet(seatInfo: seatInfo, library: library),
+          StudentDetailsBottomSheet(bedInfo: bedInfo, library: library),
     );
-  }
-
-  static String? _getSlotName(
-    OccupiedSeatInfo seatInfo,
-    List<CustomSlot> customSlots,
-  ) {
-    final membership = seatInfo.membership;
-    if (membership.slotId != null) {
-      try {
-        final customSlot = customSlots.firstWhere(
-          (slot) => slot.id == membership.slotId,
-        );
-        return customSlot.name;
-      } catch (_) {
-        return null;
-      }
-    }
-    if (membership.slot != null) {
-      switch (membership.slot!) {
-        case Slot.morning:
-          return 'Morning';
-        case Slot.evening:
-          return 'Evening';
-      }
-    }
-    return null;
-  }
-
-  static String? _getSlotTiming(
-    OccupiedSeatInfo seatInfo,
-    List<CustomSlot> customSlots,
-  ) {
-    final membership = seatInfo.membership;
-    if (membership.slotId != null) {
-      try {
-        final customSlot = customSlots.firstWhere(
-          (slot) => slot.id == membership.slotId,
-        );
-        return customSlot.displayTime;
-      } catch (_) {
-        return null;
-      }
-    }
-    if (membership.slot != null) {
-      switch (membership.slot!) {
-        case Slot.morning:
-          return '6:00 AM – 2:00 PM';
-        case Slot.evening:
-          return '2:00 PM – 10:00 PM';
-      }
-    }
-    return null;
   }
 }

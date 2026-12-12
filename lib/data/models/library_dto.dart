@@ -33,7 +33,6 @@ class LibraryDto {
     this.createdAt,
     this.updatedAt,
     this.photos = const [],
-    this.totalSeatCapacity,
   });
 
   final String id;
@@ -77,8 +76,6 @@ class LibraryDto {
   // Photos
   final List<String> photos;
 
-  final int? totalSeatCapacity;
-
   factory LibraryDto.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data()!;
     return LibraryDto(
@@ -121,7 +118,6 @@ class LibraryDto {
               ?.map((e) => e as String)
               .toList() ??
           const [],
-      totalSeatCapacity: data['totalSeatCapacity'] as int?,
     );
   }
 
@@ -157,7 +153,6 @@ class LibraryDto {
       'updatedAt': FieldValue.serverTimestamp(),
       // Photos
       'photos': photos,
-      if (totalSeatCapacity != null) 'totalSeatCapacity': totalSeatCapacity,
     };
   }
 

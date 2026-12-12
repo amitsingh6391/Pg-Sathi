@@ -248,7 +248,7 @@ Thank you! 📚''',
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.edit_note, color: AppUIConstants.primaryLight),
+            Icon(Icons.edit_note_rounded, color: AppUIConstants.primaryLight),
             SizedBox(width: 8),
             Text('Customize Message'),
           ],

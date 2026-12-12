@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../core/app_ui_constants.dart';
 import '../../core/widgets/premium_kit.dart';
+import '../../../core/router/app_router.dart';
 import '../../../domain/entities/library.dart';
 import '../cubit/library_form_cubit.dart';
 import '../cubit/library_form_state.dart';
@@ -17,8 +19,6 @@ import '../cubit/library_photos_state.dart';
 import '../cubit/library_upi_qr_cubit.dart';
 import '../cubit/library_upi_qr_state.dart';
 import '../widgets/library_form/upi_qr_preview.dart';
-import '../cubit/slot_management_cubit.dart';
-import '../widgets/room_types/room_types_panel.dart';
 
 /// Sectioned PG profile form for creating/updating the PG profile.
 class LibraryFormScreen extends StatelessWidget {
@@ -63,11 +63,11 @@ class _StepInfo {
 
 const List<_StepInfo> _steps = [
   _StepInfo('Basics', Icons.apartment_rounded),
-  _StepInfo('Location', Icons.location_on_outlined),
+  _StepInfo('Location', Icons.location_on_rounded),
   _StepInfo('Amenities', Icons.star_outline_rounded),
   _StepInfo('Payments', Icons.account_balance_rounded),
-  _StepInfo('Room Types & Beds', Icons.bed_outlined),
-  _StepInfo('Photos', Icons.photo_library_outlined),
+  _StepInfo('Room Types & Beds', Icons.bed_rounded),
+  _StepInfo('Photos', Icons.photo_library_rounded),
 ];
 
 void _toast(BuildContext context, String message, {required bool good}) {
@@ -670,7 +670,7 @@ class _BasicInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SectionScaffold(
-      icon: Icons.info_outline,
+      icon: Icons.info_outline_rounded,
       title: 'Basic Information',
       subtitle: 'Enter your PG or hostel name and basic details',
       children: [
@@ -684,7 +684,7 @@ class _BasicInfoSection extends StatelessWidget {
                 decoration: _fieldDecoration(
                   label: 'PG / Hostel Name *',
                   hint: 'e.g., Green Stay PG',
-                  icon: Icons.apartment,
+                  icon: Icons.apartment_rounded,
                 ),
                 textCapitalization: TextCapitalization.words,
                 onChanged: context.read<LibraryFormCubit>().updateName,
@@ -837,7 +837,7 @@ class _LocationSectionState extends State<_LocationSection> {
   @override
   Widget build(BuildContext context) {
     return _SectionScaffold(
-      icon: Icons.location_on_outlined,
+      icon: Icons.location_on_rounded,
       title: 'Location Details',
       subtitle: 'Help residents find your PG or hostel',
       children: [
@@ -853,7 +853,7 @@ class _LocationSectionState extends State<_LocationSection> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.my_location),
+                    : const Icon(Icons.my_location_rounded),
                 label: Text(
                   _isLoadingLocation
                       ? 'Detecting location...'
@@ -892,7 +892,7 @@ class _LocationSectionState extends State<_LocationSection> {
                 decoration: _fieldDecoration(
                   label: 'Area / Locality *',
                   hint: 'e.g., Andheri West',
-                  icon: Icons.location_city,
+                  icon: Icons.location_city_rounded,
                 ),
                 textCapitalization: TextCapitalization.words,
                 onChanged: context.read<LibraryFormCubit>().updateArea,
@@ -904,7 +904,7 @@ class _LocationSectionState extends State<_LocationSection> {
                 decoration: _fieldDecoration(
                   label: 'Full Address *',
                   hint: 'Complete address with landmarks',
-                  icon: Icons.home,
+                  icon: Icons.home_rounded,
                   helper:
                       'Add a nearby landmark, metro or college to help '
                       'residents find you',
@@ -955,7 +955,7 @@ class _FacilitiesSection extends StatelessWidget {
     ].where((e) => e).length;
 
     return _SectionScaffold(
-      icon: Icons.star_outline,
+      icon: Icons.star_outline_rounded,
       title: 'Amenities',
       subtitle: 'What does your PG offer to residents?',
       children: [
@@ -1000,32 +1000,32 @@ class _FacilityGrid extends StatelessWidget {
       _FacilityItem(
         facility: LibraryFacility.wifi,
         isEnabled: library?.hasWifi ?? false,
-        icon: Icons.wifi,
+        icon: Icons.wifi_rounded,
       ),
       _FacilityItem(
         facility: LibraryFacility.ac,
         isEnabled: library?.hasAC ?? false,
-        icon: Icons.ac_unit,
+        icon: Icons.ac_unit_rounded,
       ),
       _FacilityItem(
         facility: LibraryFacility.powerBackup,
         isEnabled: library?.hasPowerBackup ?? false,
-        icon: Icons.power,
+        icon: Icons.power_rounded,
       ),
       _FacilityItem(
         facility: LibraryFacility.washroom,
         isEnabled: library?.hasWashroom ?? false,
-        icon: Icons.wc,
+        icon: Icons.wc_rounded,
       ),
       _FacilityItem(
         facility: LibraryFacility.drinkingWater,
         isEnabled: library?.hasDrinkingWater ?? false,
-        icon: Icons.water_drop,
+        icon: Icons.water_drop_rounded,
       ),
       _FacilityItem(
         facility: LibraryFacility.cctv,
         isEnabled: library?.hasCCTV ?? false,
-        icon: Icons.videocam,
+        icon: Icons.videocam_rounded,
       ),
     ];
 
@@ -1108,7 +1108,7 @@ class _FacilityItem extends StatelessWidget {
                 child: Icon(
                   isEnabled
                       ? Icons.check_circle_rounded
-                      : Icons.circle_outlined,
+                      : Icons.circle_rounded,
                   key: ValueKey(isEnabled),
                   size: 20,
                   color: isEnabled
@@ -1154,7 +1154,7 @@ class _PaymentSettingsSectionState extends State<_PaymentSettingsSection> {
               const _HintBanner(
                 text:
                     'Add your UPI ID or QR code so residents can pay rent directly. No gateway fees.',
-                icon: Icons.info_outline,
+                icon: Icons.info_outline_rounded,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -1487,7 +1487,7 @@ class _BedGroupsSection extends StatelessWidget {
                   color: AppUIConstants.primarySoft,
                 ),
                 child: const Icon(
-                  Icons.bed_outlined,
+                  Icons.bed_rounded,
                   size: 40,
                   color: AppUIConstants.primaryLight,
                 ),
@@ -1525,44 +1525,41 @@ class _BedGroupsSection extends StatelessWidget {
       );
     }
 
-    // Same editor as the Room Types screen. During first-time setup the PG
-    // isn't saved yet, so the total-beds value goes into the form and is
-    // saved with the profile (writing it directly would fail).
-    final formCubit = context.read<LibraryFormCubit>();
-    final isEditing = formCubit.state.isEditing;
-    return BlocProvider(
-      create: (_) => sl<SlotManagementCubit>()..loadSlots(library!.id),
-      child: Builder(
-        builder: (context) => RoomTypesPanel(
-          initialTotalBeds: library!.totalSeatCapacity,
-          onTotalBedsChanged: (total) {
-            formCubit.updateTotalSeatCapacity(total);
-            if (isEditing) {
-              context.read<SlotManagementCubit>().updateTotalSeatCapacity(
-                library!,
-                total,
-              );
-            }
-          },
-          header: const Padding(
-            padding: EdgeInsets.only(bottom: 20),
-            child: Column(
-              children: [
-                _SectionTitle(
-                  icon: Icons.bed_outlined,
-                  title: 'Room Types & Beds',
-                  subtitle: 'Add each room type with its rent and beds',
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle(
+            icon: Icons.bed_rounded,
+            title: 'Rooms & Beds',
+            subtitle: 'Set up rooms, sharing type and rent per bed',
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Rooms and beds are managed in room setup. Each bed has its own '
+            'monthly rent, and the PG bed count updates automatically.',
+            style: AppUIConstants.bodyMd,
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => context.push(
+                '${AppRoutes.manageRooms}?libraryId=${library!.id}',
+              ),
+              icon: const Icon(Icons.meeting_room_rounded),
+              label: const Text('Set up rooms & beds'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppUIConstants.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
                 ),
-                SizedBox(height: 12),
-                _HintBanner(
-                  text:
-                      'Set a bed prefix (like A or R1) so each bed gets a '
-                      'clear number such as A01, A02.',
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1732,7 +1729,7 @@ class _LibraryPhotosSectionViewState extends State<_LibraryPhotosSectionView> {
           final canAddMore = totalPhotos < 5;
 
           return _SectionScaffold(
-            icon: Icons.photo_library_outlined,
+            icon: Icons.photo_library_rounded,
             title: 'PG Photos',
             subtitle: 'Upload up to 5 photos of your PG or hostel',
             children: [
@@ -1754,7 +1751,7 @@ class _LibraryPhotosSectionViewState extends State<_LibraryPhotosSectionView> {
                           color: AppUIConstants.primarySoft,
                         ),
                         child: const Icon(
-                          Icons.add_photo_alternate_outlined,
+                          Icons.add_photo_alternate_rounded,
                           size: 34,
                           color: AppUIConstants.primaryLight,
                         ),
@@ -1874,7 +1871,7 @@ class _LibraryPhotosSectionViewState extends State<_LibraryPhotosSectionView> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Icon(Icons.cloud_upload),
+                              : const Icon(Icons.cloud_upload_rounded),
                           label: Text(
                             photosState.isUploading
                                 ? 'Uploading...'
@@ -1905,7 +1902,7 @@ class _LibraryPhotosSectionViewState extends State<_LibraryPhotosSectionView> {
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: _pickImages,
-                  icon: const Icon(Icons.add_photo_alternate),
+                  icon: const Icon(Icons.add_photo_alternate_rounded),
                   label: Text(
                     currentPhotos.isEmpty
                         ? 'Add Photos (${5 - totalPhotos} remaining)'
@@ -1978,7 +1975,7 @@ class _PhotoThumbnail extends StatelessWidget {
                     return Container(
                       color: AppUIConstants.surfaceMuted,
                       child: const Icon(
-                        Icons.broken_image,
+                        Icons.broken_image_rounded,
                         color: AppUIConstants.textTertiary,
                       ),
                     );
@@ -2005,7 +2002,7 @@ class _PhotoThumbnail extends StatelessWidget {
                           color: Colors.white,
                         ),
                       )
-                    : const Icon(Icons.close, size: 16, color: Colors.white),
+                    : const Icon(Icons.close_rounded, size: 16, color: Colors.white),
               ),
             ),
           ),

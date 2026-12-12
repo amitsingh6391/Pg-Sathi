@@ -183,7 +183,7 @@ class _MenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       icon: const Icon(
-        Icons.more_vert,
+        Icons.more_vert_rounded,
         color: AppUIConstants.textSecondary,
         size: 20,
       ),

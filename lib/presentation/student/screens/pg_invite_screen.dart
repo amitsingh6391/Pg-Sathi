@@ -10,6 +10,7 @@ import '../../../core/utils/pg_invite_link.dart';
 import '../../../domain/entities/library.dart';
 import '../../core/app_ui_constants.dart';
 import '../../core/widgets/premium_kit.dart';
+import '../cubit/bed_availability.dart';
 import '../cubit/bed_request_cubit.dart';
 import '../cubit/pg_invite_cubit.dart';
 import '../cubit/pg_invite_state.dart';
@@ -83,7 +84,7 @@ class _InviteView extends StatelessWidget {
           prefetched: state.occupied == null
               ? null
               : BedRequestPrefetch(
-                  slots: state.slots,
+                  beds: state.beds,
                   occupied: state.occupied!,
                   existingRequest: state.pendingRequest,
                 ),
@@ -107,14 +108,14 @@ class _InviteView extends StatelessWidget {
     final place = library.area ?? library.fullAddress ?? library.location;
     final pending = state.pendingRequest;
     final canRequest =
-        !state.isOwner && pending == null && state.totalFreeBeds > 0;
+        !state.isOwner && pending == null && state.freeBedCount > 0;
 
     String ctaLabel = 'Request a bed';
     if (state.isOwner) {
       ctaLabel = 'Owners cannot request a bed';
     } else if (pending != null) {
       ctaLabel = 'Request pending approval';
-    } else if (state.slots.isEmpty || state.totalFreeBeds == 0) {
+    } else if (state.beds.isEmpty || state.freeBedCount == 0) {
       ctaLabel = 'No beds available right now';
     }
 
@@ -158,7 +159,7 @@ class _InviteView extends StatelessWidget {
             Row(
               children: [
                 const Icon(
-                  Icons.location_on_outlined,
+                  Icons.location_on_rounded,
                   size: 15,
                   color: AppUIConstants.textTertiary,
                 ),
@@ -202,50 +203,16 @@ class _InviteView extends StatelessWidget {
               ),
             ),
           ],
-          const PremiumSectionHeader('Room types'),
-          if (state.slots.isEmpty)
+          const PremiumSectionHeader('Rooms & rent'),
+          if (state.beds.isEmpty)
             const PremiumCard(
               child: Text(
-                'The owner has not published room types yet.',
+                'The owner has not published rooms and beds yet.',
                 style: AppUIConstants.bodyMd,
               ),
             )
           else
-            for (final slot in state.slots)
-              Padding(
-                padding: const EdgeInsets.only(
-                  bottom: AppUIConstants.spacingSm,
-                ),
-                child: PremiumCard(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(slot.name, style: AppUIConstants.bodyLg),
-                            const SizedBox(height: 2),
-                            Text(
-                              '₹${slot.price.toStringAsFixed(0)} / month',
-                              style: AppUIConstants.bodyMd,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if ((state.freeBedsBySlot[slot.id] ?? 0) > 0)
-                        PremiumStatusPill(
-                          '${state.freeBedsBySlot[slot.id]} free',
-                          color: AppUIConstants.success,
-                        )
-                      else
-                        const PremiumStatusPill(
-                          'Full',
-                          color: AppUIConstants.textTertiary,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+            ..._roomCards(state),
           if (library.ownerPhone != null && library.ownerPhone!.isNotEmpty) ...[
             const PremiumSectionHeader('Contact'),
             PremiumCard(
@@ -253,7 +220,7 @@ class _InviteView extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(
-                    Icons.call_outlined,
+                    Icons.call_rounded,
                     color: AppUIConstants.textSecondary,
                   ),
                   const SizedBox(width: AppUIConstants.spacingMd),
@@ -372,4 +339,59 @@ class _InviteMessage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One card per room: sharing type, rent per bed and free beds.
+List<Widget> _roomCards(PgInviteState state) {
+  final byRoom = <String, List<BedOption>>{};
+  for (final bed in state.beds) {
+    byRoom.putIfAbsent(bed.room.id, () => []).add(bed);
+  }
+  final taken = BedAvailability.takenBedIds(state.occupied ?? const []);
+
+  return [
+    for (final beds in byRoom.values)
+      Padding(
+        padding: const EdgeInsets.only(bottom: AppUIConstants.spacingSm),
+        child: PremiumCard(
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Room ${beds.first.room.roomNumber}',
+                      style: AppUIConstants.bodyLg,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${beds.first.room.sharingLabel} · '
+                      '₹${beds.first.monthlyRent.toStringAsFixed(0)} per bed',
+                      style: AppUIConstants.bodyMd,
+                    ),
+                  ],
+                ),
+              ),
+              Builder(
+                builder: (_) {
+                  final free = beds
+                      .where((b) => !taken.contains(b.bedId))
+                      .length;
+                  return free > 0
+                      ? PremiumStatusPill(
+                          '$free free',
+                          color: AppUIConstants.success,
+                        )
+                      : const PremiumStatusPill(
+                          'Full',
+                          color: AppUIConstants.textTertiary,
+                        );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+  ];
 }

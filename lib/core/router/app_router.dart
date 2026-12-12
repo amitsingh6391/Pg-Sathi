@@ -11,8 +11,8 @@ import '../../presentation/core/screens/privacy_policy_screen.dart';
 import '../../presentation/core/screens/terms_of_service_screen.dart';
 import '../../presentation/core/widgets/version_check_wrapper.dart';
 import '../../presentation/core/widgets/web_content_constraint.dart';
-import '../../presentation/owner/cubit/slot_management_cubit.dart';
-import '../../presentation/owner/screens/slot_management_screen.dart';
+import '../../presentation/owner/cubit/room_setup_cubit.dart';
+import '../../presentation/owner/screens/room_setup_screen.dart';
 import '../../presentation/student/screens/student_main_navigation_screen.dart';
 import '../../domain/entities/library.dart';
 import '../../domain/repositories/library_repository.dart';
@@ -32,7 +32,7 @@ abstract class AppRoutes {
   static const String auth = '/auth';
   static const String studentHome = '/student';
   static const String ownerDashboard = '/owner';
-  static const String manageSlots = '/owner/slots';
+  static const String manageRooms = '/owner/rooms';
   static const String firebaseAuthLink = '/link';
 }
 
@@ -128,10 +128,10 @@ GoRouter createRouter() {
             : const OwnerMainNavigationScreen(),
       ),
 
-      // Slot Management Screen
+      // Rooms & beds (room setup)
       GoRoute(
-        path: '/owner/slots',
-        name: 'slotManagement',
+        path: AppRoutes.manageRooms,
+        name: 'roomSetup',
         builder: (context, state) {
           final libraryId = state.uri.queryParameters['libraryId'] ?? '';
           if (libraryId.isEmpty) {
@@ -156,8 +156,8 @@ GoRouter createRouter() {
                 );
               }
               return BlocProvider(
-                create: (_) => di.sl<SlotManagementCubit>(),
-                child: SlotManagementScreen(library: library),
+                create: (_) => di.sl<RoomSetupCubit>()..load(library.id),
+                child: RoomSetupScreen(library: library),
               );
             },
           );
@@ -280,7 +280,7 @@ GoRouter createRouter() {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, size: 64, color: Colors.red),
+            const Icon(Icons.error_outline_rounded, size: 64, color: Colors.red),
             const SizedBox(height: 16),
             Text(
               'Page not found: ${state.uri.path}',
@@ -320,11 +320,11 @@ extension AppNavigator on BuildContext {
     go(AppRoutes.auth);
   }
 
-  /// Navigate to slot management screen.
-  void goToSlotManagement({required String libraryId}) {
+  /// Navigate to the rooms and beds setup screen.
+  void goToRoomSetup({required String libraryId}) {
     push(
       Uri(
-        path: AppRoutes.manageSlots,
+        path: AppRoutes.manageRooms,
         queryParameters: {'libraryId': libraryId},
       ).toString(),
     );

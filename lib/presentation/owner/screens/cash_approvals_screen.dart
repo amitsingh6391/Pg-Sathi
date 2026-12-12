@@ -661,8 +661,7 @@ class ApprovalCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _InfoChip(Icons.bed_outlined, 'Bed ${info.seatNumber}'),
-                  _InfoChip(Icons.schedule_outlined, info.slot),
+                  _InfoChip(Icons.bed_rounded, info.bedLabel),
                   if (info.isPartialPaymentCompletion)
                     const _InfoChip(
                       Icons.pie_chart_outline_rounded,
@@ -671,7 +670,7 @@ class ApprovalCard extends StatelessWidget {
                     ),
                   if (info.payment.utrNumber != null)
                     _InfoChip(
-                      Icons.receipt_long_outlined,
+                      Icons.receipt_long_rounded,
                       'UTR ${info.payment.utrNumber}',
                       mono: true,
                       onTap: () {
@@ -1274,7 +1273,7 @@ class _CashApprovalsScreenState extends State<CashApprovalsScreen> {
       message: 'Their bed reservation will be cancelled.',
       confirmLabel: 'Reject',
       color: AppUIConstants.error,
-      icon: Icons.cancel_outlined,
+      icon: Icons.cancel_rounded,
     );
     if (!ok || !mounted) return;
     context.read<CashApprovalCubit>().reject(

@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../core/app_ui_constants.dart';
 import '../cubit/owner_invoice_cubit.dart';
 import '../cubit/owner_invoice_state.dart';
+import 'sheet_chrome.dart';
 
 /// Advanced filter widget for invoices.
 /// Provides search by name/phone, invoice ID, date range, and payment status.
@@ -481,16 +482,7 @@ class _FilterSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppUIConstants.disabled,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
+                const SheetHandle(),
                 const SizedBox(height: 14),
                 Row(
                   children: [

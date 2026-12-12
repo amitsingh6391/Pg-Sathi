@@ -31,13 +31,14 @@ class ExploreLibraryCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        color: AppUIConstants.surface,
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
+        border: Border.all(color: AppUIConstants.border),
         boxShadow: [AppUIConstants.shadowSm],
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
-        color: Colors.transparent,
+        color: AppUIConstants.surface,
         child: InkWell(
           onTap: onTap,
           child: Column(
@@ -81,7 +82,7 @@ class ExploreLibraryCard extends StatelessWidget {
                       top: 10,
                       left: 10,
                       child: _GlassPill(
-                        icon: Icons.photo_library_outlined,
+                        icon: Icons.photo_library_rounded,
                         label: '${library.photos.length}',
                       ),
                     ),
@@ -112,11 +113,8 @@ class ExploreLibraryCard extends StatelessWidget {
                                 library.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: AppUIConstants.headingMd.copyWith(
                                   fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppUIConstants.textPrimary,
-                                  letterSpacing: -0.3,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -171,10 +169,12 @@ class ExploreLibraryCard extends StatelessWidget {
                           foregroundColor: Colors.white,
                           disabledBackgroundColor: AppUIConstants.divider,
                           disabledForegroundColor: AppUIConstants.textTertiary,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(
+                              AppUIConstants.radiusMd,
+                            ),
                           ),
                         ),
                         child: Text(
@@ -492,17 +492,17 @@ class _AmenityChip extends StatelessWidget {
   static IconData _icon(LibraryFacility facility) {
     switch (facility) {
       case LibraryFacility.ac:
-        return Icons.ac_unit;
+        return Icons.ac_unit_rounded;
       case LibraryFacility.wifi:
-        return Icons.wifi;
+        return Icons.wifi_rounded;
       case LibraryFacility.powerBackup:
-        return Icons.power;
+        return Icons.power_rounded;
       case LibraryFacility.washroom:
-        return Icons.bathtub_outlined;
+        return Icons.bathtub_rounded;
       case LibraryFacility.drinkingWater:
-        return Icons.water_drop;
+        return Icons.water_drop_rounded;
       case LibraryFacility.cctv:
-        return Icons.videocam;
+        return Icons.videocam_rounded;
     }
   }
 

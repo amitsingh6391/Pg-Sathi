@@ -2,12 +2,12 @@ import 'package:equatable/equatable.dart';
 
 import 'payment.dart';
 import 'payment_breakdown.dart';
-import 'slot.dart';
 
-/// Represents a student's membership to a library.
-/// Now includes slot (morning/evening) for seat occupancy.
-/// Supports both registered users (with userId) and unregistered members (phone-only).
-/// Supports custom slots via slotId and partial payments via paymentBreakdown.
+/// A resident's stay in one bed of a PG.
+///
+/// A bed holds at most one active or reserved stay at a time. The rent comes
+/// from the bed: [monthlyRent] is the rent agreed when the stay was assigned.
+/// Supports registered users (with userId) and unregistered members (phone-only).
 class Membership extends Equatable {
   const Membership({
     required this.id,
@@ -19,9 +19,10 @@ class Membership extends Equatable {
     required this.phoneNumber,
     this.userId,
     this.studentName,
-    this.assignedSeatId,
-    this.slot,
-    this.slotId,
+    this.roomId,
+    this.bedId,
+    this.bedLabel,
+    this.monthlyRent,
     this.createdAt,
     this.paymentMethod,
     this.paymentStatus = MembershipPaymentStatus.pending,
@@ -30,6 +31,9 @@ class Membership extends Equatable {
     this.assignedByOwner = false,
     this.customDurationDays,
     this.customDurationMonths,
+    this.cancelledAt,
+    this.cancelledBedId,
+    this.cancelledBedLabel,
   });
 
   final String id;
@@ -50,15 +54,18 @@ class Membership extends Equatable {
   /// Phone number - always required for membership assignment.
   /// Used to link unregistered memberships when student logs in.
   final String phoneNumber;
-  final String? assignedSeatId;
 
-  /// Legacy slot enum (morning/evening) - kept for backward compatibility.
-  /// Use slotId for custom slots.
-  final Slot? slot;
+  /// Room the bed belongs to (PgRoom id).
+  final String? roomId;
 
-  /// Custom slot ID - used when library has custom slots defined.
-  /// If set, slot enum should be null.
-  final String? slotId;
+  /// Bed the stay is assigned to (PgBed id). Occupancy conflicts use this.
+  final String? bedId;
+
+  /// Human readable bed name for lists, e.g. "101 · Bed 2".
+  final String? bedLabel;
+
+  /// Monthly rent agreed for this stay, taken from the bed at assignment.
+  final double? monthlyRent;
   final DateTime? createdAt;
 
   /// Payment method chosen during assignment (cash/upi).
@@ -79,6 +86,9 @@ class Membership extends Equatable {
 
   /// Whether this membership was assigned by owner without student login.
   final bool assignedByOwner;
+
+  /// Whether this stay holds a bed.
+  bool get hasBed => bedId != null && bedId!.isNotEmpty;
 
   /// Checks if membership is currently active.
   bool isActive(DateTime currentDate) {
@@ -126,10 +136,7 @@ class Membership extends Equatable {
   /// Checks if this is an unregistered membership (no userId yet).
   bool get isUnregistered => userId == null;
 
-  /// Whether this membership uses a custom slot.
-  bool get usesCustomSlot => slotId != null && slotId!.isNotEmpty;
-
-  /// Whether this membership has partial payment.
+  /// Whether this stay has partial payment.
   bool get hasPartialPayment => paymentBreakdown?.isPartial ?? false;
 
   /// Custom duration in days (optional, for flexible membership periods).
@@ -139,6 +146,17 @@ class Membership extends Equatable {
   /// Custom duration in months (optional, for flexible membership periods).
   /// If set, used to calculate duration alongside or instead of customDurationDays.
   final int? customDurationMonths;
+
+  /// When the stay was cancelled (null if never cancelled). Legacy cancelled
+  /// records may not have it; fall back to [createdAt] when sorting.
+  final DateTime? cancelledAt;
+
+  /// Bed the stay was on when it was cancelled. [bedId] is cleared on cancel
+  /// so the bed is freed; this keeps the Cancelled tab able to show it.
+  final String? cancelledBedId;
+
+  /// Bed label captured at cancellation (e.g. "101 · Bed 2").
+  final String? cancelledBedLabel;
 
   /// Gets the effective duration in days for this membership.
   /// Uses custom duration if available, otherwise falls back to plan duration.
@@ -182,9 +200,10 @@ class Membership extends Equatable {
     endDate,
     status,
     phoneNumber,
-    assignedSeatId,
-    slot,
-    slotId,
+    roomId,
+    bedId,
+    bedLabel,
+    monthlyRent,
     createdAt,
     paymentMethod,
     paymentStatus,
@@ -193,6 +212,9 @@ class Membership extends Equatable {
     assignedByOwner,
     customDurationDays,
     customDurationMonths,
+    cancelledAt,
+    cancelledBedId,
+    cancelledBedLabel,
   ];
 
   Membership copyWith({
@@ -205,9 +227,10 @@ class Membership extends Equatable {
     DateTime? endDate,
     MembershipStatus? status,
     String? phoneNumber,
-    String? assignedSeatId,
-    Slot? slot,
-    String? slotId,
+    String? roomId,
+    String? bedId,
+    String? bedLabel,
+    double? monthlyRent,
     DateTime? createdAt,
     PaymentMode? paymentMethod,
     MembershipPaymentStatus? paymentStatus,
@@ -216,6 +239,9 @@ class Membership extends Equatable {
     bool? assignedByOwner,
     int? customDurationDays,
     int? customDurationMonths,
+    DateTime? cancelledAt,
+    String? cancelledBedId,
+    String? cancelledBedLabel,
   }) {
     return Membership(
       id: id ?? this.id,
@@ -227,9 +253,10 @@ class Membership extends Equatable {
       endDate: endDate ?? this.endDate,
       status: status ?? this.status,
       phoneNumber: phoneNumber ?? this.phoneNumber,
-      assignedSeatId: assignedSeatId ?? this.assignedSeatId,
-      slot: slot ?? this.slot,
-      slotId: slotId ?? this.slotId,
+      roomId: roomId ?? this.roomId,
+      bedId: bedId ?? this.bedId,
+      bedLabel: bedLabel ?? this.bedLabel,
+      monthlyRent: monthlyRent ?? this.monthlyRent,
       createdAt: createdAt ?? this.createdAt,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       paymentStatus: paymentStatus ?? this.paymentStatus,
@@ -238,6 +265,9 @@ class Membership extends Equatable {
       assignedByOwner: assignedByOwner ?? this.assignedByOwner,
       customDurationDays: customDurationDays ?? this.customDurationDays,
       customDurationMonths: customDurationMonths ?? this.customDurationMonths,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      cancelledBedId: cancelledBedId ?? this.cancelledBedId,
+      cancelledBedLabel: cancelledBedLabel ?? this.cancelledBedLabel,
     );
   }
 
@@ -246,103 +276,42 @@ class Membership extends Equatable {
     return copyWith(status: MembershipStatus.expired);
   }
 
-  /// Assigns a seat to this membership.
-  Membership assignSeat(String seatId) {
-    return copyWith(assignedSeatId: seatId);
-  }
-
-  /// Clears the seat assignment (makes seat available).
-  Membership clearSeat() {
+  /// Releases the bed so it no longer counts as occupied (used when an
+  /// expired or cancelled stay is reassigned).
+  Membership clearBed() {
     return Membership(
       id: id,
       userId: userId,
+      studentName: studentName,
       libraryId: libraryId,
       plan: plan,
       startDate: startDate,
       endDate: endDate,
       status: status,
       phoneNumber: phoneNumber,
-      assignedSeatId: null,
-      slot: null,
-      slotId: null,
-      createdAt: createdAt,
-      paymentMethod: paymentMethod,
-      paymentStatus: paymentStatus,
-      paymentBreakdown: null,
-      upiTransactionId: upiTransactionId,
-      assignedByOwner: assignedByOwner,
-    );
-  }
-
-  /// Assigns seat and slot to this membership.
-  Membership assignSeatAndSlot({required String seatId, required Slot slot}) {
-    return Membership(
-      id: id,
-      userId: userId,
-      libraryId: libraryId,
-      plan: plan,
-      startDate: startDate,
-      endDate: endDate,
-      status: status,
-      phoneNumber: phoneNumber,
-      assignedSeatId: seatId,
-      slot: slot,
-      slotId: null,
+      roomId: null,
+      bedId: null,
+      bedLabel: null,
+      monthlyRent: monthlyRent,
       createdAt: createdAt,
       paymentMethod: paymentMethod,
       paymentStatus: paymentStatus,
       paymentBreakdown: paymentBreakdown,
       upiTransactionId: upiTransactionId,
       assignedByOwner: assignedByOwner,
+      customDurationDays: customDurationDays,
+      customDurationMonths: customDurationMonths,
     );
   }
 
-  /// Assigns seat and custom slot to this membership.
-  Membership assignSeatAndCustomSlot({
-    required String seatId,
-    required String customSlotId,
-  }) {
-    return Membership(
-      id: id,
-      userId: userId,
-      libraryId: libraryId,
-      plan: plan,
-      startDate: startDate,
-      endDate: endDate,
-      status: status,
-      phoneNumber: phoneNumber,
-      assignedSeatId: seatId,
-      slot: null,
-      slotId: customSlotId,
-      createdAt: createdAt,
-      paymentMethod: paymentMethod,
-      paymentStatus: paymentStatus,
-      paymentBreakdown: paymentBreakdown,
-      upiTransactionId: upiTransactionId,
-      assignedByOwner: assignedByOwner,
-    );
-  }
-
-  /// Cancels membership (early exit).
-  Membership cancel() {
-    return Membership(
-      id: id,
-      userId: userId,
-      libraryId: libraryId,
-      plan: plan,
-      startDate: startDate,
-      endDate: endDate,
+  /// Cancels membership (early exit), releases its bed, and records which bed
+  /// it was on so the Cancelled tab can still show it.
+  Membership cancel({DateTime? at}) {
+    return clearBed().copyWith(
       status: MembershipStatus.cancelled,
-      phoneNumber: phoneNumber,
-      assignedSeatId: null,
-      slot: null,
-      slotId: null,
-      createdAt: createdAt,
-      paymentMethod: paymentMethod,
-      paymentStatus: paymentStatus,
-      paymentBreakdown: null,
-      upiTransactionId: upiTransactionId,
-      assignedByOwner: assignedByOwner,
+      cancelledAt: at ?? DateTime.now(),
+      cancelledBedId: bedId,
+      cancelledBedLabel: bedLabel,
     );
   }
 
@@ -354,14 +323,14 @@ class Membership extends Equatable {
   /// Checks if membership is pending payment.
   bool get isPendingPayment => status == MembershipStatus.pendingPayment;
 
-  /// Whether this membership can still have its seat, dates, or student name
+  /// Whether this membership can still have its bed, dates, or student name
   /// updated by the owner.
   ///
   /// Editable when the membership is currently in flight — either already
-  /// [MembershipStatus.active] or [MembershipStatus.pendingPayment] (seat
-  /// reserved, awaiting cash/UPI approval). Terminal states (expired,
-  /// cancelled, suspended) are intentionally excluded — those flows should
-  /// renew or reassign instead of mutate in place.
+  /// [MembershipStatus.active], [MembershipStatus.pendingPayment] (bed reserved,
+  /// awaiting cash/UPI approval) or [MembershipStatus.pendingApproval].
+  /// Terminal states (expired, cancelled, suspended) are excluded: those flows
+  /// should renew or reassign instead of mutating in place.
   bool get isEditable =>
       status == MembershipStatus.active ||
       status == MembershipStatus.pendingPayment ||
@@ -373,9 +342,9 @@ class Membership extends Equatable {
   /// Whether this is a resident bed request awaiting owner approval.
   bool get isPendingApproval => status == MembershipStatus.pendingApproval;
 
-  /// Checks if seat is reserved (pending payment).
-  bool get hasSeatReserved =>
-      assignedSeatId != null && status == MembershipStatus.pendingPayment;
+  /// Whether this stay reserves its bed while payment is pending.
+  bool get hasBedReserved =>
+      hasBed && status == MembershipStatus.pendingPayment;
 
   /// Links this unregistered membership to a user ID.
   /// Called when student logs in and phone number matches.
@@ -400,7 +369,7 @@ class Membership extends Equatable {
       paymentStatus == MembershipPaymentStatus.pending &&
       (paymentMethod == PaymentMode.cash || paymentMethod == PaymentMode.upi);
 
-  /// Checks if seat should be counted as occupied.
+  /// Checks if the bed should be counted as occupied.
   /// Only counts if payment is marked received or auto-paid (razorpay).
   bool shouldCountAsOccupied(DateTime currentDate) {
     if (!isActive(currentDate) && status != MembershipStatus.pendingPayment) {
@@ -432,7 +401,7 @@ enum MembershipPaymentStatus {
 enum MembershipPlan { daily, weekly, monthly, quarterly, yearly }
 
 /// Membership status.
-/// - pendingPayment: Seat reserved, awaiting payment
+/// - pendingPayment: Bed reserved, awaiting payment
 /// - pendingApproval: Resident-submitted bed request awaiting owner approval
 /// - active: Payment complete, membership active
 /// - expired: Membership period ended

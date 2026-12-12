@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../../domain/entities/owner_interest.dart';
 import '../../../core/app_ui_constants.dart';
@@ -27,7 +26,7 @@ class OwnerInterestToggle extends StatelessWidget {
         const Spacer(),
         _InterestPill(
           label: 'Interested',
-          icon: UniconsLine.thumbs_up,
+          icon: Icons.thumb_up_rounded,
           color: AppUIConstants.success,
           isSelected: interest == OwnerInterest.interested,
           onTap: () => _select(OwnerInterest.interested),
@@ -35,7 +34,7 @@ class OwnerInterestToggle extends StatelessWidget {
         const SizedBox(width: AppUIConstants.spacingXs),
         _InterestPill(
           label: 'Not interested',
-          icon: UniconsLine.thumbs_down,
+          icon: Icons.thumb_down_rounded,
           color: AppUIConstants.error,
           isSelected: interest == OwnerInterest.notInterested,
           onTap: () => _select(OwnerInterest.notInterested),
@@ -66,7 +65,7 @@ class OwnerInterestTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isInterested ? UniconsLine.thumbs_up : UniconsLine.thumbs_down,
+            isInterested ? Icons.thumb_up_rounded : Icons.thumb_down_rounded,
             size: 12,
             color: color,
           ),

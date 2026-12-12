@@ -50,7 +50,7 @@ class RevenueHeroCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        growth >= 0 ? Icons.trending_up : Icons.trending_down,
+                        growth >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
                         size: 14,
                         color: Colors.white,
                       ),

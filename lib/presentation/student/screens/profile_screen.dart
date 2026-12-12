@@ -478,7 +478,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       delay: 60,
       onTap: () => _navigateToEdit(context),
       actionButton: const Icon(
-        Icons.edit_outlined,
+        Icons.edit_rounded,
         size: 18,
         color: AppUIConstants.textTertiary,
       ),
@@ -910,13 +910,13 @@ class _AppInfoSectionState extends State<_AppInfoSection> {
               showChevron: false,
             ),
             SettingsTile(
-              icon: Icons.privacy_tip_outlined,
+              icon: Icons.privacy_tip_rounded,
               title: 'Privacy Policy',
               color: AppUIConstants.secondary,
               onTap: () => context.push('/privacy-policy'),
             ),
             SettingsTile(
-              icon: Icons.description_outlined,
+              icon: Icons.description_rounded,
               title: 'Terms of Service',
               color: AppUIConstants.secondary,
               onTap: () => context.push('/terms-of-service'),
@@ -934,14 +934,14 @@ class _AppInfoSectionState extends State<_AppInfoSection> {
           title: 'Need help?',
           children: [
             SettingsTile(
-              icon: Icons.email_outlined,
+              icon: Icons.email_rounded,
               title: 'Email support',
               subtitle: _supportEmail,
               color: AppUIConstants.secondary,
               onTap: () => launchUrl(Uri.parse('mailto:$_supportEmail')),
             ),
             SettingsTile(
-              icon: Icons.phone_outlined,
+              icon: Icons.phone_rounded,
               title: 'Call support',
               subtitle: _supportPhone,
               color: AppUIConstants.secondary,

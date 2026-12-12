@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/domain/entities/membership.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/domain/failures/membership_failures.dart';
 import 'package:pg_manager/domain/repositories/membership_repository.dart';
 import 'package:pg_manager/domain/usecases/cancel_membership.dart';
@@ -30,8 +29,7 @@ void main() {
     endDate: now.add(const Duration(days: 20)),
     status: MembershipStatus.active,
     phoneNumber: '+919876543210',
-    assignedSeatId: 'seat-1',
-    slot: Slot.morning,
+    bedId: 'seat-1',
   );
 
   group('CancelMembership', () {
@@ -103,18 +101,14 @@ void main() {
       expect(result.isRight(), true);
       result.fold((l) => fail('Should not return failure'), (r) {
         expect(r.status, MembershipStatus.cancelled);
-        expect(r.assignedSeatId, null);
-        expect(r.slot, null);
+        expect(r.bedId, null);
       });
 
       verify(
         mockRepo.updateMembership(
           argThat(
             predicate<Membership>(
-              (m) =>
-                  m.status == MembershipStatus.cancelled &&
-                  m.assignedSeatId == null &&
-                  m.slot == null,
+              (m) => m.status == MembershipStatus.cancelled && m.bedId == null,
             ),
           ),
         ),
@@ -141,18 +135,14 @@ void main() {
       expect(result.isRight(), true);
       result.fold((l) => fail('Should not return failure'), (r) {
         expect(r.status, MembershipStatus.cancelled);
-        expect(r.assignedSeatId, null);
-        expect(r.slot, null);
+        expect(r.bedId, null);
       });
 
       verify(
         mockRepo.updateMembership(
           argThat(
             predicate<Membership>(
-              (m) =>
-                  m.status == MembershipStatus.cancelled &&
-                  m.assignedSeatId == null &&
-                  m.slot == null,
+              (m) => m.status == MembershipStatus.cancelled && m.bedId == null,
             ),
           ),
         ),
@@ -181,8 +171,7 @@ void main() {
         expect(result.isRight(), true);
         result.fold((l) => fail('Should not return failure'), (r) {
           expect(r.status, MembershipStatus.cancelled);
-          expect(r.assignedSeatId, null);
-          expect(r.slot, null);
+          expect(r.bedId, null);
         });
 
         verify(mockRepo.updateMembership(any)).called(1);

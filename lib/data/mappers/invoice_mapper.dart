@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/invoice.dart';
-import '../../domain/entities/slot.dart';
 import '../models/invoice_dto.dart';
 
 /// Mapper for Invoice entity <-> InvoiceDto conversion.
@@ -23,10 +22,7 @@ class InvoiceMapper {
       studentName: dto.studentName,
       studentPhone: dto.studentPhone,
       membershipId: dto.membershipId,
-      seatNumber: dto.seatNumber,
-      slot: _parseSlot(dto.slot),
-      slotName: dto.slotName,
-      sessionTiming: dto.sessionTiming,
+      bedLabel: dto.bedLabel,
       billingMonth: dto.billingMonth,
       amountPaid: dto.amountPaid,
       currency: dto.currency,
@@ -52,10 +48,7 @@ class InvoiceMapper {
       studentName: entity.studentName,
       studentPhone: entity.studentPhone,
       membershipId: entity.membershipId,
-      seatNumber: entity.seatNumber,
-      slot: entity.slot.name,
-      slotName: entity.slotName,
-      sessionTiming: entity.sessionTiming,
+      bedLabel: entity.bedLabel,
       billingMonth: entity.billingMonth,
       amountPaid: entity.amountPaid,
       currency: entity.currency,
@@ -63,13 +56,6 @@ class InvoiceMapper {
       paymentDate: Timestamp.fromDate(entity.paymentDate),
       generatedAt: Timestamp.fromDate(entity.generatedAt),
       expiryDate: Timestamp.fromDate(entity.expiryDate),
-    );
-  }
-
-  static Slot _parseSlot(String slot) {
-    return Slot.values.firstWhere(
-      (e) => e.name == slot,
-      orElse: () => Slot.morning,
     );
   }
 }

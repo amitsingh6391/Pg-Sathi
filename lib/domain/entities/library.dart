@@ -31,7 +31,6 @@ class Library extends Equatable {
     this.createdAt,
     this.updatedAt,
     this.photos = const [],
-    this.totalSeatCapacity,
   });
 
   final String id;
@@ -58,7 +57,6 @@ class Library extends Equatable {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<String> photos;
-  final int? totalSeatCapacity;
 
   /// Whether UPI payments are enabled for this library.
   bool get isUpiEnabled => ownerUpiId != null && ownerUpiId!.trim().isNotEmpty;
@@ -139,7 +137,6 @@ class Library extends Equatable {
     createdAt,
     updatedAt,
     photos,
-    totalSeatCapacity,
   ];
 
   Library copyWith({
@@ -167,7 +164,6 @@ class Library extends Equatable {
     DateTime? createdAt,
     DateTime? updatedAt,
     List<String>? photos,
-    Object? totalSeatCapacity = _undefined,
   }) {
     return Library(
       id: id ?? this.id,
@@ -200,9 +196,6 @@ class Library extends Equatable {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       photos: photos ?? this.photos,
-      totalSeatCapacity: totalSeatCapacity == _undefined
-          ? this.totalSeatCapacity
-          : totalSeatCapacity as int?,
     );
   }
 

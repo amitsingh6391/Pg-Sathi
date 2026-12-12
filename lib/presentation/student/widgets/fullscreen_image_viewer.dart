@@ -272,7 +272,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
                         errorBuilder: (_, _, _) => const ColoredBox(
                           color: AppUIConstants.surfaceMuted,
                           child: Icon(
-                            Icons.image_not_supported_outlined,
+                            Icons.image_not_supported_rounded,
                             size: 18,
                             color: AppUIConstants.textTertiary,
                           ),

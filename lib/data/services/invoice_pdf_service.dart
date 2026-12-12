@@ -151,7 +151,7 @@ class InvoicePdfService {
       '━━━━━━━━━━━━━━━━',
       '📅 Month: ${invoice.formattedBillingMonth}',
       '💰 Amount Paid: ₹${invoice.amountPaid}',
-      '🛏️ Bed: ${invoice.seatNumber}',
+      '🛏️ Bed: ${invoice.bedLabel}',
       '📆 Valid Till: ${DateFormat('dd MMM yyyy').format(invoice.expiryDate)}',
       '━━━━━━━━━━━━━━━━',
       '',
@@ -344,23 +344,14 @@ class InvoicePdfService {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    _buildLabelValue('Seat No.', invoice.seatNumber),
-                    pw.SizedBox(height: 8),
                     _buildLabelValue(
-                      'Slot',
-                      _sanitizeForPdf(
-                        invoice.slotName ?? invoice.slot.displayName,
-                      ),
+                      'Room & Bed',
+                      _sanitizeForPdf(invoice.bedLabel),
                     ),
                   ],
                 ),
               ),
             ],
-          ),
-          pw.SizedBox(height: 8),
-          _buildLabelValue(
-            'Session Timing',
-            _sanitizeForPdf(invoice.sessionTiming),
           ),
           pw.SizedBox(height: 8),
           _buildLabelValue(

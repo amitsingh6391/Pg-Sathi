@@ -4,7 +4,6 @@ import 'package:dartz/dartz.dart';
 import '../../domain/core/failure.dart';
 import '../../domain/entities/membership.dart';
 import '../../domain/entities/payment.dart';
-import '../../domain/entities/slot.dart';
 import '../../domain/failures/membership_failures.dart';
 import '../../domain/repositories/membership_repository.dart';
 import '../mappers/membership_mapper.dart';
@@ -21,12 +20,15 @@ class MembershipRepositoryImpl implements MembershipRepository {
   CollectionReference<Map<String, dynamic>> get _collection =>
       firestore.collection(MembershipDto.collectionName);
 
-  /// Statuses that indicate a seat is actively occupied or reserved.
-  /// Used for seat availability checks and validation.
+  /// Statuses that indicate a bed is actively occupied or reserved.
+  /// Used for bed availability checks and validation.
   static const _occupiedStatuses = [
     MembershipStatus.active,
     MembershipStatus.pendingPayment,
   ];
+
+  /// Max cancelled stays loaded for the Cancelled tab (newest first).
+  static const cancelledMembershipsLimit = 50;
 
   @override
   Future<Either<Failure, Membership>> createMembership(
@@ -71,36 +73,6 @@ class MembershipRepositoryImpl implements MembershipRepository {
                 MembershipMapper.toEntity(MembershipDto.fromFirestore(doc)),
           )
           .where((m) => _occupiedStatuses.contains(m.status))
-          .toList();
-
-      if (memberships.isEmpty) {
-        return null;
-      }
-
-      return memberships.first;
-    });
-  }
-
-  @override
-  Future<Either<Failure, Membership?>> getActiveMembershipByUserLibraryAndSlot({
-    required String userId,
-    required String libraryId,
-    required Slot slot,
-  }) async {
-    return FirebaseErrorHandler.guard(() async {
-      // Get memberships for user+library+slot, filter for active in memory
-      final query = await _collection
-          .where('userId', isEqualTo: userId)
-          .where('libraryId', isEqualTo: libraryId)
-          .where('slot', isEqualTo: slot.name)
-          .get();
-
-      final memberships = query.docs
-          .map(
-            (doc) =>
-                MembershipMapper.toEntity(MembershipDto.fromFirestore(doc)),
-          )
-          .where((m) => m.status == MembershipStatus.active)
           .toList();
 
       if (memberships.isEmpty) {
@@ -190,8 +162,8 @@ class MembershipRepositoryImpl implements MembershipRepository {
   getActiveAndReservedMembershipsForLibrary(String libraryId) async {
     return FirebaseErrorHandler.guard(() async {
       // OPTIMIZED: Filter by status at database level using whereIn
-      // Only fetch active + pendingPayment (occupied/reserved seats).
-      // Expired memberships are handled separately by getExpiredMembershipsWithSeatsForLibrary.
+      // Only fetch active + pendingPayment (occupied/reserved beds).
+      // Expired memberships are handled separately by getExpiredMembershipsWithBedsForLibrary.
       // Firestore whereIn supports up to 10 values, we only need 2
       final statusValues = _occupiedStatuses.map((s) => s.name).toList();
 
@@ -210,66 +182,57 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> isSeatSlotOccupied({
-    required String libraryId,
-    required String seatId,
-    required Slot slot,
-  }) async {
+  Future<Either<Failure, List<Membership>>> getCancelledMembershipsForLibrary(
+    String libraryId,
+  ) async {
     return FirebaseErrorHandler.guard(() async {
-      // PG beds are not time-slot based. A bed is unavailable if any active
-      // or pending stay already uses it, regardless of legacy slot value.
+      // Newest first; capped so the list does not grow without bound.
+      // Needs the (libraryId, status, createdAt) composite index.
       final query = await _collection
           .where('libraryId', isEqualTo: libraryId)
-          .where('assignedSeatId', isEqualTo: seatId)
+          .where('status', isEqualTo: MembershipStatus.cancelled.name)
+          .orderBy('createdAt', descending: true)
+          .limit(cancelledMembershipsLimit)
           .get();
 
-      final hasOccupancy = query.docs
+      return query.docs
+          .map(
+            (doc) =>
+                MembershipMapper.toEntity(MembershipDto.fromFirestore(doc)),
+          )
+          .toList();
+    });
+  }
+
+  @override
+  Future<Either<Failure, bool>> isBedOccupied({
+    required String libraryId,
+    required String bedId,
+  }) async {
+    return FirebaseErrorHandler.guard(() async {
+      final query = await _collection
+          .where('libraryId', isEqualTo: libraryId)
+          .where('bedId', isEqualTo: bedId)
+          .get();
+
+      return query.docs
           .map(
             (doc) =>
                 MembershipMapper.toEntity(MembershipDto.fromFirestore(doc)),
           )
           .any((m) => _occupiedStatuses.contains(m.status));
-
-      return hasOccupancy;
     });
   }
 
   @override
-  Future<Either<Failure, Membership?>> getMembershipBySeatAndSlot({
+  Future<Either<Failure, List<Membership>>> getMembershipsByBedId({
     required String libraryId,
-    required String seatId,
-    required Slot slot,
+    required String bedId,
   }) async {
     return FirebaseErrorHandler.guard(() async {
       final query = await _collection
           .where('libraryId', isEqualTo: libraryId)
-          .where('assignedSeatId', isEqualTo: seatId)
-          .get();
-
-      final memberships = query.docs
-          .map(
-            (doc) =>
-                MembershipMapper.toEntity(MembershipDto.fromFirestore(doc)),
-          )
-          .where((m) => m.slot == slot && _occupiedStatuses.contains(m.status))
-          .toList();
-
-      if (memberships.isEmpty) {
-        return null;
-      }
-      return memberships.first;
-    });
-  }
-
-  @override
-  Future<Either<Failure, List<Membership>>> getMembershipsBySeatId({
-    required String libraryId,
-    required String seatId,
-  }) async {
-    return FirebaseErrorHandler.guard(() async {
-      final query = await _collection
-          .where('libraryId', isEqualTo: libraryId)
-          .where('assignedSeatId', isEqualTo: seatId)
+          .where('bedId', isEqualTo: bedId)
           .get();
 
       return query.docs
@@ -363,13 +326,13 @@ class MembershipRepositoryImpl implements MembershipRepository {
 
   @override
   Future<Either<Failure, List<Membership>>>
-  getExpiredMembershipsWithSeatsForLibrary({
+  getExpiredMembershipsWithBedsForLibrary({
     required String libraryId,
     required DateTime currentDate,
   }) async {
     return FirebaseErrorHandler.guard(() async {
       // Get expired memberships (status = expired) OR active memberships with endDate < currentDate
-      // that still have assigned seats
+      // that still have an assigned bed
       final query = await _collection
           .where('libraryId', isEqualTo: libraryId)
           .get();
@@ -380,8 +343,8 @@ class MembershipRepositoryImpl implements MembershipRepository {
                 MembershipMapper.toEntity(MembershipDto.fromFirestore(doc)),
           )
           .where((m) {
-            // Must have assigned seat
-            if (m.assignedSeatId == null || m.assignedSeatId!.isEmpty) {
+            // Must have an assigned bed
+            if (!m.hasBed) {
               return false;
             }
             // Normalize dates to compare only date part (ignoring time)
@@ -506,7 +469,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<Either<Failure, List<Membership>>> getPendingSeatRequestMemberships(
+  Future<Either<Failure, List<Membership>>> getPendingBedRequestMemberships(
     String libraryId,
   ) async {
     return FirebaseErrorHandler.guard(() async {

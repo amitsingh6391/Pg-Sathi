@@ -24,18 +24,18 @@ class SubscriptionInfoRow extends StatelessWidget {
           runSpacing: 6,
           children: [
             _Chip(
-              icon: Icons.bed_outlined,
+              icon: Icons.bed_rounded,
               text: '${subscription.seatCount} Beds',
             ),
             _Chip(
-              icon: Icons.calendar_month_outlined,
+              icon: Icons.calendar_month_rounded,
               text: '${subscription.durationInMonths}M',
             ),
           ],
         ),
         const SizedBox(height: 10),
         _InfoItem(
-          icon: Icons.schedule_outlined,
+          icon: Icons.schedule_rounded,
           text:
               '${dateFormat.format(subscription.startDate)} → ${dateFormat.format(subscription.endDate)}',
           isSmall: true,
@@ -43,7 +43,7 @@ class SubscriptionInfoRow extends StatelessWidget {
         if (subscription.transactionId != null) ...[
           const SizedBox(height: 6),
           _InfoItem(
-            icon: Icons.tag_outlined,
+            icon: Icons.tag_rounded,
             text: subscription.transactionId!,
             isSmall: true,
             isMonospace: true,
