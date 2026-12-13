@@ -280,7 +280,7 @@ class _AdminPromoManagementScreenState
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
         ),
-        title: const Text('Delete promo?', style: AppUIConstants.headingMd),
+        title: Text('Delete promo?', style: AppUIConstants.headingMd),
         content: Text(
           'This will permanently delete "${promo.title}".',
           style: AppUIConstants.bodyMd,

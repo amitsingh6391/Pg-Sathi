@@ -188,7 +188,7 @@ class _InviteView extends StatelessWidget {
                     color: AppUIConstants.warning,
                   ),
                   const SizedBox(width: AppUIConstants.spacingMd),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Your request is with the owner. You will be notified '
                       'once it is approved.',
@@ -205,7 +205,7 @@ class _InviteView extends StatelessWidget {
           ],
           const PremiumSectionHeader('Rooms & rent'),
           if (state.beds.isEmpty)
-            const PremiumCard(
+            PremiumCard(
               child: Text(
                 'The owner has not published rooms and beds yet.',
                 style: AppUIConstants.bodyMd,

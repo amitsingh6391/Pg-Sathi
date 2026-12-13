@@ -203,7 +203,7 @@ class _RequestCard extends StatelessWidget {
                         '₹${amount.toStringAsFixed(0)}',
                         style: AppUIConstants.headingMd,
                       ),
-                      const Text('rent', style: AppUIConstants.caption),
+                      Text('rent', style: AppUIConstants.caption),
                     ],
                   ),
               ],

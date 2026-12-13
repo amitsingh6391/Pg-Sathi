@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_ui_constants.dart';
 
-/// Bed statistics card for the owner dashboard.
-/// Shows available, pending, and occupied beds with visual progress.
+/// Bed overview hero for the owner dashboard: occupancy at a glance on the
+/// brand gradient, a segmented bar, and three tappable stat columns.
 class SeatStatsCard extends StatelessWidget {
   const SeatStatsCard({
     super.key,
@@ -22,421 +22,364 @@ class SeatStatsCard extends StatelessWidget {
   final int pendingSeats;
   final int occupiedSeats;
 
-  /// Students sitting in flexible (non-fixed) slots. Shown as an extra
-  /// stat tile only when greater than zero — they don't consume seats.
+  /// Students sitting in flexible (non-fixed) slots. Shown as an extra stat
+  /// column only when greater than zero - they don't consume seats.
   final int flexibleStudents;
   final VoidCallback? onTap;
 
-  /// Tapping the "Available" stat tile specifically (e.g. to start assigning a
+  /// Tapping the "Available" column specifically (e.g. to start assigning a
   /// member). Falls back to [onTap] when null.
   final VoidCallback? onAvailableTap;
   final bool isLocked;
   final VoidCallback? onLockedTap;
 
-  /// Shown below the stats row; hidden while locked.
+  /// Shown below the stats; hidden while locked.
   final Widget? footer;
 
   int get totalSeats => availableSeats + pendingSeats + occupiedSeats;
 
+  int get _filledPercent =>
+      totalSeats == 0 ? 0 : ((occupiedSeats / totalSeats) * 100).round();
+
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppUIConstants.radiusXl);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: isLocked ? onLockedTap : onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: radius,
         child: Stack(
           children: [
             Container(
               decoration: BoxDecoration(
-                color: AppUIConstants.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isLocked
-                      ? AppUIConstants.disabled.withValues(alpha: 0.3)
-                      : AppUIConstants.border,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  // Header section
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Bed Overview',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppUIConstants.textSecondary,
-                                  letterSpacing: 0.2,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  Text(
-                                    '$totalSeats',
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: isLocked
-                                          ? AppUIConstants.disabled
-                                          : AppUIConstants.textPrimary,
-                                      height: 1.1,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'total beds',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w400,
-                                      color: AppUIConstants.textTertiary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                gradient: isLocked ? null : AppUIConstants.brandGradient,
+                color: isLocked ? AppUIConstants.surfaceMuted : null,
+                borderRadius: radius,
+                boxShadow: isLocked
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: AppUIConstants.primary.withValues(alpha: 0.22),
+                          blurRadius: 24,
+                          offset: const Offset(0, 12),
                         ),
-                        // Occupancy badge
-                        if (totalSeats > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _getOccupancyColor().withValues(
-                                alpha: 0.1,
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              '${((occupiedSeats / totalSeats) * 100).round()}% filled',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: isLocked
-                                    ? AppUIConstants.disabled
-                                    : _getOccupancyColor(),
-                              ),
-                            ),
-                          ),
                       ],
-                    ),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: _header()),
+                      if (totalSeats > 0) _FilledChip(percent: _filledPercent),
+                    ],
                   ),
-
-                  // Progress bar
-                  if (totalSeats > 0)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: SizedBox(
-                          height: 6,
-                          child: Row(
-                            children: [
-                              // Occupied (blue)
-                              if (occupiedSeats > 0)
-                                Expanded(
-                                  flex: occupiedSeats,
-                                  child: Container(
-                                    color: isLocked
-                                        ? AppUIConstants.disabled
-                                        : AppUIConstants.primary,
-                                  ),
-                                ),
-                              // Pending (amber)
-                              if (pendingSeats > 0)
-                                Expanded(
-                                  flex: pendingSeats,
-                                  child: Container(
-                                    color: isLocked
-                                        ? AppUIConstants.disabled.withValues(
-                                            alpha: 0.7,
-                                          )
-                                        : AppUIConstants.warning,
-                                  ),
-                                ),
-                              // Available (green)
-                              if (availableSeats > 0)
-                                Expanded(
-                                  flex: availableSeats,
-                                  child: Container(
-                                    color: isLocked
-                                        ? AppUIConstants.disabled.withValues(
-                                            alpha: 0.4,
-                                          )
-                                        : AppUIConstants.success,
-                                  ),
-                                ),
-                            ],
-                          ),
+                  const SizedBox(height: 18),
+                  _SegmentedBar(
+                    occupied: occupiedSeats,
+                    pending: pendingSeats,
+                    available: availableSeats,
+                    dimmed: isLocked,
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatColumn(
+                          value: occupiedSeats,
+                          label: 'Occupied',
+                          dot: Colors.white,
+                          isLocked: isLocked,
                         ),
                       ),
-                    ),
-
-                  const SizedBox(height: 8),
-
-                  // Stats row
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                    child: Row(
-                      children: [
+                      Expanded(
+                        child: _StatColumn(
+                          value: pendingSeats,
+                          label: 'Pending',
+                          dot: AppUIConstants.premiumGold,
+                          isLocked: isLocked,
+                        ),
+                      ),
+                      Expanded(
+                        child: _StatColumn(
+                          value: availableSeats,
+                          label: 'Available',
+                          dot: AppUIConstants.successOnDark,
+                          isLocked: isLocked,
+                          onTap: isLocked ? null : (onAvailableTap ?? onTap),
+                        ),
+                      ),
+                      if (flexibleStudents > 0)
                         Expanded(
-                          child: _StatTile(
-                            value: occupiedSeats,
-                            label: 'Occupied',
-                            color: AppUIConstants.primary,
+                          child: _StatColumn(
+                            value: flexibleStudents,
+                            label: 'Flexible',
+                            dot: AppUIConstants.premiumGold,
                             isLocked: isLocked,
                           ),
                         ),
-                        _VerticalDivider(isLocked: isLocked),
-                        Expanded(
-                          child: _StatTile(
-                            value: pendingSeats,
-                            label: 'Pending',
-                            color: AppUIConstants.warning,
-                            isLocked: isLocked,
-                          ),
-                        ),
-                        _VerticalDivider(isLocked: isLocked),
-                        Expanded(
-                          child: _StatTile(
-                            value: availableSeats,
-                            label: 'Available',
-                            color: AppUIConstants.success,
-                            isLocked: isLocked,
-                            onTap: isLocked ? null : (onAvailableTap ?? onTap),
-                          ),
-                        ),
-                        // Flexible-slot students sit without a fixed seat —
-                        // surfaced separately so owners can see them at a
-                        // glance. Hidden entirely when there are none.
-                        if (flexibleStudents > 0) ...[
-                          _VerticalDivider(isLocked: isLocked),
-                          Expanded(
-                            child: _StatTile(
-                              value: flexibleStudents,
-                              label: 'Flexible',
-                              color: const Color(0xFFB45309),
-                              icon: Icons.weekend_rounded,
-                              isLocked: isLocked,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                    ],
                   ),
-                  if (footer != null && !isLocked) footer!,
+                  if (footer != null && !isLocked) ...[
+                    const SizedBox(height: 16),
+                    footer!,
+                  ],
                 ],
               ),
             ),
-
-            // Lock overlay
-            if (isLocked)
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppUIConstants.surface,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: AppUIConstants.border),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppUIConstants.warning,
-                                  AppUIConstants.warning.withValues(alpha: 0.8),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.lock_rounded,
-                                size: 16,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            'Subscribe to View',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppUIConstants.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            if (isLocked) _LockOverlay(radius: radius),
           ],
         ),
       ),
     );
   }
 
-  Color _getOccupancyColor() {
-    if (totalSeats == 0) return AppUIConstants.textTertiary;
-    final occupancyRate = occupiedSeats / totalSeats;
-    if (occupancyRate >= 0.9) return AppUIConstants.error;
-    if (occupancyRate >= 0.7) return AppUIConstants.warning;
-    return AppUIConstants.success;
+  Widget _header() {
+    final muted = isLocked ? AppUIConstants.textTertiary : Colors.white;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'BED OVERVIEW',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.8,
+            color: muted.withValues(alpha: isLocked ? 1 : 0.7),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              '$totalSeats',
+              style: AppUIConstants.statValue.copyWith(
+                fontSize: 34,
+                color: muted,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                'total beds',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: muted.withValues(alpha: 0.8),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
+class _FilledChip extends StatelessWidget {
+  const _FilledChip({required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
+      ),
+      child: Text(
+        '$percent% filled',
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Occupied / pending / available as proportional segments.
+class _SegmentedBar extends StatelessWidget {
+  const _SegmentedBar({
+    required this.occupied,
+    required this.pending,
+    required this.available,
+    required this.dimmed,
+  });
+
+  final int occupied;
+  final int pending;
+  final int available;
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = occupied + pending + available;
+    final track = dimmed
+        ? AppUIConstants.border
+        : Colors.white.withValues(alpha: 0.18);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
+      child: SizedBox(
+        width: double.infinity,
+        height: 8,
+        child: total == 0
+            ? ColoredBox(color: track)
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (occupied > 0)
+                    Expanded(
+                      flex: occupied,
+                      child: ColoredBox(
+                        color: dimmed ? AppUIConstants.disabled : Colors.white,
+                      ),
+                    ),
+                  if (pending > 0)
+                    Expanded(
+                      flex: pending,
+                      child: ColoredBox(
+                        color: dimmed
+                            ? AppUIConstants.disabled
+                            : AppUIConstants.premiumGold,
+                      ),
+                    ),
+                  if (available > 0)
+                    Expanded(
+                      flex: available,
+                      child: ColoredBox(
+                        color: dimmed
+                            ? AppUIConstants.border
+                            : AppUIConstants.successOnDark,
+                      ),
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _StatColumn extends StatelessWidget {
+  const _StatColumn({
     required this.value,
     required this.label,
-    required this.color,
-    this.icon,
-    this.isLocked = false,
+    required this.dot,
+    required this.isLocked,
     this.onTap,
   });
 
   final int value;
   final String label;
-  final Color color;
-  final IconData? icon;
+  final Color dot;
   final bool isLocked;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = isLocked ? AppUIConstants.disabled : color;
-
-    final tile = Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value.toString(),
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: effectiveColor,
-              height: 1.1,
+    final fg = isLocked ? AppUIConstants.textSecondary : Colors.white;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$value',
+              style: AppUIConstants.headingMd.copyWith(
+                color: fg,
+                fontSize: 20,
+              ),
             ),
-          ),
-          const SizedBox(height: 3),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 10, color: effectiveColor),
-                const SizedBox(width: 4),
-              ] else ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: 6,
+                  height: 6,
                   decoration: BoxDecoration(
-                    color: effectiveColor,
-                    borderRadius: BorderRadius.circular(2),
+                    color: isLocked ? AppUIConstants.disabled : dot,
+                    shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isLocked
-                        ? AppUIConstants.disabled
-                        : AppUIConstants.textSecondary,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: fg.withValues(alpha: isLocked ? 1 : 0.78),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    if (onTap == null) return tile;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: tile,
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _VerticalDivider extends StatelessWidget {
-  const _VerticalDivider({this.isLocked = false});
+class _LockOverlay extends StatelessWidget {
+  const _LockOverlay({required this.radius});
 
-  final bool isLocked;
+  final BorderRadius radius;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 36,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.transparent,
-            isLocked
-                ? AppUIConstants.disabled.withValues(alpha: 0.3)
-                : AppUIConstants.border,
-            Colors.transparent,
-          ],
+    return Positioned.fill(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppUIConstants.surface.withValues(alpha: 0.6),
+          borderRadius: radius,
+        ),
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppUIConstants.surface,
+              borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
+              border: Border.all(color: AppUIConstants.border),
+              boxShadow: [AppUIConstants.shadowMd],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.lock_rounded,
+                  size: 16,
+                  color: AppUIConstants.warning,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Subscribe to unlock',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppUIConstants.labelMd.copyWith(
+                      color: AppUIConstants.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

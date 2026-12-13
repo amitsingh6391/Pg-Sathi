@@ -9,8 +9,8 @@ import 'revenue_metrics.dart';
 
 enum _ChartView { bar, line, area }
 
-const _subscriptionColor = Color(0xFF1DA626);
-const _whatsAppColor = Color(0xFF25D366);
+const _subscriptionColor = AppUIConstants.success;
+const _whatsAppColor = AppUIConstants.whatsapp;
 
 /// Monthly revenue by source, switchable between bar, line and area views.
 class RevenueMonthlyChart extends StatefulWidget {

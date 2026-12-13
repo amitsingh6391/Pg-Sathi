@@ -238,7 +238,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Delete receipt?', style: AppUIConstants.headingMd),
+              Text('Delete receipt?', style: AppUIConstants.headingMd),
               const SizedBox(height: 8),
               Text(
                 'Receipt ${invoice.invoiceNumber} will be removed permanently. This cannot be undone.',
@@ -755,9 +755,9 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text('Your ledger is empty', style: AppUIConstants.headingMd),
+            Text('Your ledger is empty', style: AppUIConstants.headingMd),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Rent receipts will show up here\nonce you pay for your PG stay.',
               style: AppUIConstants.bodySm,
               textAlign: TextAlign.center,

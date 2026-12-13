@@ -637,7 +637,7 @@ class _AddressCard extends StatelessWidget {
                         size: 24,
                       ),
                       const SizedBox(width: AppUIConstants.spacingMd),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -730,7 +730,7 @@ class _ContactBar extends StatelessWidget {
                       size: 20,
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'No contact number on this PG yet',
                         style: AppUIConstants.bodySm,

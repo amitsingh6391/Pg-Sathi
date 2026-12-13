@@ -105,7 +105,7 @@ class PromoCard extends StatelessWidget {
             fontSize: 15,
           ),
         ),
-        const Text('priority', style: AppUIConstants.caption),
+        Text('priority', style: AppUIConstants.caption),
       ],
     );
     if (promo.imageUrl.isEmpty) return fallback;

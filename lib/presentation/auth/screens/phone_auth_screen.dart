@@ -167,101 +167,128 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
   }
 
   Widget _buildPhoneInput(BuildContext context, UserRole selectedRole) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AuthBrandHeader(
-              title: 'Welcome back',
-              subtitle: 'Sign in with your phone number',
-              onLogoTap: _handleLogoTap,
-            ),
-            const SizedBox(height: 40),
-            Text('I am a', style: AppUIConstants.labelMd),
-            const SizedBox(height: AppUIConstants.spacingSm),
-            RoleSelector(
-              selectedRole: selectedRole,
-              onChanged: (role) => context.read<PhoneAuthCubit>().setRole(role),
-            ),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _phoneController,
-              autofocus: true,
-              decoration: InputDecoration(
-                labelText: 'Phone number',
-                hintText: '10-digit mobile number',
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.call_rounded,
-                        size: 20,
-                        color: AppUIConstants.primaryLight,
+    return SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GestureDetector(
+                      onTap: _handleLogoTap,
+                      child: Image.asset(
+                        'assets/images/app_logo.png',
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.centerLeft,
                       ),
-                      const SizedBox(width: 10),
-                      Text(_countryCode, style: AppUIConstants.bodyLg),
-                      Container(
-                        height: 22,
-                        width: 1,
-                        margin: const EdgeInsets.only(left: 10),
-                        color: AppUIConstants.border,
+                    ),
+                    const SizedBox(height: 32),
+                    Text(
+                      'Welcome back',
+                      style: AppUIConstants.headingLg.copyWith(fontSize: 30),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Sign in with your phone number to continue.',
+                      style: AppUIConstants.bodyMd,
+                    ),
+                    const SizedBox(height: 32),
+                    Text(
+                      'I am a',
+                      style: AppUIConstants.labelMd.copyWith(
+                        color: AppUIConstants.textPrimary,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: AppUIConstants.spacingSm),
+                    RoleSelector(
+                      selectedRole: selectedRole,
+                      onChanged: (role) =>
+                          context.read<PhoneAuthCubit>().setRole(role),
+                    ),
+                    const SizedBox(height: 28),
+                    TextFormField(
+                      controller: _phoneController,
+                      autofocus: true,
+                      style: AppUIConstants.bodyLg.copyWith(
+                        fontSize: 18,
+                        letterSpacing: 0.5,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: 'Mobile number',
+                        hintText: '98765 43210',
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.only(left: 16, right: 10),
+                          child: Text(
+                            _countryCode,
+                            style: AppUIConstants.bodyLg.copyWith(fontSize: 18),
+                          ),
+                        ),
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 0,
+                        ),
+                        counterText: '',
+                      ),
+                      keyboardType: TextInputType.phone,
+                      maxLength: 10,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(10),
+                      ],
+                      validator: _validatePhoneNumber,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                    ),
+                    const SizedBox(height: 28),
+                    ElevatedButton(
+                      style: AppUIConstants.primaryButtonStyle.copyWith(
+                        minimumSize: const WidgetStatePropertyAll(
+                          Size.fromHeight(56),
+                        ),
+                      ),
+                      onPressed: () {
+                        if (_formKey.currentState?.validate() ?? false) {
+                          final rawPhone = _phoneController.text.trim();
+                          context.read<PhoneAuthCubit>().sendOtp(
+                            _formatPhoneNumber(rawPhone),
+                          );
+                        }
+                      },
+                      child: const _CtaLabel(
+                        label: 'Send OTP',
+                        icon: Icons.arrow_forward_rounded,
+                      ),
+                    ),
+                  ],
                 ),
-                prefixIconConstraints: const BoxConstraints(minWidth: 0),
-              ),
-              keyboardType: TextInputType.phone,
-              maxLength: 10,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
-              ],
-              validator: _validatePhoneNumber,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              style: AppUIConstants.primaryButtonStyle.copyWith(
-                minimumSize: const WidgetStatePropertyAll(Size.fromHeight(54)),
-              ),
-              onPressed: () {
-                if (_formKey.currentState?.validate() ?? false) {
-                  final rawPhone = _phoneController.text.trim();
-                  final formattedPhone = _formatPhoneNumber(rawPhone);
-                  context.read<PhoneAuthCubit>().sendOtp(formattedPhone);
-                }
-              },
-              child: const _CtaLabel(
-                label: 'Send OTP',
-                icon: Icons.arrow_forward_rounded,
               ),
             ),
-            const SizedBox(height: AppUIConstants.spacingLg),
-            Row(
+          ),
+          // Pinned to the bottom so the screen never looks empty below the form.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.verified_user_rounded,
-                  size: 16,
+                  Icons.lock_outline_rounded,
+                  size: 15,
                   color: AppUIConstants.textTertiary,
                 ),
-                const SizedBox(width: AppUIConstants.spacingXs),
+                const SizedBox(width: 6),
                 Text(
-                  'We will send a 6-digit code to verify your number',
+                  'We send a 6-digit code to verify your number',
                   style: AppUIConstants.bodySm.copyWith(
                     color: AppUIConstants.textTertiary,
                   ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

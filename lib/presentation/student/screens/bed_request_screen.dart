@@ -229,7 +229,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
       );
     }
     if (state.existingRequest != null) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(AppUIConstants.spacing2Xl),
           child: Text(
@@ -277,7 +277,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
           ),
           const PremiumSectionHeader('Choose a bed'),
           if (state.beds.isEmpty)
-            const Text(
+            Text(
               'This PG has no beds set up yet.',
               style: AppUIConstants.bodyMd,
             ),
@@ -366,7 +366,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                   color: AppUIConstants.textSecondary,
                 ),
                 const SizedBox(width: AppUIConstants.spacingMd),
-                const Expanded(
+                Expanded(
                   child: Text('Move-in date', style: AppUIConstants.bodyMd),
                 ),
                 Text(
@@ -381,7 +381,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
             PremiumCard(
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text('Estimated rent', style: AppUIConstants.bodyMd),
                   ),
                   Text(
@@ -461,7 +461,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                   ),
                   child: Row(
                     children: [
-                      const Text('UPI ID', style: AppUIConstants.bodySm),
+                      Text('UPI ID', style: AppUIConstants.bodySm),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -521,7 +521,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                                     ),
                                   ),
                                 ),
-                          errorBuilder: (_, _, _) => const SizedBox(
+                          errorBuilder: (_, _, _) => SizedBox(
                             width: 180,
                             height: 180,
                             child: Center(
@@ -537,7 +537,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Center(
+                Center(
                   child: Text(
                     'Tap to enlarge · Scan with any UPI app',
                     style: AppUIConstants.caption,
@@ -650,7 +650,7 @@ class _SuccessView extends StatelessWidget {
                   color: AppUIConstants.success,
                 ),
                 const SizedBox(height: AppUIConstants.spacingLg),
-                const Text('Request sent', style: AppUIConstants.headingLg),
+                Text('Request sent', style: AppUIConstants.headingLg),
                 const SizedBox(height: AppUIConstants.spacingSm),
                 Text(
                   'The owner of $pgName will review your request. You will '

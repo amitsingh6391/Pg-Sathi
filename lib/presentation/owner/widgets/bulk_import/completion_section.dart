@@ -16,7 +16,7 @@ class CompletionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final summary = state.importSummary;
     if (summary == null) {
-      return const Center(
+      return Center(
         child: Text('No summary available', style: AppUIConstants.bodyMd),
       );
     }

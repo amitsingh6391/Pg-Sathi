@@ -734,7 +734,7 @@ class _RoomRentTile extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const Text('per bed / month', style: AppUIConstants.caption),
+              Text('per bed / month', style: AppUIConstants.caption),
             ],
           ),
         ],
@@ -1007,7 +1007,7 @@ class _ContactCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('PG owner', style: AppUIConstants.caption),
+                Text('PG owner', style: AppUIConstants.caption),
                 const SizedBox(height: 2),
                 Text(
                   library.ownerPhone!,
@@ -1143,7 +1143,7 @@ class _MembershipInfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('Your stay', style: AppUIConstants.headingSm),
               ),
               PremiumStatusPill(
@@ -1171,7 +1171,7 @@ class _MembershipInfoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 5),
                 child: Text('days left', style: AppUIConstants.bodyMd),
               ),
@@ -1266,7 +1266,7 @@ class _BedInfoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Your bed', style: AppUIConstants.caption),
+                Text('Your bed', style: AppUIConstants.caption),
                 const SizedBox(height: 2),
                 Text(membershipInfo.bedLabel, style: AppUIConstants.headingSm),
                 const SizedBox(height: 2),

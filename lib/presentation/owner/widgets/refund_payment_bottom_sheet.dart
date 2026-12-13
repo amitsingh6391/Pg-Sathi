@@ -135,7 +135,7 @@ class _RefundPaymentBottomSheetState extends State<RefundPaymentBottomSheet> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Refund payment',
                                     style: AppUIConstants.headingMd,
                                   ),
@@ -250,7 +250,7 @@ class _RefundPaymentBottomSheetState extends State<RefundPaymentBottomSheet> {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            const Text(
+                            Text(
                               'Refund reason',
                               style: AppUIConstants.headingSm,
                             ),

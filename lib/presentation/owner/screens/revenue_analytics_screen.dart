@@ -105,7 +105,7 @@ class _RevenueAnalyticsScreenState extends State<RevenueAnalyticsScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Revenue', style: AppUIConstants.headingMd),
+            Text('Revenue', style: AppUIConstants.headingMd),
             Text(widget.libraryName, style: AppUIConstants.caption),
           ],
         ),
@@ -1132,9 +1132,9 @@ class _EmptyAnalytics extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('No revenue data yet', style: AppUIConstants.headingMd),
+            Text('No revenue data yet', style: AppUIConstants.headingMd),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Rent payments and expenses will\nshow up here as they come in.',
               style: AppUIConstants.bodyMd,
               textAlign: TextAlign.center,

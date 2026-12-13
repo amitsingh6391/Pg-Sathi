@@ -486,7 +486,7 @@ class _FilterSheet extends StatelessWidget {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Filter invoices',
                         style: AppUIConstants.headingMd,

@@ -195,32 +195,23 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+              padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
               child: Row(
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.arrow_back_rounded),
                     color: AppUIConstants.textPrimary,
+                    tooltip: 'Back',
                   ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Residents',
-                          style: TextStyle(
-                            color: AppUIConstants.textPrimary,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        Text('Residents', style: AppUIConstants.headingMd),
                         Text(
                           widget.library.name,
-                          style: const TextStyle(
-                            color: AppUIConstants.textSecondary,
-                            fontSize: 12,
-                          ),
+                          style: AppUIConstants.bodySm,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -231,51 +222,48 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
                     buildWhen: (prev, curr) =>
                         prev.isExporting != curr.isExporting,
                     builder: (context, state) {
-                      return state.isExporting
-                          ? const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 12),
-                              child: SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppUIConstants.primary,
-                                ),
-                              ),
-                            )
-                          : IconButton(
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                context
-                                    .read<OccupiedSeatsCubit>()
-                                    .exportMemberData(
-                                      libraryName: widget.library.name,
-                                    );
-                              },
-                              icon: const Icon(Icons.download_rounded),
-                              color: AppUIConstants.textSecondary,
-                              tooltip: 'Export to Excel',
-                            );
+                      if (state.isExporting) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppUIConstants.primary,
+                            ),
+                          ),
+                        );
+                      }
+                      return _TopIconButton(
+                        icon: Icons.file_download_outlined,
+                        tooltip: 'Export to Excel',
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          context.read<OccupiedSeatsCubit>().exportMemberData(
+                            libraryName: widget.library.name,
+                          );
+                        },
+                      );
                     },
                   ),
-                  IconButton(
+                  _TopIconButton(
+                    icon: Icons.refresh_rounded,
+                    tooltip: 'Refresh',
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       context.read<OccupiedSeatsCubit>().refresh();
                     },
-                    icon: const Icon(Icons.refresh_rounded),
-                    color: AppUIConstants.textSecondary,
-                    tooltip: 'Refresh',
                   ),
-                  IconButton(
-                    onPressed: () => showOccupiedBedsSortDialog(context),
-                    icon: const Icon(Icons.sort_rounded),
-                    color: AppUIConstants.textSecondary,
+                  _TopIconButton(
+                    icon: Icons.tune_rounded,
                     tooltip: 'Sort',
+                    onPressed: () => showOccupiedBedsSortDialog(context),
                   ),
                 ],
               ),
             ),
+            _buildSummaryStrip(),
             _buildSearchBar(),
             _buildTabBar(),
           ],
@@ -284,23 +272,70 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
     );
   }
 
+  /// Live counts for the header: active residents, ending soon, expired.
+  Widget _buildSummaryStrip() {
+    return BlocBuilder<OccupiedSeatsCubit, OccupiedSeatsState>(
+      buildWhen: (prev, curr) =>
+          prev.occupiedBeds != curr.occupiedBeds ||
+          prev.expiredBeds != curr.expiredBeds,
+      builder: (context, state) {
+        final active = state.occupiedBeds.length;
+        final ending = state.occupiedBeds.where((b) => b.isExpiringSoon).length;
+        final expired = state.expiredBeds.length;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: Row(
+            children: [
+              _SummaryPill(
+                value: active,
+                label: 'Active',
+                color: AppUIConstants.success,
+              ),
+              const SizedBox(width: 8),
+              _SummaryPill(
+                value: ending,
+                label: 'Ending soon',
+                color: AppUIConstants.warning,
+              ),
+              const SizedBox(width: 8),
+              _SummaryPill(
+                value: expired,
+                label: 'Expired',
+                color: AppUIConstants.error,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildTabBar() {
-    return TabBar(
-      isScrollable: true,
-      onTap: (_) => HapticFeedback.selectionClick(),
-      indicatorColor: AppUIConstants.primary,
-      indicatorWeight: 3,
-      dividerColor: Colors.transparent,
-      labelColor: AppUIConstants.primary,
-      unselectedLabelColor: AppUIConstants.textSecondary,
-      labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-      unselectedLabelStyle: const TextStyle(
-        fontWeight: FontWeight.w500,
-        fontSize: 13,
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppUIConstants.divider)),
       ),
-      tabAlignment: TabAlignment.start,
-      labelPadding: const EdgeInsets.symmetric(horizontal: 14),
-      tabs: [for (final f in _filters) Tab(text: f.label)],
+      child: TabBar(
+        isScrollable: true,
+        onTap: (_) => HapticFeedback.selectionClick(),
+        indicator: BoxDecoration(
+          color: AppUIConstants.primarySoft,
+          borderRadius: BorderRadius.circular(AppUIConstants.radiusFull),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicatorPadding: const EdgeInsets.symmetric(vertical: 8),
+        dividerColor: Colors.transparent,
+        labelColor: AppUIConstants.primary,
+        unselectedLabelColor: AppUIConstants.textSecondary,
+        labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 13,
+        ),
+        tabAlignment: TabAlignment.start,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+        tabs: [for (final f in _filters) Tab(height: 40, text: f.label)],
+      ),
     );
   }
 
@@ -309,57 +344,50 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
       buildWhen: (prev, curr) => prev.hasActiveSearch != curr.hasActiveSearch,
       builder: (context, state) {
         return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Container(
-            height: 46,
-            decoration: BoxDecoration(
-              color: AppUIConstants.surfaceMuted,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppUIConstants.border),
-            ),
-            child: TextField(
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              style: const TextStyle(
-                color: AppUIConstants.textPrimary,
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: TextField(
+            controller: _searchController,
+            focusNode: _searchFocusNode,
+            style: AppUIConstants.bodyLg.copyWith(fontWeight: FontWeight.w500),
+            cursorColor: AppUIConstants.primary,
+            decoration: InputDecoration(
+              hintText: 'Search name, phone, room or bed',
+              hintStyle: AppUIConstants.bodyMd.copyWith(
+                color: AppUIConstants.textTertiary,
               ),
-              cursorColor: AppUIConstants.primary,
-              decoration: InputDecoration(
-                hintText: 'Search by name, phone or room/bed...',
-                hintStyle: const TextStyle(
-                  color: AppUIConstants.textTertiary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppUIConstants.textTertiary,
+                size: 20,
+              ),
+              suffixIcon: state.hasActiveSearch
+                  ? IconButton(
+                      onPressed: _clearSearch,
+                      icon: const Icon(
+                        Icons.cancel_rounded,
+                        color: AppUIConstants.textTertiary,
+                        size: 18,
+                      ),
+                    )
+                  : null,
+              filled: true,
+              fillColor: AppUIConstants.surfaceMuted,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+                borderSide: const BorderSide(
+                  color: AppUIConstants.primary,
+                  width: 1.5,
                 ),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: AppUIConstants.textTertiary,
-                  size: 22,
-                ),
-                suffixIcon: state.hasActiveSearch
-                    ? IconButton(
-                        onPressed: _clearSearch,
-                        icon: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: AppUIConstants.border,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close_rounded,
-                            color: AppUIConstants.textSecondary,
-                            size: 14,
-                          ),
-                        ),
-                      )
-                    : null,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                contentPadding: const EdgeInsets.symmetric(vertical: 13),
               ),
             ),
           ),
@@ -367,6 +395,10 @@ class _OccupiedSeatsScreenState extends State<OccupiedSeatsScreen> {
       },
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Scrolling content: filters, residents
+  // -------------------------------------------------------------------------
 
   // -------------------------------------------------------------------------
   // Scrolling content: filters, residents
@@ -589,7 +621,7 @@ class _ResidentsSkeletonState extends State<_ResidentsSkeleton>
     super.dispose();
   }
 
-  Widget _block(double h, {double? w, double r = 20}) => Container(
+  Widget _block(double h, {double? w, double r = 8}) => Container(
     height: h,
     width: w,
     decoration: BoxDecoration(
@@ -598,19 +630,152 @@ class _ResidentsSkeletonState extends State<_ResidentsSkeleton>
     ),
   );
 
+  /// Mirrors the resident card: avatar, name and phone, status pill, and the
+  /// facts strip, so the loading state matches what replaces it.
+  Widget _residentCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppUIConstants.surface,
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
+        border: Border.all(color: AppUIConstants.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppUIConstants.surfaceMuted,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _block(14, w: 140),
+                    const SizedBox(height: 8),
+                    _block(10, w: 96),
+                  ],
+                ),
+              ),
+              _block(22, w: 64, r: AppUIConstants.radiusFull),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppUIConstants.background,
+              borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: _block(28)),
+                const SizedBox(width: 12),
+                Expanded(child: _block(28)),
+                const SizedBox(width: 12),
+                Expanded(child: _block(28)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: Tween<double>(begin: 0.45, end: 1).animate(_c),
       child: ListView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
         children: [
           for (var i = 0; i < 4; i++) ...[
-            _block(190, r: 16),
+            _residentCard(),
             const SizedBox(height: 12),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _TopIconButton extends StatelessWidget {
+  const _TopIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        foregroundColor: AppUIConstants.textSecondary,
+        backgroundColor: AppUIConstants.surfaceMuted,
+        fixedSize: const Size(40, 40),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+        ),
+      ),
+      icon: Icon(icon, size: 20),
+    );
+  }
+}
+
+class _SummaryPill extends StatelessWidget {
+  const _SummaryPill({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  final int value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+        ),
+        child: Row(
+          children: [
+            Text(
+              '$value',
+              style: AppUIConstants.headingMd.copyWith(color: color),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppUIConstants.bodySm.copyWith(
+                  color: AppUIConstants.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

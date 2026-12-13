@@ -558,7 +558,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
         QuickActionItem(
           icon: Icons.how_to_reg_rounded,
           label: 'Bed\nRequests',
-          color: AppUIConstants.accent,
+          color: AppUIConstants.primaryLight,
           badge: _pendingRequests,
           onTap: () async {
             await Navigator.of(context).push(
@@ -572,34 +572,34 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
         QuickActionItem(
           icon: Icons.payments_rounded,
           label: 'Approve\nPayments',
-          color: AppUIConstants.accent,
+          color: AppUIConstants.primaryLight,
           onTap: lockedOr(() => showPaymentOptions(context, state)),
           isLocked: !hasAccess,
         ),
         QuickActionItem(
           icon: Icons.receipt_long_rounded,
           label: 'Invoices',
-          color: AppUIConstants.warning,
+          color: AppUIConstants.primaryLight,
           onTap: lockedOr(() => navigateToInvoices(context, state)),
           isLocked: !hasAccess,
         ),
         QuickActionItem(
           icon: Icons.workspace_premium_rounded,
           label: 'Subscription',
-          color: const Color(0xFFEC4899),
+          color: AppUIConstants.primaryLight,
           onTap: () =>
               navigateToSubscription(context, state, subState: subState),
         ),
         QuickActionItem(
           icon: Icons.chat_rounded,
           label: 'WhatsApp\nCredits',
-          color: const Color(0xFF25D366),
+          color: AppUIConstants.whatsapp,
           onTap: () => navigateToWhatsAppCredits(context, state),
         ),
         QuickActionItem(
           icon: Icons.bed_rounded,
           label: 'Rooms\n& Beds',
-          color: const Color(0xFF0EA5E9),
+          color: AppUIConstants.primaryLight,
           onTap: lockedOr(() => navigateToRoomSetup(context, state)),
           isLocked: !hasAccess,
         ),

@@ -301,7 +301,7 @@ class _NoticeCardState extends State<_NoticeCard> {
       width: 48,
       height: 48,
       decoration: const BoxDecoration(
-        color: Color(0xFF0A66C2),
+        color: AppUIConstants.info,
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -380,7 +380,7 @@ class _NoticeCardState extends State<_NoticeCard> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: widget.isUnread
-              ? const Color(0xFF0A66C2).withValues(alpha: 0.2)
+              ? AppUIConstants.info.withValues(alpha: 0.2)
               : AppUIConstants.border,
           width: 1,
         ),
@@ -425,7 +425,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                                       style: const TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF000000),
+                                        color: AppUIConstants.textPrimary,
                                         letterSpacing: -0.2,
                                       ),
                                       maxLines: 1,
@@ -436,7 +436,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                                   const Icon(
                                     Icons.verified_rounded,
                                     size: 16,
-                                    color: Color(0xFF0A66C2),
+                                    color: AppUIConstants.info,
                                   ),
                                 ],
                               ),
@@ -456,7 +456,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                             width: 10,
                             height: 10,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF0A66C2),
+                              color: AppUIConstants.info,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -468,7 +468,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                       text: TextSpan(
                         style: const TextStyle(
                           fontSize: 14,
-                          color: Color(0xFF000000),
+                          color: AppUIConstants.textPrimary,
                           height: 1.5,
                         ),
                         children: [

@@ -267,7 +267,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
                   isEditing ? 'Edit promo' : 'New promo',
                   style: AppUIConstants.headingMd,
                 ),
-                const Text(
+                Text(
                   'Shown as a popup on the owner dashboard',
                   style: AppUIConstants.caption,
                 ),

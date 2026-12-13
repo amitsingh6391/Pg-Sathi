@@ -337,7 +337,7 @@ class ProfileCompletionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Complete your profile',
                   style: AppUIConstants.headingSm,
                 ),

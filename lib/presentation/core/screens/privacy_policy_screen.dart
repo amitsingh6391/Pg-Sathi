@@ -39,7 +39,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Privacy Policy',
                           style: AppUIConstants.headingLg,
                         ),

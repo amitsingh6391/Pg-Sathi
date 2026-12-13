@@ -41,7 +41,7 @@ class RevenueHeroCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: (growth >= 0 ? Colors.green : Colors.red).withValues(
+                    color: (growth >= 0 ? AppUIConstants.success : AppUIConstants.error).withValues(
                       alpha: 0.2,
                     ),
                     borderRadius: BorderRadius.circular(20),

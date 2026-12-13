@@ -279,7 +279,7 @@ class _ActionBar extends StatelessWidget {
           _ActionButton(
             icon: Icons.phone_rounded,
             label: 'Call',
-            color: Colors.blue,
+            color: AppUIConstants.info,
             onTap: () => callLibraryOwner(context, library),
           ),
           _ActionButton(

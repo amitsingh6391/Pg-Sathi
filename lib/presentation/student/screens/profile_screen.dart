@@ -701,9 +701,9 @@ class _AccountDeletionSectionState extends State<_AccountDeletionSection> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Delete account?', style: AppUIConstants.headingMd),
+              Text('Delete account?', style: AppUIConstants.headingMd),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'This permanently deletes your account and signs you out. This action cannot be undone.',
                 textAlign: TextAlign.center,
                 style: AppUIConstants.bodyMd,
@@ -950,7 +950,7 @@ class _AppInfoSectionState extends State<_AppInfoSection> {
           ],
         ),
         const SizedBox(height: 20),
-        const Center(
+        Center(
           child: Text(
             'PG Sathi - made for better PG living',
             style: AppUIConstants.caption,

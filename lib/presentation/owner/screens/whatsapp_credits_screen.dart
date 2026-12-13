@@ -133,7 +133,7 @@ class _WhatsAppCreditsScreenState extends State<WhatsAppCreditsScreen> {
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
         elevation: 0,
-        title: const Text('WhatsApp Credits', style: AppUIConstants.headingMd),
+        title: Text('WhatsApp Credits', style: AppUIConstants.headingMd),
         iconTheme: const IconThemeData(color: AppUIConstants.textPrimary),
       ),
       body: BlocConsumer<WhatsAppCreditsCubit, WhatsAppCreditsState>(
@@ -203,7 +203,7 @@ class _BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEmpty = available <= 0;
-    const brand = Color(0xFF25D366);
+    const brand = AppUIConstants.whatsapp;
     final numberColor =
         isEmpty ? AppUIConstants.error : AppUIConstants.textPrimary;
     return Container(

@@ -84,7 +84,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Promo analytics',
                           style: AppUIConstants.caption,
                         ),
@@ -139,7 +139,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
     }
 
     if (_analytics == null) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
         child: Text('No data available', style: AppUIConstants.bodyMd),
       );
@@ -193,7 +193,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
                     color: AppUIConstants.primaryLight,
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text('Click rate', style: AppUIConstants.bodyMd),
                   ),
                   Text(

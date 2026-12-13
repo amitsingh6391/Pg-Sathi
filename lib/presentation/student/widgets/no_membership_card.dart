@@ -41,7 +41,7 @@ class NoMembershipCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('No stay yet', style: AppUIConstants.headingMd),
+            Text('No stay yet', style: AppUIConstants.headingMd),
             const SizedBox(height: 8),
             Text(
               'Your room, rent and check-ins will show up here once you join a PG.',

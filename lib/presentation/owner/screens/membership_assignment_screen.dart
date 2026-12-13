@@ -745,7 +745,7 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
 
           // Step 3: Rent & plan (unlocks after bed and plan selection)
           if (!isSelectionComplete)
-            const MembershipStepCard(
+            MembershipStepCard(
               icon: Icons.payments_rounded,
               iconColor: AppUIConstants.primaryLight,
               title: 'Rent & plan',

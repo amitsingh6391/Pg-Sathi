@@ -374,7 +374,7 @@ class _StaySection extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text('Stay & Bed', style: AppUIConstants.headingSm),
               ),
               Text(

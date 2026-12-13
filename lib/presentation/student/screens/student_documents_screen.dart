@@ -73,7 +73,7 @@ class StudentDocumentsScreen extends StatelessWidget {
                 color: AppUIConstants.error,
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 "Couldn't load documents",
                 style: AppUIConstants.headingMd,
               ),
@@ -126,7 +126,7 @@ class StudentDocumentsScreen extends StatelessWidget {
                     size: 22,
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Maximum 2 documents uploaded',
                       style: AppUIConstants.bodyLg,
@@ -357,7 +357,7 @@ class StudentDocumentsScreen extends StatelessWidget {
             color: AppUIConstants.error,
           ),
           const SizedBox(height: 16),
-          const Text('Delete document?', style: AppUIConstants.headingMd),
+          Text('Delete document?', style: AppUIConstants.headingMd),
           const SizedBox(height: 8),
           Text(
             'Are you sure you want to delete $name? You can upload it again later.',
@@ -489,9 +489,9 @@ Future<DocumentCategory?> _showCategorySheet(BuildContext context) {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Choose document type', style: AppUIConstants.headingMd),
+        Text('Choose document type', style: AppUIConstants.headingMd),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Pick the ID proof you want to upload (image or PDF)',
           style: AppUIConstants.bodySm,
         ),
@@ -743,7 +743,7 @@ class _Checklist extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Verification checklist', style: AppUIConstants.headingSm),
+          Text('Verification checklist', style: AppUIConstants.headingSm),
           const SizedBox(height: 12),
           _CheckStep(
             title: 'Upload ID proof',
@@ -1220,9 +1220,9 @@ class _EmptyDocumentsView extends StatelessWidget {
             color: AppUIConstants.primaryLight,
           ),
           const SizedBox(height: 20),
-          const Text('No documents yet', style: AppUIConstants.headingMd),
+          Text('No documents yet', style: AppUIConstants.headingMd),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Upload an ID proof so your PG owner can verify you and finish your check-in.',
             style: AppUIConstants.bodyMd,
             textAlign: TextAlign.center,

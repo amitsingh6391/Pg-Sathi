@@ -56,7 +56,7 @@ class _AdminFeatureAnalyticsViewState
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        title: const Text('Feature Analytics', style: AppUIConstants.headingSm),
+        title: Text('Feature Analytics', style: AppUIConstants.headingSm),
         backgroundColor: AppUIConstants.background,
         foregroundColor: AppUIConstants.textPrimary,
         elevation: 0,

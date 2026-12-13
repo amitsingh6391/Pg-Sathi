@@ -54,7 +54,7 @@ class SyncMembershipsBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Linked to this phone number. Sync to see them here.',
                       style: AppUIConstants.bodySm,
                     ),

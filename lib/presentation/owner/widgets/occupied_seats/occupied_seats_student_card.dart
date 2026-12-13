@@ -79,29 +79,24 @@ class OccupiedBedsStudentCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppUIConstants.surface,
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
+        border: Border.all(color: AppUIConstants.border),
+        boxShadow: [AppUIConstants.shadowSm],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
         child: InkWell(
           onTap: () => _showStudentDetails(context, bedInfo),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
           child: Column(
             children: [
-              // Header: Avatar + Name + Status
+              // Header: avatar, name + phone, status pill
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     ResidentAvatar(
                       name: bedInfo.displayName,
@@ -110,147 +105,115 @@ class OccupiedBedsStudentCard extends StatelessWidget {
                           ? AppUIConstants.warning
                           : AppUIConstants.primary,
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildHighlightedText(
-                                  bedInfo.displayName,
-                                  highlightQuery,
-                                  const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppUIConstants.textPrimary,
-                                    letterSpacing: -0.3,
-                                  ),
-                                ),
-                              ),
-                              if (showCancelled)
-                                _buildCancelledBadge()
-                              else if (isPending)
-                                _buildPendingBadge()
-                              else if (isUpcoming)
-                                _buildUpcomingBadge()
-                              else if (isExpired)
-                                _buildExpiredBadge()
-                              else if (isExpiring)
-                                _buildExpiryBadge()
-                              else
-                                _buildActiveBadge(),
-                            ],
+                          _buildHighlightedText(
+                            bedInfo.displayName,
+                            highlightQuery,
+                            AppUIConstants.headingSm.copyWith(height: 1.2),
                           ),
-                          const SizedBox(height: 6),
-                          if (bedInfo.studentPhone != null)
-                            _buildHighlightedText(
-                              bedInfo.studentPhone!,
-                              highlightQuery,
-                              TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
+                          const SizedBox(height: 3),
+                          Text(
+                            bedInfo.studentPhone ??
+                                bedInfo.membership.planDisplayLabel,
+                            style: AppUIConstants.bodySm,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (showCancelled)
+                      _buildCancelledBadge()
+                    else if (isPending)
+                      _buildPendingBadge()
+                    else if (isUpcoming)
+                      _buildUpcomingBadge()
+                    else if (isExpired)
+                      _buildExpiredBadge()
+                    else if (isExpiring)
+                      _buildExpiryBadge()
+                    else
+                      _buildActiveBadge(),
+                  ],
+                ),
+              ),
+
+              // Facts strip: where, how much, and when.
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppUIConstants.background,
+                  borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildFact(
+                        'Room · Bed',
+                        '$roomLabel · $bedLabel',
+                      ),
+                    ),
+                    _factDivider(),
+                    Expanded(
+                      child: _buildFact(
+                        'Rent',
+                        monthlyRent == null
+                            ? '—'
+                            : formatRupees(monthlyRent),
+                      ),
+                    ),
+                    _factDivider(),
+                    Expanded(
+                      child: isUpcoming
+                          ? _buildFact(
+                              'Starts',
+                              DateFormat(
+                                'dd MMM',
+                              ).format(bedInfo.membership.startDate),
+                              valueColor: AppUIConstants.primaryLight,
+                            )
+                          : _buildFact(
+                              isExpired ? 'Ended' : 'Due',
+                              DateFormat(
+                                'dd MMM',
+                              ).format(bedInfo.membership.endDate),
+                              valueColor: isExpired
+                                  ? AppUIConstants.error
+                                  : isExpiring
+                                  ? AppUIConstants.warning
+                                  : null,
+                            ),
                     ),
                   ],
                 ),
               ),
 
-              // Divider
-              Container(
-                height: 1,
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                color: Colors.grey.shade100,
-              ),
-
-              // Details Grid (2x2)
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildInfoTile(
-                            'Room',
-                            roomLabel,
-                            Icons.meeting_room_rounded,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildInfoTile(
-                            'Bed',
-                            bedLabel,
-                            Icons.bed_rounded,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildInfoTile(
-                            'Stay',
-                            bedInfo.membership.planDisplayLabel,
-                            Icons.card_membership_rounded,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: isUpcoming
-                              ? _buildInfoTile(
-                                  'Starts',
-                                  DateFormat(
-                                    'dd MMM yyyy',
-                                  ).format(bedInfo.membership.startDate),
-                                  Icons.play_circle_outline_rounded,
-                                  valueColor: AppUIConstants.primaryLight,
-                                )
-                              : _buildInfoTile(
-                                  isExpired ? 'Ended' : 'Due date',
-                                  DateFormat(
-                                    'dd MMM yyyy',
-                                  ).format(bedInfo.membership.endDate),
-                                  Icons.event_rounded,
-                                  valueColor: isExpired
-                                      ? Colors.red.shade600
-                                      : isExpiring
-                                      ? Colors.orange.shade700
-                                      : null,
-                                ),
-                        ),
-                      ],
-                    ),
-                    if (monthlyRent != null) ...[
-                      const SizedBox(height: 12),
-                      _buildInfoTile(
-                        'Rent',
-                        '${formatRupees(monthlyRent)} / month',
-                        Icons.currency_rupee_rounded,
-                      ),
-                    ],
-
                     // Upcoming stay notice
                     if (bedInfo.upcomingMembership != null) ...[
-                      const SizedBox(height: 16),
                       _buildUpcomingMembershipNotice(
                         bedInfo.upcomingMembership!,
                       ),
+                      const SizedBox(height: 12),
                     ],
 
                     // Partial rent section
                     if (hasPartialPayment) ...[
-                      const SizedBox(height: 16),
                       PartialPaymentSection(
                         membership: bedInfo.membership,
                         paymentNotes: paymentNotes,
                       ),
+                      const SizedBox(height: 12),
                     ],
                   ],
                 ),
@@ -281,6 +244,32 @@ class OccupiedBedsStudentCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildFact(String label, String value, {Color? valueColor}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppUIConstants.caption),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppUIConstants.bodyLg.copyWith(
+            color: valueColor ?? AppUIConstants.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _factDivider() => Container(
+    width: 1,
+    height: 28,
+    margin: const EdgeInsets.symmetric(horizontal: 10),
+    color: AppUIConstants.border,
+  );
 
   Widget _badge(
     String label,
@@ -318,24 +307,24 @@ class OccupiedBedsStudentCard extends StatelessWidget {
 
   Widget _buildExpiredBadge() => _badge(
     'Expired',
-    Colors.red.shade50,
-    Colors.red.shade200,
-    Colors.red.shade700,
+    AppUIConstants.error.withValues(alpha: 0.08),
+    AppUIConstants.error.withValues(alpha: 0.30),
+    AppUIConstants.error,
   );
 
   Widget _buildCancelledBadge() => _badge(
     'Cancelled',
-    Colors.grey.shade100,
-    Colors.grey.shade400,
-    Colors.grey.shade700,
+    AppUIConstants.surfaceMuted,
+    AppUIConstants.textTertiary,
+    AppUIConstants.textSecondary,
     icon: Icons.cancel_outlined,
   );
 
   Widget _buildPendingBadge() => _badge(
     'Pending',
-    Colors.amber.shade50,
-    Colors.amber.shade200,
-    Colors.amber.shade800,
+    AppUIConstants.warning.withValues(alpha: 0.08),
+    AppUIConstants.warning.withValues(alpha: 0.30),
+    AppUIConstants.warning,
     icon: Icons.hourglass_top_rounded,
   );
 
@@ -348,9 +337,9 @@ class OccupiedBedsStudentCard extends StatelessWidget {
         : '${d}d left';
     return _badge(
       label,
-      Colors.orange.shade50,
-      Colors.orange.shade200,
-      Colors.orange.shade700,
+      AppUIConstants.warning.withValues(alpha: 0.08),
+      AppUIConstants.warning.withValues(alpha: 0.30),
+      AppUIConstants.warning,
     );
   }
 
@@ -364,73 +353,26 @@ class OccupiedBedsStudentCard extends StatelessWidget {
 
   Widget _buildActiveBadge() => _badge(
     'Active',
-    Colors.green.shade50,
-    Colors.green.shade200,
-    Colors.green.shade700,
+    AppUIConstants.success.withValues(alpha: 0.08),
+    AppUIConstants.success.withValues(alpha: 0.30),
+    AppUIConstants.success,
     icon: Icons.check_circle_rounded,
   );
-
-  Widget _buildInfoTile(
-    String label,
-    String value,
-    IconData icon, {
-    Color? valueColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppUIConstants.background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: Colors.grey.shade400),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey.shade500,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: valueColor ?? AppUIConstants.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildUpcomingMembershipNotice(Membership upcoming) {
     final dateFormat = DateFormat('dd MMM yyyy');
     final isActive = upcoming.status == MembershipStatus.active;
     final daysUntilStart = upcoming.startDate.difference(DateTime.now()).inDays;
-    final color = isActive ? Colors.green.shade700 : Colors.orange.shade700;
+    final color = isActive ? AppUIConstants.success : AppUIConstants.warning;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isActive ? Colors.green.shade50 : Colors.orange.shade50,
+        color: isActive ? AppUIConstants.success.withValues(alpha: 0.08) : AppUIConstants.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isActive ? Colors.green.shade200 : Colors.orange.shade200,
+          color: isActive ? AppUIConstants.success.withValues(alpha: 0.30) : AppUIConstants.warning.withValues(alpha: 0.30),
         ),
       ),
       child: Column(

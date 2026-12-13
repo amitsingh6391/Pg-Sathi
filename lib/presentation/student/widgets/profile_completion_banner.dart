@@ -55,7 +55,7 @@ class ProfileCompletionBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Help your PG owner know you better.',
                       style: AppUIConstants.bodySm,
                     ),

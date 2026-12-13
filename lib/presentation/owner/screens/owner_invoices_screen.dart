@@ -51,7 +51,7 @@ class _OwnerInvoicesScreenState extends State<OwnerInvoicesScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Invoices', style: AppUIConstants.headingMd),
+            Text('Invoices', style: AppUIConstants.headingMd),
             Text(widget.libraryName, style: AppUIConstants.caption),
           ],
         ),
@@ -261,7 +261,7 @@ class _OwnerInvoicesScreenState extends State<OwnerInvoicesScreen> {
           color: AppUIConstants.error,
           size: 32,
         ),
-        title: const Text('Delete invoice?', style: AppUIConstants.headingMd),
+        title: Text('Delete invoice?', style: AppUIConstants.headingMd),
         content: Text(
           'Invoice ${invoice.invoiceNumber} will be permanently removed. This action cannot be undone.',
           style: AppUIConstants.bodyMd,

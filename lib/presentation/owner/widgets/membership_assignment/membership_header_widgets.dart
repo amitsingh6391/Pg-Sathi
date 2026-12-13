@@ -313,7 +313,7 @@ class MembershipStickyBar extends StatelessWidget {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: bedLabel == null
-                  ? const Column(
+                  ? Column(
                       key: ValueKey('none'),
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,

@@ -52,7 +52,7 @@ class _BedRequestsTileState extends State<BedRequestsTile> {
             color: AppUIConstants.textSecondary,
           ),
           const SizedBox(width: AppUIConstants.spacingMd),
-          const Expanded(
+          Expanded(
             child: Text('Bed requests', style: AppUIConstants.bodyLg),
           ),
           if (_count > 0)

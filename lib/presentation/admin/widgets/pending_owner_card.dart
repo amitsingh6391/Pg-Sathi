@@ -83,11 +83,11 @@ class PendingOwnerCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _call(context),
-                  icon: const Icon(Icons.phone_rounded, size: 18, color: Colors.blue),
+                  icon: const Icon(Icons.phone_rounded, size: 18, color: AppUIConstants.info),
                   label: const Text('Call'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.blue,
-                    side: const BorderSide(color: Colors.blue),
+                    foregroundColor: AppUIConstants.info,
+                    side: const BorderSide(color: AppUIConstants.info),
                   ),
                 ),
               ),

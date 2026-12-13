@@ -290,7 +290,7 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
                 ],
               ),
               const SizedBox(height: AppUIConstants.spacingSm),
-              const Text(
+              Text(
                 'Unlock unlimited beds and everything you need to run your PG',
                 style: AppUIConstants.bodyMd,
               ),

@@ -155,7 +155,7 @@ void showOccupiedBedsSortDialog(BuildContext context) {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Sort By', style: AppUIConstants.headingMd),
+          Text('Sort By', style: AppUIConstants.headingMd),
           const SizedBox(height: 16),
           _SortOption(
             title: 'By room and bed',

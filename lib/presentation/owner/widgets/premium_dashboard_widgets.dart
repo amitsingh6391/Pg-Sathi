@@ -6,7 +6,7 @@ import '../../core/app_ui_constants.dart';
 // QUICK ACTIONS GRID - ALL VISIBLE, NO SCROLL
 // =============================================================================
 
-/// Quick actions grid - ALL actions visible at once, no scrolling.
+/// Quick actions grid - all actions visible at once, no scrolling.
 class QuickActionsGridView extends StatelessWidget {
   const QuickActionsGridView({super.key, required this.actions});
 
@@ -18,26 +18,16 @@ class QuickActionsGridView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Header - Dark and visible
-        Text(
-          'Quick Actions',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: AppUIConstants.textPrimary,
-          ),
-        ),
+        Text('Quick actions', style: AppUIConstants.headingSm),
         const SizedBox(height: AppUIConstants.spacingMd),
-
-        // 3-Column Grid - Compact cards
         GridView.count(
           crossAxisCount: 3,
           shrinkWrap: true,
           padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: 1.15,
+          crossAxisSpacing: AppUIConstants.spacingSm,
+          mainAxisSpacing: AppUIConstants.spacingSm,
+          childAspectRatio: 0.92,
           children: actions.map((a) => _QuickActionTile(action: a)).toList(),
         ),
       ],
@@ -58,13 +48,19 @@ class QuickActionItem {
 
   final IconData icon;
   final String label;
+
+  /// Tint for the icon well. Keep to brand/neutral colours; reserve
+  /// semantic colours for status.
   final Color color;
   final VoidCallback onTap;
+
+  /// A count (int > 0) or a short tag (String) shown as a corner badge.
   final dynamic badge;
   final bool isLocked;
 }
 
-/// Individual action tile - Clear, tappable.
+/// Individual action tile: hairline white card, one tinted icon well,
+/// a legible label. Locked tiles are muted and show a small lock.
 class _QuickActionTile extends StatelessWidget {
   const _QuickActionTile({required this.action});
 
@@ -73,104 +69,100 @@ class _QuickActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLocked = action.isLocked;
-    final color = isLocked ? AppUIConstants.disabled : action.color;
+    final tint = isLocked ? AppUIConstants.textTertiary : action.color;
+    final badge = action.badge;
+    final hasBadge = badge is String || (badge is int && badge > 0);
 
     return Material(
-      color: Colors.transparent,
+      color: AppUIConstants.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
+        side: const BorderSide(color: AppUIConstants.border),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: action.onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          decoration: BoxDecoration(
-            color: AppUIConstants.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isLocked
-                  ? AppUIConstants.border
-                  : color.withValues(alpha: 0.2),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: isLocked ? 0.02 : 0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Icon with badge/lock
               Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      color: tint.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(action.icon, color: color, size: 22),
+                    child: Icon(action.icon, color: tint, size: 22),
                   ),
-                  if (action.badge != null &&
-                      (action.badge is String ||
-                          (action.badge is int && action.badge > 0)))
+                  if (hasBadge)
                     Positioned(
-                      top: -5,
-                      right: -5,
+                      top: -6,
+                      right: -8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
+                        constraints: const BoxConstraints(minWidth: 20),
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        height: 20,
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: action.badge is String
+                          color: badge is String
                               ? AppUIConstants.approval
                               : AppUIConstants.error,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppUIConstants.surface,
+                            width: 2,
+                          ),
                         ),
                         child: Text(
-                          '${action.badge}',
+                          '$badge',
                           style: const TextStyle(
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
+                            height: 1,
                           ),
                         ),
                       ),
                     ),
                   if (isLocked)
                     Positioned(
-                      top: -3,
-                      right: -3,
+                      bottom: -4,
+                      right: -4,
                       child: Container(
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
                           color: AppUIConstants.warning,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1),
+                          border: Border.all(
+                            color: AppUIConstants.surface,
+                            width: 2,
+                          ),
                         ),
                         child: const Icon(
                           Icons.lock_rounded,
-                          size: 7,
+                          size: 9,
                           color: Colors.white,
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
-              // Label
+              const SizedBox(height: 10),
               Text(
                 action.label,
                 style: TextStyle(
-                  fontSize: 9,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: isLocked
                       ? AppUIConstants.textTertiary
                       : AppUIConstants.textPrimary,
-                  height: 1.15,
+                  height: 1.2,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,

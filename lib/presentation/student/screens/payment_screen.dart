@@ -456,7 +456,7 @@ class _PayBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Total', style: AppUIConstants.caption),
+              Text('Total', style: AppUIConstants.caption),
               Text(
                 '₹${amount.toStringAsFixed(0)}',
                 style: AppUIConstants.headingMd,
@@ -737,7 +737,7 @@ class _MethodSelector extends StatelessWidget {
             color: AppUIConstants.surfaceMuted,
             borderRadius: BorderRadius.circular(AppUIConstants.radiusSm),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Icon(
                 Icons.shield_rounded,
@@ -906,7 +906,7 @@ class _ProcessingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PremiumCard(
+    return PremiumCard(
       padding: EdgeInsets.symmetric(vertical: 36),
       child: SizedBox(
         width: double.infinity,
@@ -972,7 +972,7 @@ class _SuccessCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            const Text('Your stay is now active', style: AppUIConstants.bodySm),
+            Text('Your stay is now active', style: AppUIConstants.bodySm),
           ],
         ),
       ),
@@ -1261,7 +1261,7 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 '1. Pick an app and pay',
                 style: AppUIConstants.headingSm,
               ),
@@ -1460,12 +1460,12 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 '2. Confirm your payment',
                 style: AppUIConstants.headingSm,
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Enter UTR for faster verification (optional)',
                 style: AppUIConstants.caption,
               ),
@@ -1549,7 +1549,7 @@ class _UpiPaymentCardState extends State<_UpiPaymentCard> {
             color: AppUIConstants.surfaceMuted,
             borderRadius: BorderRadius.circular(AppUIConstants.radiusSm),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Icon(
                 Icons.info_outline_rounded,

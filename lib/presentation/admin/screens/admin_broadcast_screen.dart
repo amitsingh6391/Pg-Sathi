@@ -203,7 +203,7 @@ class _AdminBroadcastScreenState extends State<AdminBroadcastScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Sending to', style: AppUIConstants.caption),
+                    Text('Sending to', style: AppUIConstants.caption),
                     const SizedBox(height: 2),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 180),
@@ -292,7 +292,7 @@ class _AdminBroadcastScreenState extends State<AdminBroadcastScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Text('Confirm broadcast', style: AppUIConstants.headingSm),
+              Text('Confirm broadcast', style: AppUIConstants.headingSm),
             ],
           ),
           content: Text(

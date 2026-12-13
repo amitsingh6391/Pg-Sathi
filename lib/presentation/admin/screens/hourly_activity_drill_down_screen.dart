@@ -186,7 +186,7 @@ class _UserActivityCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.green.withValues(alpha: 0.1),
+                                color: AppUIConstants.success.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Row(
@@ -195,13 +195,13 @@ class _UserActivityCard extends StatelessWidget {
                                   Icon(
                                     Icons.emoji_events_rounded,
                                     size: 12,
-                                    color: Colors.green.shade700,
+                                    color: AppUIConstants.success,
                                   ),
                                   const SizedBox(width: 2),
                                   Text(
                                     'Subscribed',
                                     style: AppUIConstants.caption.copyWith(
-                                      color: Colors.green.shade700,
+                                      color: AppUIConstants.success,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -255,7 +255,7 @@ class _UserActivityCard extends StatelessWidget {
                               child: Text(
                                 ' • ${user.subscriptionPlan}',
                                 style: AppUIConstants.bodySm.copyWith(
-                                  color: Colors.green.shade600,
+                                  color: AppUIConstants.success,
                                   fontWeight: FontWeight.w500,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -399,7 +399,7 @@ class _UserActivityCard extends StatelessWidget {
       children: [
         _ActionIcon(
           icon: Icons.call_rounded,
-          color: Colors.green,
+          color: AppUIConstants.success,
           tooltip: 'Call $phone',
           onTap: () async {
             final url = AdminContactHelper.buildPhoneCallUrl(phone);
@@ -413,7 +413,7 @@ class _UserActivityCard extends StatelessWidget {
         const SizedBox(width: 4),
         _ActionIcon(
           icon: Icons.chat_rounded,
-          color: const Color(0xFF25D366),
+          color: AppUIConstants.whatsapp,
           tooltip: 'WhatsApp $phone',
           onTap: () async {
             final url = AdminContactHelper.buildWhatsAppUrl(

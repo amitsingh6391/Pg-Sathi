@@ -185,7 +185,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          const Text('Amount to pay', style: AppUIConstants.bodyMd),
+          Text('Amount to pay', style: AppUIConstants.bodyMd),
           const SizedBox(height: 4),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: _amount),
@@ -372,7 +372,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                     ),
                   ),
                   const SizedBox(width: AppUIConstants.spacingMd),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -571,7 +571,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'In-App Purchase',
                           style: AppUIConstants.headingSm,
                         ),
@@ -1167,7 +1167,7 @@ class _UpiIdChipState extends State<_UpiIdChip> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('UPI ID', style: AppUIConstants.caption),
+                  Text('UPI ID', style: AppUIConstants.caption),
                   Text(
                     SubscriptionPlan.upiId,
                     style: AppUIConstants.bodyLg,

@@ -43,7 +43,10 @@ class OwnerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 75,
+      // Equal toolbar and expanded heights keep the header fixed (no collapse
+      // on scroll), so the actions and greeting never disappear.
+      toolbarHeight: 84,
+      expandedHeight: 84,
       floating: false,
       pinned: true,
       automaticallyImplyLeading: false,
@@ -52,86 +55,106 @@ class OwnerHeader extends StatelessWidget {
       systemOverlayStyle: SystemUiOverlayStyle.dark,
       shape: const Border(bottom: BorderSide(color: AppUIConstants.border)),
       flexibleSpace: FlexibleSpaceBar(
-        background: Container(
-          color: AppUIConstants.surface,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 35, 20, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  InkWell(
-                    onTap: hasMultipleBranches ? onSwitchBranch : null,
-                    borderRadius: BorderRadius.circular(8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              libraryName ?? 'Dashboard',
-                              style: const TextStyle(
-                                color: AppUIConstants.textPrimary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 20,
-                                height: 1.0,
+        background: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      InkWell(
+                        onTap: hasMultipleBranches ? onSwitchBranch : null,
+                        borderRadius: BorderRadius.circular(
+                          AppUIConstants.radiusSm,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  libraryName ?? 'Dashboard',
+                                  style: AppUIConstants.headingMd,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                              if (hasMultipleBranches) ...[
+                                const SizedBox(width: 2),
+                                const Icon(
+                                  Icons.unfold_more_rounded,
+                                  color: AppUIConstants.textTertiary,
+                                  size: 18,
+                                ),
+                              ],
+                            ],
                           ),
-                          if (hasMultipleBranches) ...[
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: AppUIConstants.textSecondary,
-                              size: 20,
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                if (onReferEarn != null)
+                  _HeaderIconButton(
+                    icon: Icons.card_giftcard_rounded,
+                    tooltip: 'Refer & Earn',
+                    onPressed: onReferEarn!,
+                    tint: AppUIConstants.primary,
+                  ),
+                _ProfileButton(user: user, onTap: onProfile),
+                _HeaderIconButton(
+                  icon: Icons.refresh_rounded,
+                  tooltip: 'Refresh',
+                  onPressed: onRefresh,
+                ),
+                _MenuButton(
+                  onSignOut: onSignOut,
+                  onPgDetails: onPgDetails,
+                  onAddBranch: onAddBranch,
+                ),
+              ],
             ),
           ),
         ),
       ),
-      actions: [
-        if (onReferEarn != null)
-          IconButton(
-            icon: const Icon(
-              Icons.card_giftcard_rounded,
-              color: AppUIConstants.primary,
-              size: 22,
-            ),
-            onPressed: onReferEarn,
-            tooltip: 'Refer & Earn',
-          ),
-        _ProfileButton(user: user, onTap: onProfile),
-        IconButton(
-          icon: const Icon(
-            Icons.refresh_rounded,
-            color: AppUIConstants.textSecondary,
-            size: 20,
-          ),
-          onPressed: onRefresh,
-          tooltip: 'Refresh',
+    );
+  }
+}
+
+/// Tinted, rounded icon button used across the header action group.
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.tint = AppUIConstants.textSecondary,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(
+        foregroundColor: tint,
+        backgroundColor: AppUIConstants.surfaceMuted,
+        fixedSize: const Size(40, 40),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
         ),
-        _MenuButton(
-          onSignOut: onSignOut,
-          onPgDetails: onPgDetails,
-          onAddBranch: onAddBranch,
-        ),
-        const SizedBox(width: 8),
-      ],
+      ),
+      icon: Icon(icon, size: 20),
     );
   }
 }
@@ -145,8 +168,14 @@ class _ProfileButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
+      tooltip: 'Profile',
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        fixedSize: const Size(40, 40),
+        padding: EdgeInsets.zero,
+      ),
       icon: CircleAvatar(
-        radius: 14,
+        radius: 17,
         backgroundColor: AppUIConstants.primarySoft,
         backgroundImage: user?.avatarUrl != null
             ? NetworkImage(user!.avatarUrl!)
@@ -157,13 +186,11 @@ class _ProfileButton extends StatelessWidget {
                 style: const TextStyle(
                   color: AppUIConstants.primary,
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               )
             : null,
       ),
-      onPressed: onTap,
-      tooltip: 'Profile',
     );
   }
 }

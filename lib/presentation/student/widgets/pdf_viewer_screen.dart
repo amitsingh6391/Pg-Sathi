@@ -96,12 +96,12 @@ class PdfViewerScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      const Text(
+                      Text(
                         'Opening PDF',
                         style: AppUIConstants.headingMd,
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Launching your external viewer...',
                         style: AppUIConstants.bodyMd,
                       ),

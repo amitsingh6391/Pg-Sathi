@@ -443,7 +443,7 @@ class _CouponFormState extends State<_CouponForm> {
             padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text('Create coupon', style: AppUIConstants.headingMd),
                 ),
                 IconButton(
@@ -513,7 +513,7 @@ class _CouponFormState extends State<_CouponForm> {
                           value: _limitUses,
                           onChanged: (v) => setState(() => _limitUses = v),
                           activeThumbColor: AppUIConstants.primaryLight,
-                          title: const Text(
+                          title: Text(
                             'Limit total uses',
                             style: AppUIConstants.bodyLg,
                           ),
@@ -618,7 +618,7 @@ class _CouponFormState extends State<_CouponForm> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('PREVIEW', style: AppUIConstants.caption),
+            Text('PREVIEW', style: AppUIConstants.caption),
             const SizedBox(height: 4),
             Text(
               code,

@@ -965,7 +965,7 @@ class _FacilitiesSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Tap to switch on what you provide',
                       style: AppUIConstants.bodySm,
@@ -1325,12 +1325,12 @@ class _UpiQrCardState extends State<_UpiQrCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'UPI QR code (optional)',
                 style: AppUIConstants.headingSm,
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Residents can scan it to pay rent instantly',
                 style: AppUIConstants.bodySm,
               ),
@@ -1493,12 +1493,12 @@ class _BedGroupsSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Save basic info first',
                 style: AppUIConstants.headingMd,
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Please save basic info first before adding room types and beds.',
                 textAlign: TextAlign.center,
                 style: AppUIConstants.bodyMd,
@@ -1536,7 +1536,7 @@ class _BedGroupsSection extends StatelessWidget {
             subtitle: 'Set up rooms, sharing type and rent per bed',
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Rooms and beds are managed in room setup. Each bed has its own '
             'monthly rent, and the PG bed count updates automatically.',
             style: AppUIConstants.bodyMd,
@@ -1757,12 +1757,12 @@ class _LibraryPhotosSectionViewState extends State<_LibraryPhotosSectionView> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Text(
+                      Text(
                         'No photos yet',
                         style: AppUIConstants.headingSm,
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'A listing with photos gets far more enquiries.',
                         textAlign: TextAlign.center,
                         style: AppUIConstants.bodySm,
@@ -1778,7 +1778,7 @@ class _LibraryPhotosSectionViewState extends State<_LibraryPhotosSectionView> {
                     children: [
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Current photos',
                               style: AppUIConstants.headingSm,
@@ -1824,7 +1824,7 @@ class _LibraryPhotosSectionViewState extends State<_LibraryPhotosSectionView> {
                     children: [
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Ready to upload',
                               style: AppUIConstants.headingSm,

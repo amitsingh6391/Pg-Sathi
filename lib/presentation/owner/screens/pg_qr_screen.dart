@@ -84,7 +84,7 @@ class _PgQrScreenState extends State<PgQrScreen> {
         padding: const EdgeInsets.all(AppUIConstants.spacingXl),
         child: Column(
           children: [
-            const Text(
+            Text(
               'Print this poster for your gate or notice board. Residents '
               'scan it to see your room types and request a bed.',
               textAlign: TextAlign.center,

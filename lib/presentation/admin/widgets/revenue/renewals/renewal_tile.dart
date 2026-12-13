@@ -78,7 +78,7 @@ class RenewalTile extends StatelessWidget {
           IconButton(
             tooltip: 'Call',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.phone_rounded, size: 18, color: Colors.blue),
+            icon: const Icon(Icons.phone_rounded, size: 18, color: AppUIConstants.info),
             onPressed: () => _call(context),
           ),
           IconButton(

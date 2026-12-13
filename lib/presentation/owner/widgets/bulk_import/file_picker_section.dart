@@ -192,21 +192,21 @@ class _FilePickerSectionState extends State<FilePickerSection> {
           children: [
             Icon(Icons.warning_rounded, color: AppUIConstants.error),
             const SizedBox(width: 8),
-            const Text('Confirm Cleanup', style: AppUIConstants.headingMd),
+            Text('Confirm Cleanup', style: AppUIConstants.headingMd),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'This will permanently delete:',
               style: AppUIConstants.bodyLg,
             ),
             const SizedBox(height: 12),
-            const Text('• All stays for this PG', style: AppUIConstants.bodyMd),
-            const Text('• All payment records', style: AppUIConstants.bodyMd),
-            const Text('• All invoices', style: AppUIConstants.bodyMd),
+            Text('• All stays for this PG', style: AppUIConstants.bodyMd),
+            Text('• All payment records', style: AppUIConstants.bodyMd),
+            Text('• All invoices', style: AppUIConstants.bodyMd),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -303,12 +303,12 @@ class _Dropzone extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Tap to choose an Excel file',
                 style: AppUIConstants.headingSm,
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 '.xlsx or .xls with your residents list',
                 style: AppUIConstants.bodySm,
               ),
@@ -377,7 +377,7 @@ class _DownloadSampleButton extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -490,7 +490,7 @@ class _CleanupSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'Danger zone: Data Cleanup',
                 style: AppUIConstants.bodyLg,
               ),

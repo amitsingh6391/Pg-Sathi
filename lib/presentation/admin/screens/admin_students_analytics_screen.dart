@@ -406,7 +406,7 @@ Thank you! 📚''',
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Residents Management',
           style: AppUIConstants.headingSm,
         ),

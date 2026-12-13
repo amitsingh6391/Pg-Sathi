@@ -1,5 +1,6 @@
 import 'presentation/core/app_ui_constants.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -312,7 +313,35 @@ class _LibraryManagerAppState extends State<LibraryManagerApp>
       ),
       scaffoldBackgroundColor: AppUIConstants.background,
       splashFactory: InkSparkle.splashFactory,
-      appBarTheme: const AppBarTheme(
+      textTheme: GoogleFonts.interTextTheme().apply(
+        bodyColor: AppUIConstants.textPrimary,
+        displayColor: AppUIConstants.textPrimary,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
+      dividerTheme: const DividerThemeData(
+        color: AppUIConstants.divider,
+        space: 1,
+        thickness: 1,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppUIConstants.textPrimary,
+        contentTextStyle: GoogleFonts.inter(
+          color: Colors.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        actionTextColor: const Color(0xFFA5B4FC),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: radiusMd),
+      ),
+      appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -461,20 +490,6 @@ class _LibraryManagerAppState extends State<LibraryManagerApp>
               : AppUIConstants.border,
         ),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
-      ),
-      dividerTheme: const DividerThemeData(
-        color: AppUIConstants.divider,
-        thickness: 1,
-        space: 1,
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppUIConstants.textPrimary,
-        contentTextStyle: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w500,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: radiusMd),
       ),
     );
   }

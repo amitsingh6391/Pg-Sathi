@@ -99,7 +99,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Pay with UPI', style: AppUIConstants.bodyMd),
+              Text('Pay with UPI', style: AppUIConstants.bodyMd),
               const SizedBox(height: 2),
               Text(
                 '₹${widget.amount.toStringAsFixed(0)}',
@@ -156,7 +156,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('UPI ID', style: AppUIConstants.caption),
+                  Text('UPI ID', style: AppUIConstants.caption),
                   const SizedBox(height: 2),
                   Text(
                     SubscriptionPlan.upiId,
@@ -200,7 +200,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Open your UPI app', style: AppUIConstants.headingSm),
+        Text('Open your UPI app', style: AppUIConstants.headingSm),
         const SizedBox(height: 12),
         Wrap(
           spacing: 12,
@@ -273,7 +273,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.info_outline_rounded,

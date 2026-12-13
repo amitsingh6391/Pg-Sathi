@@ -48,7 +48,7 @@ Future<List<File>> pickNoticeAttachments(BuildContext context) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Add attachment', style: AppUIConstants.headingSm),
+            Text('Add attachment', style: AppUIConstants.headingSm),
             const SizedBox(height: AppUIConstants.spacingSm),
             NoticeRow(
               icon: Icons.photo_library_rounded,

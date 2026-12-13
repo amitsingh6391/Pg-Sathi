@@ -53,7 +53,7 @@ class ImportingSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 32),
-            const Text(
+            Text(
               'Importing residents...',
               style: AppUIConstants.headingMd,
             ),
@@ -63,7 +63,7 @@ class ImportingSection extends StatelessWidget {
               style: AppUIConstants.bodyMd,
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Keep this screen open until it finishes',
               style: AppUIConstants.caption,
             ),

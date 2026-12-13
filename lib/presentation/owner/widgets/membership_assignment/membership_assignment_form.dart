@@ -768,7 +768,7 @@ class MembershipAssignmentFormCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Rent for this stay', style: AppUIConstants.bodySm),
+                Text('Rent for this stay', style: AppUIConstants.bodySm),
                 Text(
                   'Until ${DateFormat('dd MMM yyyy').format(expiryDate)}',
                   style: AppUIConstants.caption,

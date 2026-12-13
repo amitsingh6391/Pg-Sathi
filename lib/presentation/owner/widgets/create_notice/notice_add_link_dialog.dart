@@ -54,7 +54,7 @@ class _AddLinkDialogState extends State<_AddLinkDialog> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppUIConstants.radiusXl),
       ),
-      title: const Text('Add link', style: AppUIConstants.headingMd),
+      title: Text('Add link', style: AppUIConstants.headingMd),
       content: Form(
         key: _formKey,
         child: Column(

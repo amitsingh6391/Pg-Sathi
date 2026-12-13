@@ -625,7 +625,7 @@ class _MembershipHeader extends StatelessWidget {
                         '$daysRemaining',
                         style: AppUIConstants.statValue.copyWith(fontSize: 22),
                       ),
-                      const Text('days left', style: AppUIConstants.caption),
+                      Text('days left', style: AppUIConstants.caption),
                     ],
                   )
                 : Icon(

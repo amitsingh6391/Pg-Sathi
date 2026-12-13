@@ -210,7 +210,7 @@ class _MonthNavigator extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        const Expanded(
+        Expanded(
           child: Text('PG profit', style: AppUIConstants.headingSm),
         ),
         Container(

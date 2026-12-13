@@ -966,8 +966,8 @@ class _DocumentItem extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppUIConstants.surface,
-        title: const Text('Delete Document', style: AppUIConstants.headingMd),
-        content: const Text(
+        title: Text('Delete Document', style: AppUIConstants.headingMd),
+        content: Text(
           'Are you sure you want to delete this document?',
           style: AppUIConstants.bodyMd,
         ),
