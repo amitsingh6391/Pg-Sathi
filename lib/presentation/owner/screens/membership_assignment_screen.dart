@@ -19,7 +19,7 @@ import '../cubit/bulk_import_cubit.dart';
 import '../cubit/membership_assignment_cubit.dart';
 import '../cubit/membership_assignment_state.dart';
 import '../screens/bulk_import_screen.dart';
-import '../screens/owner_in_app_purchase_screen.dart';
+import '../screens/owner_subscription_screen.dart';
 import '../widgets/membership_assignment/membership_assignment_widgets.dart';
 
 /// Screen for assigning tenant stays.
@@ -940,7 +940,7 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
   void _navigateToSubscription() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => OwnerInAppPurchaseScreen(library: widget.library),
+        builder: (_) => OwnerSubscriptionScreen(library: widget.library),
       ),
     );
   }

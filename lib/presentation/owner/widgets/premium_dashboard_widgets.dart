@@ -27,7 +27,7 @@ class QuickActionsGridView extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: AppUIConstants.spacingSm,
           mainAxisSpacing: AppUIConstants.spacingSm,
-          childAspectRatio: 0.92,
+          childAspectRatio: 1.1,
           children: actions.map((a) => _QuickActionTile(action: a)).toList(),
         ),
       ],
@@ -83,7 +83,7 @@ class _QuickActionTile extends StatelessWidget {
       child: InkWell(
         onTap: action.onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -153,7 +153,7 @@ class _QuickActionTile extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 action.label,
                 style: TextStyle(

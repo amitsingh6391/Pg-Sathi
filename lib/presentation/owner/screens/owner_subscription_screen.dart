@@ -1,15 +1,8 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../../../core/di/injection_container.dart';
-import '../../../core/services/app_store_purchase_service.dart';
 import '../../../domain/entities/library.dart';
 import '../../../domain/entities/subscription_plan.dart';
 import '../../core/app_ui_constants.dart';
@@ -18,111 +11,89 @@ import '../../core/screens/terms_of_service_screen.dart';
 import '../../core/widgets/premium_kit.dart';
 import '../cubit/subscription_cubit.dart';
 
-class OwnerInAppPurchaseScreen extends StatefulWidget {
-  const OwnerInAppPurchaseScreen({super.key, required this.library});
+/// A subscription plan offered on this screen. [productId] is the plan id
+/// stored with each subscription record.
+class OwnerPlanOption {
+  const OwnerPlanOption({
+    required this.title,
+    required this.months,
+    required this.price,
+    required this.badge,
+    required this.productId,
+  });
+
+  final String title;
+  final int months;
+  final int price;
+  final String badge;
+  final String productId;
+
+  static const List<OwnerPlanOption> all = [
+    OwnerPlanOption(
+      title: 'Monthly',
+      months: 1,
+      price: 499,
+      badge: 'Flexible',
+      productId: 'pg_sathi_pro_monthly',
+    ),
+    OwnerPlanOption(
+      title: '3 Months',
+      months: 3,
+      price: 1499,
+      badge: 'Quarterly',
+      productId: 'pg_sathi_pro_3month',
+    ),
+    OwnerPlanOption(
+      title: '6 Months',
+      months: 6,
+      price: 2999,
+      badge: 'Half Yearly',
+      productId: 'pg_sathi_pro_6month',
+    ),
+    OwnerPlanOption(
+      title: '1 Year',
+      months: 12,
+      price: 4999,
+      badge: 'Best Value',
+      productId: 'pg_sathi_pro_yearly',
+    ),
+  ];
+}
+
+class OwnerSubscriptionScreen extends StatefulWidget {
+  const OwnerSubscriptionScreen({super.key, required this.library});
 
   final Library library;
 
   @override
-  State<OwnerInAppPurchaseScreen> createState() =>
-      _OwnerInAppPurchaseScreenState();
+  State<OwnerSubscriptionScreen> createState() =>
+      _OwnerSubscriptionScreenState();
 }
 
-class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
-  final InAppPurchase _inAppPurchase = InAppPurchase.instance;
+class _OwnerSubscriptionScreenState extends State<OwnerSubscriptionScreen> {
   late final SubscriptionCubit _subscriptionCubit;
-  StreamSubscription<AppStorePurchaseEvent>? _purchaseSubscription;
   Razorpay? _razorpay;
 
-  bool get _isIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-
-  /// Whether Apple In-App Purchase should be used for this session.
-  ///
-  /// Defaults to the Apple flow on iOS/iPad. When the
-  /// `ios_owner_subscription_entry_enabled` Remote Config flag is true, iOS
-  /// devices fall back to the default (Razorpay) subscription flow used on
-  /// Android — so the same server-verified path handles all platforms.
-  ///
-  /// Resolved asynchronously in [initState] after Remote Config is fetched,
-  /// so a value published while the app is running is honoured.
-  bool _useAppleIap = false;
-
   int _selectedIndex = 0;
-  bool _isStoreAvailable = false;
-  bool _isLoadingProducts = true;
   bool _isPurchasing = false;
   String? _errorMessage;
-  Map<String, ProductDetails> _productsById = {};
 
-  final List<AppStorePlan> _plans = AppStorePlan.all;
+  final List<OwnerPlanOption> _plans = OwnerPlanOption.all;
 
-  AppStorePlan get _selectedPlan => _plans[_selectedIndex];
+  OwnerPlanOption get _selectedPlan => _plans[_selectedIndex];
 
   @override
   void initState() {
     super.initState();
     _subscriptionCubit = sl<SubscriptionCubit>();
-    _resolveFlowAndInitialize();
-  }
-
-  /// Decides between Apple IAP and the default (Razorpay) flow, then wires up
-  /// the chosen payment path.
-  ///
-  /// Android (and any non-iOS platform) always uses Razorpay — no Remote
-  /// Config lookup. Only iOS consults the
-  /// `ios_owner_subscription_entry_enabled` flag to optionally fall back to
-  /// Razorpay.
-  Future<void> _resolveFlowAndInitialize() async {
-    if (_isIos) {
-      final iosDefaultFlowEnabled = await _fetchIosDefaultFlowEnabled();
-      if (!mounted) return;
-      _useAppleIap = !iosDefaultFlowEnabled;
-    } else {
-      _useAppleIap = false;
-    }
-
-    if (_useAppleIap) {
-      // Recording happens in the app-wide AppStorePurchaseService; this
-      // screen only reflects progress.
-      _purchaseSubscription = sl<AppStorePurchaseService>().events.listen(
-        _onPurchaseEvent,
-      );
-      // Purchases that could not be saved earlier (e.g. no PG yet) are retried
-      // now that the owner is on this screen.
-      sl<AppStorePurchaseService>().retryDeferred();
-      _loadProducts();
-    } else {
-      _razorpay = Razorpay();
-      _razorpay!.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handleRazorpaySuccess);
-      _razorpay!.on(Razorpay.EVENT_PAYMENT_ERROR, _handleRazorpayError);
-      _razorpay!.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
-      setState(() {
-        _isLoadingProducts = false;
-        _isStoreAvailable = true;
-      });
-    }
-  }
-
-  /// Reads the `ios_owner_subscription_entry_enabled` flag, fetching the
-  /// latest Remote Config first so a value published while the app is running
-  /// is honoured. Falls back to the cached value (then `false`) on error.
-  Future<bool> _fetchIosDefaultFlowEnabled() async {
-    final remoteConfig = sl<FirebaseRemoteConfig>();
-    try {
-      await remoteConfig.fetchAndActivate();
-    } catch (_) {
-      // Ignore — fall back to whatever value is already cached.
-    }
-    try {
-      return remoteConfig.getBool('ios_owner_subscription_entry_enabled');
-    } catch (_) {
-      return false;
-    }
+    _razorpay = Razorpay();
+    _razorpay!.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handleRazorpaySuccess);
+    _razorpay!.on(Razorpay.EVENT_PAYMENT_ERROR, _handleRazorpayError);
+    _razorpay!.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
   }
 
   @override
   void dispose() {
-    _purchaseSubscription?.cancel();
     _razorpay?.clear();
     _subscriptionCubit.close();
     super.dispose();
@@ -164,25 +135,21 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
                           )
                         : const SizedBox(width: double.infinity),
                   ),
-                  if (_isLoadingProducts && _errorMessage == null)
-                    ..._buildSkeletons()
-                  else
-                    ..._plans.asMap().entries.map(
-                      (entry) => Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: AppUIConstants.spacingMd,
-                        ),
-                        child: _PlanCard(
-                          plan: entry.value,
-                          product: _productsById[entry.value.productId],
-                          isSelected: entry.key == _selectedIndex,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedIndex = entry.key);
-                          },
-                        ),
+                  ..._plans.asMap().entries.map(
+                    (entry) => Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppUIConstants.spacingMd,
+                      ),
+                      child: _PlanCard(
+                        plan: entry.value,
+                        isSelected: entry.key == _selectedIndex,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedIndex = entry.key);
+                        },
                       ),
                     ),
+                  ),
                   const SizedBox(height: AppUIConstants.spacingSm),
                   _buildLegalLinks(),
                 ],
@@ -193,30 +160,6 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
         ),
       ),
     );
-  }
-
-  List<Widget> _buildSkeletons() {
-    return [
-      for (var i = 0; i < 4; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppUIConstants.spacingMd),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.3, end: 0.9),
-            duration: Duration(milliseconds: 700 + i * 120),
-            curve: Curves.easeInOut,
-            builder: (_, v, _) => Opacity(
-              opacity: v,
-              child: Container(
-                height: 96,
-                decoration: BoxDecoration(
-                  color: AppUIConstants.surfaceMuted,
-                  borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
-                ),
-              ),
-            ),
-          ),
-        ),
-    ];
   }
 
   Widget _buildLegalLinks() {
@@ -370,28 +313,11 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
   Widget _buildBottomBar() {
     final plan = _selectedPlan;
 
-    final bool canPurchase;
-    final String buttonLabel;
-
-    if (_useAppleIap) {
-      final product = _productsById[plan.productId];
-      canPurchase =
-          _isStoreAvailable &&
-          !_isLoadingProducts &&
-          !_isPurchasing &&
-          product != null;
-      buttonLabel = product == null && !_isLoadingProducts
-          ? 'Product unavailable'
-          : 'Subscribe with App Store - ₹${plan.price}';
-    } else {
-      canPurchase = _isStoreAvailable && !_isLoadingProducts && !_isPurchasing;
-      final priceWithCharges =
-          (plan.price * (1 + SubscriptionPlan.razorpayChargePercent / 100))
-              .round();
-      buttonLabel = _isLoadingProducts
-          ? 'Loading...'
-          : 'Pay ₹$priceWithCharges via Razorpay';
-    }
+    final canPurchase = !_isPurchasing;
+    final priceWithCharges =
+        (plan.price * (1 + SubscriptionPlan.razorpayChargePercent / 100))
+            .round();
+    final buttonLabel = 'Pay ₹$priceWithCharges via Razorpay';
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -438,7 +364,7 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
               onPressed: canPurchase
                   ? () {
                       HapticFeedback.mediumImpact();
-                      _startPurchase();
+                      _startRazorpayPurchase();
                     }
                   : null,
               style: AppUIConstants.primaryButtonStyle.copyWith(
@@ -474,71 +400,6 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
         ],
       ),
     );
-  }
-
-  Future<void> _loadProducts() async {
-    setState(() {
-      _isLoadingProducts = true;
-      _errorMessage = null;
-    });
-
-    final available = await _inAppPurchase.isAvailable();
-    if (!mounted) return;
-
-    if (!available) {
-      setState(() {
-        _isStoreAvailable = false;
-        _isLoadingProducts = false;
-        _errorMessage = 'App Store purchases are not available on this device.';
-      });
-      return;
-    }
-
-    final productIds = _plans.map((plan) => plan.productId).toSet();
-    final response = await _inAppPurchase.queryProductDetails(productIds);
-    if (!mounted) return;
-
-    final productsById = {
-      for (final product in response.productDetails) product.id: product,
-    };
-
-    setState(() {
-      _isStoreAvailable = true;
-      _isLoadingProducts = false;
-      _productsById = productsById;
-      _errorMessage = response.error?.message;
-    });
-  }
-
-  Future<void> _startPurchase() async {
-    if (_useAppleIap) {
-      await _startIosPurchase();
-    } else {
-      await _startRazorpayPurchase();
-    }
-  }
-
-  Future<void> _startIosPurchase() async {
-    final product = _productsById[_selectedPlan.productId];
-    if (product == null) {
-      _showError('This App Store product is not available yet.');
-      return;
-    }
-
-    setState(() {
-      _isPurchasing = true;
-      _errorMessage = null;
-    });
-
-    final purchaseParam = PurchaseParam(productDetails: product);
-    final started = await _inAppPurchase.buyNonConsumable(
-      purchaseParam: purchaseParam,
-    );
-
-    if (!started && mounted) {
-      setState(() => _isPurchasing = false);
-      _showError('Unable to start App Store purchase.');
-    }
   }
 
   Future<void> _startRazorpayPurchase() async {
@@ -632,27 +493,11 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
     setState(() => _isPurchasing = false);
   }
 
-  void _onPurchaseEvent(AppStorePurchaseEvent event) {
-    if (!mounted) return;
-    switch (event.type) {
-      case AppStorePurchaseEventType.pending:
-        setState(() => _isPurchasing = true);
-      case AppStorePurchaseEventType.cancelled:
-        setState(() => _isPurchasing = false);
-      case AppStorePurchaseEventType.failed:
-        setState(() => _isPurchasing = false);
-        _showError(event.message ?? 'App Store purchase failed.');
-      case AppStorePurchaseEventType.recorded:
-        setState(() => _isPurchasing = false);
-        if (event.plan != null) _showSuccessDialog(event.plan!);
-    }
-  }
-
   int get _seatCountForSubscription {
     return widget.library.capacity > 0 ? widget.library.capacity : 1;
   }
 
-  void _showSuccessDialog(AppStorePlan plan) {
+  void _showSuccessDialog(OwnerPlanOption plan) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -701,13 +546,11 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
 class _PlanCard extends StatelessWidget {
   const _PlanCard({
     required this.plan,
-    required this.product,
     required this.isSelected,
     required this.onTap,
   });
 
-  final AppStorePlan plan;
-  final ProductDetails? product;
+  final OwnerPlanOption plan;
   final bool isSelected;
   final VoidCallback onTap;
 

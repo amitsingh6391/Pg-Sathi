@@ -1,8 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
-import '../../services/app_store_purchase_service.dart';
 
 import '../../../data/providers/firebase_otp_provider.dart';
 import '../../../data/providers/sms_portals_otp_provider.dart';
@@ -180,14 +178,6 @@ void registerRepositories(GetIt sl) {
 
   sl.registerLazySingleton<WhatsAppNotificationRepository>(
     () => WhatsAppNotificationRepositoryImpl(functions: sl()),
-  );
-
-  sl.registerLazySingleton(
-    () => AppStorePurchaseService(
-      firestore: sl(),
-      auth: FirebaseAuth.instance,
-      notificationService: sl(),
-    ),
   );
 
   sl.registerLazySingleton<WhatsAppCreditsRepository>(

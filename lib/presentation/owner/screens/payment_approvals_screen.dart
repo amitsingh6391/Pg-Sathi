@@ -9,18 +9,24 @@ import '../../../domain/usecases/get_pending_cash_payments.dart';
 import '../../core/app_ui_constants.dart';
 import '../cubit/cash_approval_cubit.dart';
 import '../cubit/cash_approval_state.dart';
+import 'bed_requests_screen.dart';
 import 'cash_approvals_screen.dart';
 
-/// Combined payment approvals screen with tabs for UPI and Cash.
+/// Combined approvals screen with three tabs: bed requests, UPI payments and
+/// cash payments.
 class PaymentApprovalsScreen extends StatefulWidget {
   const PaymentApprovalsScreen({
     super.key,
     required this.library,
     this.initialTab = 0,
+    this.bedRequestCount = 0,
   });
 
   final Library library;
   final int initialTab;
+
+  /// Pending bed requests shown as the count on the Beds tab.
+  final int bedRequestCount;
 
   @override
   State<PaymentApprovalsScreen> createState() => _PaymentApprovalsScreenState();
@@ -36,7 +42,7 @@ class _PaymentApprovalsScreenState extends State<PaymentApprovalsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 2,
+      length: 3,
       vsync: this,
       initialIndex: widget.initialTab,
     );
@@ -66,9 +72,7 @@ class _PaymentApprovalsScreenState extends State<PaymentApprovalsScreen>
           : 'Their bed reservation will be cancelled.',
       confirmLabel: approve ? 'Approve' : 'Reject',
       color: approve ? AppUIConstants.success : AppUIConstants.error,
-      icon: approve
-          ? Icons.check_circle_outline_rounded
-          : Icons.cancel_rounded,
+      icon: approve ? Icons.check_circle_outline_rounded : Icons.cancel_rounded,
     );
     if (!ok || !mounted) return;
     if (approve) {
@@ -86,7 +90,7 @@ class _PaymentApprovalsScreenState extends State<PaymentApprovalsScreen>
     }
   }
 
-  Widget _segmented(int upi, int cash) {
+  Widget _segmented(int beds, int upi, int cash) {
     return ListenableBuilder(
       listenable: _tabController.animation!,
       builder: (context, _) {
@@ -142,8 +146,9 @@ class _PaymentApprovalsScreenState extends State<PaymentApprovalsScreen>
           ),
           child: Row(
             children: [
-              seg(0, Icons.account_balance_rounded, 'UPI', upi),
-              seg(1, Icons.payments_rounded, 'Cash', cash),
+              seg(0, Icons.how_to_reg_rounded, 'Beds', beds),
+              seg(1, Icons.account_balance_rounded, 'UPI', upi),
+              seg(2, Icons.payments_rounded, 'Cash', cash),
             ],
           ),
         );
@@ -223,23 +228,33 @@ class _PaymentApprovalsScreenState extends State<PaymentApprovalsScreen>
               return Column(
                 children: [
                   ApprovalsHero(
-                    title: 'Approve Payments',
+                    title: 'Approvals',
                     subtitle: widget.library.name,
                     count: loading ? 0 : all.length,
                     total: loading ? 0 : approvalTotal(all),
                     onBack: () => Navigator.of(context).pop(_hasChanges),
-                    bottom: _segmented(upiPayments.length, cashPayments.length),
+                    bottom: _segmented(
+                      widget.bedRequestCount,
+                      upiPayments.length,
+                      cashPayments.length,
+                    ),
                   ),
                   Expanded(
-                    child: loading
-                        ? const ApprovalSkeletonList()
-                        : TabBarView(
-                            controller: _tabController,
-                            children: [
-                              list(upiPayments, true),
-                              list(cashPayments, false),
-                            ],
-                          ),
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        BedRequestsScreen(
+                          library: widget.library,
+                          embedded: true,
+                        ),
+                        loading
+                            ? const ApprovalSkeletonList()
+                            : list(upiPayments, true),
+                        loading
+                            ? const ApprovalSkeletonList()
+                            : list(cashPayments, false),
+                      ],
+                    ),
                   ),
                 ],
               );

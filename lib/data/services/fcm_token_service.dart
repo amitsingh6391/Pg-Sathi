@@ -21,6 +21,9 @@ class FcmTokenService {
   final NotificationRepository notificationRepository;
   final LocalNotificationService? _localNotificationService;
 
+  /// True while we're waiting for the iOS APNs token, so only one poller runs.
+  bool _apnsPolling = false;
+
   /// Whether FCM is supported on the current platform.
   bool get _isSupported {
     return !kIsWeb &&
@@ -90,25 +93,27 @@ class FcmTokenService {
     await _syncToken(userId: currentUser?.uid);
   }
 
-  /// Sets up listener for APNS token availability on iOS.
+  /// Waits for the iOS APNs token, then saves the FCM token for the
+  /// logged-in user. Only one poller runs at a time.
   void _setupApnsTokenListener() {
-    if (!_isIOS) return;
+    if (!_isIOS || _apnsPolling) return;
+    _apnsPolling = true;
 
-    // Poll for APNS token (Firebase Messaging doesn't have a direct listener)
-    Future.delayed(const Duration(seconds: 2), () async {
+    Future<void> poll() async {
       try {
         final apnsToken = await messaging.getAPNSToken();
         if (apnsToken != null) {
+          _apnsPolling = false;
           await _syncToken();
-        } else {
-          // Retry after another delay
-          _setupApnsTokenListener();
+          return;
         }
-      } catch (e) {
-        // Retry after another delay
-        _setupApnsTokenListener();
+      } catch (_) {
+        // Fall through and retry.
       }
-    });
+      Future.delayed(const Duration(seconds: 2), poll);
+    }
+
+    Future.delayed(const Duration(seconds: 2), poll);
   }
 
   /// Syncs FCM token for the current user.
@@ -158,6 +163,9 @@ class FcmTokenService {
       return;
     }
 
+    // Always save for a user: explicit id first, otherwise whoever is signed in.
+    final uid = userId ?? FirebaseAuth.instance.currentUser?.uid;
+
     try {
       // On iOS, ensure APNS token is available first
       // Skip gracefully if Push Notifications capability is not available
@@ -165,6 +173,8 @@ class FcmTokenService {
         try {
           final apnsToken = await messaging.getAPNSToken();
           if (apnsToken == null) {
+            // APNs token arrives asynchronously; retry once it's ready.
+            _setupApnsTokenListener();
             return;
           }
         } catch (e) {
@@ -178,8 +188,8 @@ class FcmTokenService {
       }
 
       final token = await messaging.getToken();
-      if (token != null && userId != null) {
-        await _saveToken(token, userId: userId);
+      if (token != null && uid != null) {
+        await _saveToken(token, userId: uid);
       }
     } catch (e) {
       // On iOS, if APNS token error, don't retry immediately

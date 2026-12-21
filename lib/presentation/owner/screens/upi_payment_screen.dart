@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
@@ -56,18 +54,13 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
   bool _showTransactionInput = false;
   Razorpay? _razorpay;
 
-  bool get _usesAppleInAppPurchase =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-
   @override
   void initState() {
     super.initState();
-    if (!_usesAppleInAppPurchase) {
-      _razorpay = Razorpay();
-      _razorpay!.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handleRazorpaySuccess);
-      _razorpay!.on(Razorpay.EVENT_PAYMENT_ERROR, _handleRazorpayError);
-      _razorpay!.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
-    }
+    _razorpay = Razorpay();
+    _razorpay!.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handleRazorpaySuccess);
+    _razorpay!.on(Razorpay.EVENT_PAYMENT_ERROR, _handleRazorpayError);
+    _razorpay!.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
   }
 
   @override
@@ -109,24 +102,16 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!_usesAppleInAppPurchase) ...[
-                      _buildStepper(),
-                      const SizedBox(height: AppUIConstants.spacingSm),
-                    ],
+                    _buildStepper(),
+                    const SizedBox(height: AppUIConstants.spacingSm),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
                       child: KeyedSubtree(
-                        key: ValueKey(
-                          _usesAppleInAppPurchase
-                              ? 'iap'
-                              : _showTransactionInput,
-                        ),
+                        key: ValueKey(_showTransactionInput),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (_usesAppleInAppPurchase)
-                              _buildInAppPurchaseSection(state)
-                            else if (!_showTransactionInput) ...[
+                            if (!_showTransactionInput) ...[
                               _buildUpiAppsSection(),
                               const SizedBox(height: AppUIConstants.spacingLg),
                               _buildAlreadyPaidButton(),
@@ -176,12 +161,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                 alignment: Alignment.centerLeft,
                 constraints: const BoxConstraints(minWidth: 40),
               ),
-              Text(
-                _usesAppleInAppPurchase
-                    ? 'App Store Purchase'
-                    : 'Complete Payment',
-                style: AppUIConstants.headingMd,
-              ),
+              Text('Complete Payment', style: AppUIConstants.headingMd),
             ],
           ),
           const SizedBox(height: 18),
@@ -538,97 +518,6 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
     );
   }
 
-  Widget _buildInAppPurchaseSection(SubscriptionState state) {
-    final amount = _amount;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const PremiumSectionHeader('Complete with App Store'),
-        PremiumCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppUIConstants.primarySoft,
-                      borderRadius: BorderRadius.circular(
-                        AppUIConstants.radiusMd,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.apple_rounded,
-                      color: AppUIConstants.primaryLight,
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(width: AppUIConstants.spacingMd),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'In-App Purchase',
-                          style: AppUIConstants.headingSm,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$_months month plan',
-                          style: AppUIConstants.bodySm,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    '₹${amount.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppUIConstants.primaryLight,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppUIConstants.spacingLg),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: state.isLoading ? null : _startInAppPurchase,
-                  style: AppUIConstants.primaryButtonStyle,
-                  child: state.isLoading
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const Text(
-                          'Continue with App Store',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppUIConstants.spacingMd),
-        _buildInfoNote(
-          'On iPhone and iPad, subscription purchases are completed through Apple in-app purchase.',
-        ),
-      ],
-    );
-  }
-
   Widget _buildPaymentOptionCard({
     required String title,
     required String subtitle,
@@ -727,14 +616,17 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
   }
 
   IconData _getUpiAppIcon(String appName) {
-    if (appName.toLowerCase().contains('phonepe')) return Icons.phone_android_rounded;
+    if (appName.toLowerCase().contains('phonepe'))
+      return Icons.phone_android_rounded;
     if (appName.toLowerCase().contains('google') ||
         appName.toLowerCase().contains('pay')) {
       return Icons.payment_rounded;
     }
     if (appName.toLowerCase().contains('paytm')) return Icons.wallet_rounded;
-    if (appName.toLowerCase().contains('amazon')) return Icons.shopping_cart_rounded;
-    if (appName.toLowerCase().contains('cred')) return Icons.credit_card_rounded;
+    if (appName.toLowerCase().contains('amazon'))
+      return Icons.shopping_cart_rounded;
+    if (appName.toLowerCase().contains('cred'))
+      return Icons.credit_card_rounded;
     return Icons.account_balance_rounded;
   }
 
@@ -754,11 +646,6 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
   }
 
   void _initiateRazorpay() {
-    if (_usesAppleInAppPurchase) {
-      _showError('Use App Store in-app purchase on this device.');
-      return;
-    }
-
     final amount =
         widget.subscription?.finalAmount ??
         widget.finalAmountWithCoupon ??
@@ -784,12 +671,6 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
     } catch (e) {
       _showError('Failed to open Razorpay: $e');
     }
-  }
-
-  void _startInAppPurchase() {
-    _showError(
-      'In-app purchase products are not configured yet. Add App Store product IDs and receipt verification before release.',
-    );
   }
 
   void _handleRazorpaySuccess(PaymentSuccessResponse response) async {
@@ -856,11 +737,6 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
   // =========================================================================
 
   void _markPaymentDone() async {
-    if (_usesAppleInAppPurchase) {
-      _showError('Manual payment is not available on iPhone or iPad.');
-      return;
-    }
-
     final txnId = _transactionController.text.trim();
     if (txnId.isEmpty) {
       _showError('Please enter the transaction/reference number');

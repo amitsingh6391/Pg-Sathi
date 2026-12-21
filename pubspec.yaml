@@ -103,7 +103,6 @@ dependencies:
   gal: ^2.3.2  # Save images to gallery (modern alternative)
   
   in_app_review: ^2.0.12
-  in_app_purchase: ^3.3.0
   font_awesome_flutter: ^11.0.0
 
   material_ui: ^1.11.0

@@ -14,9 +14,17 @@ import '../widgets/room_setup/room_setup_widgets.dart';
 /// Owner screen listing resident bed requests (memberships awaiting approval)
 /// with approve / reject actions.
 class BedRequestsScreen extends StatelessWidget {
-  const BedRequestsScreen({super.key, required this.library});
+  const BedRequestsScreen({
+    super.key,
+    required this.library,
+    this.embedded = false,
+  });
 
   final Library library;
+
+  /// When true the screen is hosted inside another screen's tab, so it skips
+  /// its own AppBar.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -24,21 +32,22 @@ class BedRequestsScreen extends StatelessWidget {
       create: (_) =>
           sl<PendingApprovalCubit>()
             ..loadPendingApprovals(library.id, ownerId: library.ownerId),
-      child: _BedRequestsView(library: library),
+      child: _BedRequestsView(library: library, embedded: embedded),
     );
   }
 }
 
 class _BedRequestsView extends StatelessWidget {
-  const _BedRequestsView({required this.library});
+  const _BedRequestsView({required this.library, this.embedded = false});
 
   final Library library;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppUIConstants.background,
-      appBar: AppBar(title: const Text('Bed requests')),
+      appBar: embedded ? null : AppBar(title: const Text('Bed requests')),
       body: BlocConsumer<PendingApprovalCubit, PendingApprovalState>(
         listener: (context, state) {
           final messenger = ScaffoldMessenger.of(context);

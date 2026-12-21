@@ -16,7 +16,6 @@ import 'core/core.dart';
 import 'core/services/notification_deep_link.dart';
 import 'data/services/crashlytics_service.dart';
 import 'data/services/fcm_token_service.dart';
-import 'core/services/app_store_purchase_service.dart';
 import 'data/services/local_notification_service.dart';
 import 'domain/usecases/expire_memberships.dart';
 import 'presentation/auth/cubit/phone_auth_cubit.dart';
@@ -94,10 +93,6 @@ Future<void> main() async {
 
   // Register notification tap handler for deep linking
   _setupNotificationTapHandler();
-
-  // Listen for App Store purchases app-wide so a purchase completed after
-  // leaving the subscription screen (or after a crash) is still recorded.
-  sl<AppStorePurchaseService>().start();
 
   // ---- Non-blocking initializations: run in parallel after runApp() ----
   // These don't need to complete before UI renders.

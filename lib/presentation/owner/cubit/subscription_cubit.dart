@@ -500,55 +500,6 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
     );
   }
 
-  /// Auto-approves an Apple In-App Purchase subscription.
-  Future<void> approveInAppPurchasePayment({
-    required String subscriptionId,
-    required String transactionId,
-    required double amount,
-    required int durationMonths,
-  }) async {
-    emit(state.copyWith(status: SubscriptionStateStatus.loading));
-
-    final result = await autoApproveRazorpaySubscription(
-      AutoApproveRazorpaySubscriptionParams(
-        subscriptionId: subscriptionId,
-        razorpayPaymentId: transactionId,
-      ),
-    );
-
-    await result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            status: SubscriptionStateStatus.error,
-            errorMessage: failure.message ?? 'Failed to activate subscription',
-          ),
-        );
-      },
-      (subscription) async {
-        await subscriptionNotificationService.notifyOwnerPaymentApproved(
-          ownerId: subscription.ownerId,
-          planName: subscriptionNotificationService.getPlanName(subscription),
-          durationMonths: subscription.durationInMonths,
-          validUntil: subscription.endDate,
-        );
-
-        await analyticsService.trackSubscriptionPurchased(
-          subscriptionPlan: 'app_store_${subscription.durationInMonths}_months',
-          amount: amount,
-          duration: '$durationMonths months',
-        );
-
-        emit(
-          state.copyWith(
-            status: SubscriptionStateStatus.success,
-            createdSubscription: subscription,
-          ),
-        );
-      },
-    );
-  }
-
   /// Starts trial for new owner.
   Future<void> startTrial(String ownerId) async {
     emit(state.copyWith(status: SubscriptionStateStatus.loading));

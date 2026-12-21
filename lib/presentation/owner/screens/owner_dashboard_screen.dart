@@ -33,7 +33,6 @@ import 'owner_dashboard_navigation.dart';
 import 'owner_profile_wrapper.dart';
 import '../../../domain/repositories/membership_repository.dart';
 import '../widgets/pg_qr/registration_qr_section.dart';
-import 'bed_requests_screen.dart';
 import 'pg_qr_screen.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
@@ -297,7 +296,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   _loadPendingRequests(state.library!.id),
               child: Scaffold(
                 backgroundColor: AppUIConstants.background,
-                floatingActionButton: _buildNewResidentFab(),
                 body: BlocBuilder<OwnerLibraryBloc, OwnerLibraryState>(
                   builder: (context, state) {
                     final user = context
@@ -436,8 +434,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 const SizedBox(height: 20),
                 TutorialVideosBanner(remoteConfig: sl<FirebaseRemoteConfig>()),
                 _buildLibraryPhotosSection(context, state),
-                // Room for the "New Resident" FAB.
-                const SizedBox(height: 88),
+                const SizedBox(height: 24),
               ],
             ],
           ],
@@ -507,41 +504,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
     );
   }
 
-  /// "New Resident" lives in a FAB so the quick-action grid stays two rows.
-  Widget _buildNewResidentFab() {
-    return BlocBuilder<OwnerLibraryBloc, OwnerLibraryState>(
-      builder: (context, state) {
-        if (!state.hasLibrary) return const SizedBox.shrink();
-        return BlocBuilder<SubscriptionCubit, SubscriptionState>(
-          builder: (context, subState) {
-            final hasAccess = subState.subscriptionStatus?.hasAccess ?? false;
-            return FloatingActionButton.extended(
-              heroTag: 'owner_new_resident_fab',
-              backgroundColor: AppUIConstants.primary,
-              foregroundColor: Colors.white,
-              onPressed: hasAccess
-                  ? () => navigateToMembershipAssignment(context, state)
-                  : () => showSubscriptionRequired(
-                      context,
-                      state,
-                      subState: subState,
-                    ),
-              icon: Icon(
-                hasAccess
-                    ? Icons.person_add_alt_1_rounded
-                    : Icons.lock_outline_rounded,
-              ),
-              label: const Text(
-                'New Resident',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
   Widget _buildActionGrid(
     BuildContext context,
     OwnerLibraryState state,
@@ -556,24 +518,24 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
     return QuickActionsGridView(
       actions: [
         QuickActionItem(
-          icon: Icons.how_to_reg_rounded,
-          label: 'Bed\nRequests',
+          icon: Icons.person_add_alt_1_rounded,
+          label: 'New\nResident',
           color: AppUIConstants.primaryLight,
-          badge: _pendingRequests,
-          onTap: () async {
-            await Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => BedRequestsScreen(library: state.library!),
-              ),
-            );
-            _loadPendingRequests(state.library!.id);
-          },
+          onTap: lockedOr(() => navigateToMembershipAssignment(context, state)),
+          isLocked: !hasAccess,
         ),
         QuickActionItem(
-          icon: Icons.payments_rounded,
-          label: 'Approve\nPayments',
+          icon: Icons.workspace_premium_rounded,
+          label: 'Subscription',
+          color: AppUIConstants.premiumGold,
+          onTap: () =>
+              navigateToSubscription(context, state, subState: subState),
+        ),
+        QuickActionItem(
+          icon: Icons.bed_rounded,
+          label: 'Rooms\n& Beds',
           color: AppUIConstants.primaryLight,
-          onTap: lockedOr(() => showPaymentOptions(context, state)),
+          onTap: lockedOr(() => navigateToRoomSetup(context, state)),
           isLocked: !hasAccess,
         ),
         QuickActionItem(
@@ -584,24 +546,26 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
           isLocked: !hasAccess,
         ),
         QuickActionItem(
-          icon: Icons.workspace_premium_rounded,
-          label: 'Subscription',
-          color: AppUIConstants.primaryLight,
-          onTap: () =>
-              navigateToSubscription(context, state, subState: subState),
-        ),
-        QuickActionItem(
           icon: Icons.chat_rounded,
           label: 'WhatsApp\nCredits',
           color: AppUIConstants.whatsapp,
           onTap: () => navigateToWhatsAppCredits(context, state),
         ),
+        // Bed requests + UPI/cash approvals, grouped in one screen with tabs.
         QuickActionItem(
-          icon: Icons.bed_rounded,
-          label: 'Rooms\n& Beds',
+          icon: Icons.fact_check_rounded,
+          label: 'Approvals',
           color: AppUIConstants.primaryLight,
-          onTap: lockedOr(() => navigateToRoomSetup(context, state)),
-          isLocked: !hasAccess,
+          badge: _pendingRequests,
+          onTap: () async {
+            await showPaymentOptions(
+              context,
+              state,
+              bedRequestCount: _pendingRequests,
+            );
+            if (!mounted) return;
+            _loadPendingRequests(state.library!.id);
+          },
         ),
       ],
     );

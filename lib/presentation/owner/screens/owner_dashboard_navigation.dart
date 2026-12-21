@@ -26,7 +26,7 @@ import 'library_form_screen.dart';
 import 'library_preview_screen.dart';
 import 'membership_assignment_screen.dart';
 import 'occupied_seats_screen.dart';
-import 'owner_in_app_purchase_screen.dart';
+import 'owner_subscription_screen.dart';
 import 'owner_invoices_screen.dart';
 import 'payment_approvals_screen.dart';
 import 'referral_screen.dart';
@@ -252,7 +252,7 @@ mixin OwnerDashboardNavigation<T extends StatefulWidget> on State<T> {
 
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => OwnerInAppPurchaseScreen(library: state.library!),
+        builder: (_) => OwnerSubscriptionScreen(library: state.library!),
       ),
     );
 
@@ -303,11 +303,18 @@ mixin OwnerDashboardNavigation<T extends StatefulWidget> on State<T> {
     );
   }
 
-  void showPaymentOptions(BuildContext context, OwnerLibraryState state) {
+  Future<void> showPaymentOptions(
+    BuildContext context,
+    OwnerLibraryState state, {
+    int bedRequestCount = 0,
+  }) async {
     if (state.library == null) return;
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => PaymentApprovalsScreen(library: state.library!),
+        builder: (_) => PaymentApprovalsScreen(
+          library: state.library!,
+          bedRequestCount: bedRequestCount,
+        ),
       ),
     );
   }

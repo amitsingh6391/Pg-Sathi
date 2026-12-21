@@ -60,9 +60,6 @@ void registerExternalDependencies(GetIt sl) {
       'banner_ads_enabled': true,
       'native_ads_enabled': true,
       'ads_test_mode': true, // Default to test mode
-      // When true, iOS/iPad owners use the default (Razorpay) subscription
-      // flow instead of Apple In-App Purchase.
-      'ios_owner_subscription_entry_enabled': false,
       // AI features
       'groq_api_key': '',
       'groq_model': 'llama-3.3-70b-versatile',
