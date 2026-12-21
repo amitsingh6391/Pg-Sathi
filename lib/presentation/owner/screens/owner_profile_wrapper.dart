@@ -117,7 +117,7 @@ class _BranchSwitcherSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: AppUIConstants.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -212,20 +212,20 @@ class _BranchTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected
                 ? AppUIConstants.primary.withValues(alpha: 0.1)
-                : Colors.grey.shade50,
+                : AppUIConstants.background,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? AppUIConstants.primary : Colors.grey.shade200,
+              color: isSelected ? AppUIConstants.primary : AppUIConstants.divider,
             ),
           ),
           child: Row(
             children: [
               Icon(
-                isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                isSelected ? Icons.check_circle_rounded : Icons.circle_rounded,
                 size: 22,
                 color: isSelected
                     ? AppUIConstants.primary
-                    : Colors.grey.shade400,
+                    : AppUIConstants.textTertiary,
               ),
               const SizedBox(width: 12),
               Expanded(

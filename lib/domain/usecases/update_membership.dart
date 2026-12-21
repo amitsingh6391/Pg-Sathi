@@ -3,26 +3,28 @@ import 'package:equatable/equatable.dart';
 
 import '../core/core.dart';
 import '../entities/membership.dart';
-import '../entities/slot.dart';
+import '../entities/pg_bed.dart';
+import '../entities/pg_room.dart';
 import '../failures/membership_failures.dart';
-import '../failures/seat_failures.dart';
+import '../failures/bed_failures.dart';
 import '../repositories/invoice_repository.dart';
 import '../repositories/membership_repository.dart';
-import '../repositories/slot_repository.dart';
+import '../repositories/room_repository.dart';
 
-/// Use case for updating membership (bed or stay details).
-/// Validates bed availability before update.
-/// Also updates associated invoices when dates or seat change.
+/// Use case for updating a stay (bed, dates or student name).
+/// Moving to another bed checks that the bed is free and takes that bed's
+/// room, label and rent. Associated invoices are updated when dates or the
+/// bed change.
 class UpdateMembership implements UseCase<Membership, UpdateMembershipParams> {
   const UpdateMembership({
     required this.membershipRepository,
     required this.invoiceRepository,
-    required this.slotRepository,
+    required this.roomRepository,
   });
 
   final MembershipRepository membershipRepository;
   final InvoiceRepository invoiceRepository;
-  final SlotRepository slotRepository;
+  final RoomRepository roomRepository;
 
   @override
   Future<Either<Failure, Membership>> call(
@@ -48,27 +50,60 @@ class UpdateMembership implements UseCase<Membership, UpdateMembershipParams> {
         );
       }
 
-      final newSeatId = params.newSeatId ?? existing.assignedSeatId;
-      final newSlot = params.newSlot ?? existing.slot;
-
-      // If bed is changing, check availability regardless of slot/time.
-      if (newSeatId != existing.assignedSeatId && newSeatId != null) {
-        final seatResult = await membershipRepository.getMembershipsBySeatId(
-          libraryId: existing.libraryId,
-          seatId: newSeatId,
+      // Moving to another bed: the bed must be free, and the stay takes the
+      // bed's room, label and rent.
+      final bedChanged =
+          params.newBedId != null && params.newBedId != existing.bedId;
+      PgBed? newBed;
+      PgRoom? newRoom;
+      if (bedChanged) {
+        final bedsResult = await roomRepository.getBedsByLibrary(
+          existing.libraryId,
         );
-
-        if (seatResult.isLeft()) {
-          return Left(seatResult.fold((l) => l, (r) => throw Error()));
+        final roomsResult = await roomRepository.getRoomsByLibrary(
+          existing.libraryId,
+        );
+        final beds = bedsResult.fold<List<PgBed>?>((_) => null, (b) => b);
+        final rooms = roomsResult.fold<List<PgRoom>?>((_) => null, (r) => r);
+        if (beds == null) {
+          return bedsResult.fold(
+            (f) => Left(f),
+            (_) => const Left(BedNotFoundFailure()),
+          );
+        }
+        if (rooms == null) {
+          return roomsResult.fold(
+            (f) => Left(f),
+            (_) => const Left(BedNotFoundFailure()),
+          );
+        }
+        newBed = beds.where((b) => b.id == params.newBedId).firstOrNull;
+        if (newBed == null || !newBed.isActive) {
+          return const Left(BedNotFoundFailure());
+        }
+        newRoom = rooms.where((r) => r.id == newBed!.roomId).firstOrNull;
+        if (newRoom == null) {
+          return const Left(BedNotFoundFailure(message: 'Room not found'));
         }
 
-        final isOccupied = seatResult
-            .getOrElse(() => const [])
-            .any((m) => m.id != existing.id);
-
-        if (isOccupied) {
-          return Left(
-            SeatAlreadyOccupiedFailure(
+        final occupantsResult = await membershipRepository
+            .getMembershipsByBedId(
+              libraryId: existing.libraryId,
+              bedId: newBed.id,
+            );
+        final occupants = occupantsResult.fold<List<Membership>?>(
+          (_) => null,
+          (m) => m,
+        );
+        if (occupants == null) {
+          return occupantsResult.fold(
+            (f) => Left(f),
+            (_) => const Left(BedNotFoundFailure()),
+          );
+        }
+        if (occupants.any((m) => m.id != existing.id)) {
+          return const Left(
+            BedAlreadyOccupiedFailure(
               message: 'Bed is already occupied by another tenant',
             ),
           );
@@ -88,27 +123,18 @@ class UpdateMembership implements UseCase<Membership, UpdateMembershipParams> {
       }
 
       // Update membership
-      final updated = Membership(
-        id: existing.id,
-        userId: existing.userId,
+      final newBedLabel = newBed == null
+          ? existing.bedLabel
+          : '${newRoom!.roomNumber} · Bed ${newBed.bedNumber}';
+
+      final updated = existing.copyWith(
         studentName: params.newStudentName ?? existing.studentName,
-        libraryId: existing.libraryId,
-        plan: existing.plan,
         startDate: newStartDate,
         endDate: newEndDate,
-        status: existing.status,
-        phoneNumber: existing.phoneNumber,
-        assignedSeatId: newSeatId,
-        slot: newSlot,
-        slotId: existing.slotId, // Preserve custom slot ID
-        createdAt: existing.createdAt,
-        paymentMethod: existing.paymentMethod,
-        paymentStatus: existing.paymentStatus,
-        paymentBreakdown:
-            existing.paymentBreakdown, // Preserve payment breakdown
-        assignedByOwner: existing.assignedByOwner,
-        customDurationDays: existing.customDurationDays,
-        customDurationMonths: existing.customDurationMonths,
+        roomId: newRoom?.id ?? existing.roomId,
+        bedId: newBed?.id ?? existing.bedId,
+        bedLabel: newBedLabel,
+        monthlyRent: newBed?.monthlyRent ?? existing.monthlyRent,
       );
 
       final updateResult = await membershipRepository.updateMembership(updated);
@@ -116,17 +142,13 @@ class UpdateMembership implements UseCase<Membership, UpdateMembershipParams> {
       // Update associated invoices if dates or seat changed
       final datesChanged =
           newEndDate != existing.endDate || newStartDate != existing.startDate;
-      final seatChanged = newSeatId != existing.assignedSeatId;
 
-      if ((datesChanged || seatChanged) && updateResult.isRight()) {
+      if ((datesChanged || bedChanged) && updateResult.isRight()) {
         // Update invoices asynchronously (don't block on failures)
         _updateAssociatedInvoices(
           membershipId: existing.id,
           newEndDate: newEndDate,
-          newSeatId: newSeatId,
-          slotId: existing.slotId,
-          legacySlot: newSlot,
-          libraryId: existing.libraryId,
+          newBedLabel: newBedLabel,
         ).catchError((_) {
           // Silently handle errors - invoice update is not critical
         });
@@ -136,16 +158,12 @@ class UpdateMembership implements UseCase<Membership, UpdateMembershipParams> {
     });
   }
 
-  /// Updates all invoices associated with a membership when dates or seat change.
+  /// Updates all invoices of a membership when its dates or bed change.
   Future<void> _updateAssociatedInvoices({
     required String membershipId,
     required DateTime newEndDate,
-    required String? newSeatId,
-    required String? slotId,
-    required Slot? legacySlot,
-    required String libraryId,
+    required String? newBedLabel,
   }) async {
-    // Get all invoices for this membership
     final invoicesResult = await invoiceRepository.getInvoicesByMembershipIds([
       membershipId,
     ]);
@@ -155,40 +173,12 @@ class UpdateMembership implements UseCase<Membership, UpdateMembershipParams> {
         // Silently fail - invoice update is not critical for membership update
       },
       (invoices) async {
-        if (invoices.isEmpty) return;
-
-        // Get session timing if slot info is available
-        String? sessionTiming;
-        if (slotId != null && slotId.isNotEmpty) {
-          final slotResult = await slotRepository.getSlotById(
-            libraryId,
-            slotId,
-          );
-          slotResult.fold((_) {}, (slot) {
-            if (slot != null) {
-              sessionTiming = slot.displayTime;
-            }
-          });
-        } else if (legacySlot != null) {
-          switch (legacySlot) {
-            case Slot.morning:
-              sessionTiming = '6:00 AM – 2:00 PM';
-              break;
-            case Slot.evening:
-              sessionTiming = '2:00 PM – 10:00 PM';
-              break;
-          }
-        }
-
-        // Update each invoice
         for (final invoice in invoices) {
           final updatedInvoice = invoice.copyWith(
             expiryDate: newEndDate,
-            seatNumber: newSeatId ?? invoice.seatNumber,
-            sessionTiming: sessionTiming ?? invoice.sessionTiming,
+            bedLabel: newBedLabel ?? invoice.bedLabel,
           );
-
-          // Update invoice (failures are logged but don't block membership update)
+          // Failures are logged but don't block the membership update
           await invoiceRepository.updateInvoice(updatedInvoice);
         }
       },
@@ -242,16 +232,14 @@ class UpdateMembership implements UseCase<Membership, UpdateMembershipParams> {
 class UpdateMembershipParams extends Equatable {
   const UpdateMembershipParams({
     required this.membershipId,
-    this.newSeatId,
-    this.newSlot,
+    this.newBedId,
     this.newStartDate,
     this.newExpiryDate,
     this.newStudentName,
   });
 
   final String membershipId;
-  final String? newSeatId;
-  final Slot? newSlot;
+  final String? newBedId;
   final DateTime? newStartDate;
   final DateTime? newExpiryDate;
   final String? newStudentName;
@@ -259,8 +247,7 @@ class UpdateMembershipParams extends Equatable {
   @override
   List<Object?> get props => [
     membershipId,
-    newSeatId,
-    newSlot,
+    newBedId,
     newStartDate,
     newExpiryDate,
     newStudentName,

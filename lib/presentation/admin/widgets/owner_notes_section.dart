@@ -171,7 +171,7 @@ class _OwnerNotesSectionState extends State<OwnerNotesSection> {
           child: Row(
             children: [
               Icon(
-                Icons.sticky_note_2_outlined,
+                Icons.sticky_note_2_rounded,
                 size: 16,
                 color: AppUIConstants.primary,
               ),
@@ -210,7 +210,7 @@ class _OwnerNotesSectionState extends State<OwnerNotesSection> {
                 Row(
                   children: [
                     Icon(
-                      Icons.sticky_note_2_outlined,
+                      Icons.sticky_note_2_rounded,
                       size: 16,
                       color: AppUIConstants.primary,
                     ),
@@ -241,7 +241,7 @@ class _OwnerNotesSectionState extends State<OwnerNotesSection> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.add,
+                                Icons.add_rounded,
                                 size: 14,
                                 color: AppUIConstants.primary,
                               ),
@@ -446,7 +446,7 @@ class _NoteTile extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.phone_callback_outlined,
+                  Icons.phone_callback_rounded,
                   size: 12,
                   color: followUpColor,
                 ),
@@ -476,7 +476,7 @@ class _NoteTile extends StatelessWidget {
                 GestureDetector(
                   onTap: onEdit,
                   child: Icon(
-                    Icons.edit_outlined,
+                    Icons.edit_rounded,
                     size: 14,
                     color: AppUIConstants.textTertiary,
                   ),
@@ -485,7 +485,7 @@ class _NoteTile extends StatelessWidget {
                 GestureDetector(
                   onTap: onDelete,
                   child: Icon(
-                    Icons.delete_outline,
+                    Icons.delete_outline_rounded,
                     size: 14,
                     color: AppUIConstants.error.withValues(alpha: 0.7),
                   ),

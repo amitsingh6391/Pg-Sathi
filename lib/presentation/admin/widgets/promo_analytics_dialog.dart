@@ -74,7 +74,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
                       ),
                     ),
                     child: const Icon(
-                      Icons.analytics_outlined,
+                      Icons.analytics_rounded,
                       size: 20,
                       color: AppUIConstants.primaryLight,
                     ),
@@ -84,7 +84,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Promo analytics',
                           style: AppUIConstants.caption,
                         ),
@@ -139,7 +139,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
     }
 
     if (_analytics == null) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
         child: Text('No data available', style: AppUIConstants.bodyMd),
       );
@@ -154,12 +154,12 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
           spacing: 10,
           children: [
             PremiumStatTile(
-              icon: Icons.visibility_outlined,
+              icon: Icons.visibility_rounded,
               value: a.viewCount.toString(),
               label: 'Views',
             ),
             PremiumStatTile(
-              icon: Icons.touch_app_outlined,
+              icon: Icons.touch_app_rounded,
               value: a.clickCount.toString(),
               label: 'Clicks',
             ),
@@ -193,7 +193,7 @@ class _PromoAnalyticsDialogState extends State<PromoAnalyticsDialog> {
                     color: AppUIConstants.primaryLight,
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text('Click rate', style: AppUIConstants.bodyMd),
                   ),
                   Text(

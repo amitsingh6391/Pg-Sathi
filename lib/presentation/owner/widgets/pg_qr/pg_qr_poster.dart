@@ -14,8 +14,8 @@ class PgQrPoster extends StatelessWidget {
   final Library library;
   final double width;
 
-  static const Color _ink = Color(0xFF0B0F14);
-  static const Color _muted = Color(0xFF5B6673);
+  static const Color _ink = AppUIConstants.textPrimary;
+  static const Color _muted = AppUIConstants.textSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +60,7 @@ class PgQrPoster extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFD5DBE1), width: 1.5),
+                border: Border.all(color: AppUIConstants.border, width: 1.5),
               ),
               child: QrImageView(
                 data: PgInviteLink.url(library.id),
@@ -112,7 +112,7 @@ class PgQrPoster extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 22),
-          const Divider(height: 1, color: Color(0xFFE5E9ED)),
+          const Divider(height: 1, color: AppUIConstants.border),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

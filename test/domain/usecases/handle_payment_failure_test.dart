@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/core/services/analytics_service.dart';
 import 'package:pg_manager/domain/entities/membership.dart';
 import 'package:pg_manager/domain/entities/payment.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/domain/failures/payment_failures.dart';
 import 'package:pg_manager/domain/repositories/membership_repository.dart';
 import 'package:pg_manager/domain/repositories/payment_repository.dart';
@@ -54,8 +53,7 @@ void main() {
     endDate: now.add(const Duration(days: 30)),
     status: MembershipStatus.pendingPayment,
     phoneNumber: '+919876543210',
-    assignedSeatId: 'seat-1',
-    slot: Slot.morning,
+    bedId: 'seat-1',
     createdAt: now,
   );
 
@@ -123,7 +121,7 @@ void main() {
         expect(failResult.payment.status, PaymentStatus.failed);
         expect(failResult.payment.failureReason, testParams.reason);
         expect(failResult.membership.status, MembershipStatus.cancelled);
-        expect(failResult.membership.assignedSeatId, isNull);
+        expect(failResult.membership.bedId, isNull);
       });
 
       verify(mockPaymentRepo.updatePayment(any)).called(1);

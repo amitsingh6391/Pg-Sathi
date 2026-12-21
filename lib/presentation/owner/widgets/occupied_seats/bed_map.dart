@@ -3,47 +3,47 @@ import 'package:flutter/services.dart';
 
 import '../../../core/app_ui_constants.dart';
 import '../../../core/widgets/premium_kit.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/entities/pg_bed.dart';
+import '../../../../domain/entities/pg_room.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 import 'resident_status.dart';
 
-/// Colored bed chips grouped in blocks of [bedsPerGroup] ("rooms").
-/// Occupied beds open the resident via [onResidentTap]; vacant beds call
-/// [onVacantTap].
+/// Bed map grouped by room. Every bed of every room is shown, coloured by the
+/// status of the stay on it (matched by bedId). Tapping an occupied bed opens
+/// the resident; tapping a vacant bed calls [onVacantTap].
 class BedMap extends StatelessWidget {
   const BedMap({
     super.key,
-    required this.capacity,
-    required this.seats,
+    required this.rooms,
+    required this.beds,
+    required this.residents,
     required this.onResidentTap,
     required this.onVacantTap,
-    this.bedsPerGroup = 10,
   });
 
-  final int capacity;
-  final List<OccupiedSeatInfo> seats;
-  final void Function(OccupiedSeatInfo seat) onResidentTap;
-  final void Function(int bedNumber) onVacantTap;
-  final int bedsPerGroup;
+  final List<PgRoom> rooms;
+  final List<PgBed> beds;
+  final List<OccupiedBedInfo> residents;
+  final void Function(OccupiedBedInfo resident) onResidentTap;
+  final void Function(PgBed bed) onVacantTap;
 
   @override
   Widget build(BuildContext context) {
+    final activeBeds = beds.where((bed) => bed.isActive).toList();
+    if (rooms.isEmpty || activeBeds.isEmpty) return const SizedBox.shrink();
+
     // Worst status wins when a bed has several stays.
-    final byBed = <int, OccupiedSeatInfo>{};
-    for (final s in seats) {
-      final n = s.seatNumber;
-      final existing = byBed[n];
+    final byBedId = <String, OccupiedBedInfo>{};
+    for (final resident in residents) {
+      final existing = byBedId[resident.bedId];
       if (existing == null ||
-          residentStatusOf(s).index > residentStatusOf(existing).index) {
-        byBed[n] = s;
+          residentStatusOf(resident).index > residentStatusOf(existing).index) {
+        byBedId[resident.bedId] = resident;
       }
     }
-    final total = capacity > 0
-        ? capacity
-        : (byBed.keys.isEmpty ? 0 : byBed.keys.reduce((a, b) => a > b ? a : b));
 
-    if (total == 0) return const SizedBox.shrink();
-
-    final groups = (total / bedsPerGroup).ceil();
+    final sortedRooms = [...rooms]
+      ..sort((a, b) => a.roomNumber.compareTo(b.roomNumber));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -55,37 +55,14 @@ class BedMap extends StatelessWidget {
             const PremiumSectionHeader('Bed map'),
             const _Legend(),
             const SizedBox(height: 12),
-            for (var g = 0; g < groups; g++) ...[
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6, top: 2),
-                child: Text(
-                  'Block ${g + 1}  ·  Beds ${g * bedsPerGroup + 1}-${((g + 1) * bedsPerGroup).clamp(0, total)}',
-                  style: AppUIConstants.caption,
-                ),
-              ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (
-                    var n = g * bedsPerGroup + 1;
-                    n <= ((g + 1) * bedsPerGroup).clamp(0, total);
-                    n++
-                  )
-                    _BedChip(
-                      number: n,
-                      seat: byBed[n],
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        final seat = byBed[n];
-                        if (seat != null) {
-                          onResidentTap(seat);
-                        } else {
-                          onVacantTap(n);
-                        }
-                      },
-                    ),
-                ],
+            for (final room in sortedRooms) ...[
+              _RoomBeds(
+                room: room,
+                beds: activeBeds.where((bed) => bed.roomId == room.id).toList()
+                  ..sort(_compareBedNumbers),
+                byBedId: byBedId,
+                onResidentTap: onResidentTap,
+                onVacantTap: onVacantTap,
               ),
               const SizedBox(height: 10),
             ],
@@ -96,25 +73,86 @@ class BedMap extends StatelessWidget {
   }
 }
 
+/// Orders bed numbers numerically when they are numbers (2 before 10).
+int _compareBedNumbers(PgBed a, PgBed b) {
+  final na = int.tryParse(a.bedNumber);
+  final nb = int.tryParse(b.bedNumber);
+  if (na != null && nb != null) return na.compareTo(nb);
+  return a.bedNumber.compareTo(b.bedNumber);
+}
+
+class _RoomBeds extends StatelessWidget {
+  const _RoomBeds({
+    required this.room,
+    required this.beds,
+    required this.byBedId,
+    required this.onResidentTap,
+    required this.onVacantTap,
+  });
+
+  final PgRoom room;
+  final List<PgBed> beds;
+  final Map<String, OccupiedBedInfo> byBedId;
+  final void Function(OccupiedBedInfo resident) onResidentTap;
+  final void Function(PgBed bed) onVacantTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (beds.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6, top: 2),
+          child: Text(
+            'Room ${room.roomNumber}  ·  ${room.sharingLabel}',
+            style: AppUIConstants.caption,
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final bed in beds)
+              _BedChip(
+                bedNumber: bed.bedNumber,
+                resident: byBedId[bed.id],
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  final resident = byBedId[bed.id];
+                  if (resident != null) {
+                    onResidentTap(resident);
+                  } else {
+                    onVacantTap(bed);
+                  }
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _BedChip extends StatelessWidget {
   const _BedChip({
-    required this.number,
-    required this.seat,
+    required this.bedNumber,
+    required this.resident,
     required this.onTap,
   });
 
-  final int number;
-  final OccupiedSeatInfo? seat;
+  final String bedNumber;
+  final OccupiedBedInfo? resident;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final status = seat == null ? null : residentStatusOf(seat!);
+    final status = resident == null ? null : residentStatusOf(resident!);
     final color = status?.color;
     return Semantics(
-      label: seat == null
-          ? 'Bed $number vacant'
-          : 'Bed $number, ${seat!.displayName}, ${status!.label}',
+      label: resident == null
+          ? 'Bed $bedNumber vacant'
+          : 'Bed $bedNumber, ${resident!.displayName}, ${status!.label}',
       button: true,
       child: Material(
         color: color == null
@@ -145,7 +183,7 @@ class _BedChip extends StatelessWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  '$number',
+                  bedNumber,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,

@@ -64,8 +64,7 @@ class GetPendingApprovalPayments
             payment: payment,
             studentName: user?.displayName ?? 'Unknown',
             studentPhone: user?.phone ?? '',
-            seatNumber: membership?.assignedSeatId ?? '-',
-            slot: membership?.slot?.displayName ?? '-',
+            bedLabel: membership?.bedLabel ?? '-',
             membership: membership,
           ),
         );

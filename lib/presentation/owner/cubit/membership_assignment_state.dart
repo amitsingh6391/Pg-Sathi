@@ -1,91 +1,104 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/core/failure.dart';
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/membership.dart';
+import '../../../domain/entities/pg_bed.dart';
+import '../../../domain/entities/pg_room.dart';
 
-/// State for membership assignment cubit with slot awareness.
+/// State for the owner's membership assignment flow.
+///
+/// The owner picks a bed (bed-first). Rooms and beds come from the room setup;
+/// memberships tell which beds are taken (active) or reserved (pending payment).
 class MembershipAssignmentState extends Equatable {
   const MembershipAssignmentState({
     this.status = MembershipAssignmentStatus.initial,
     this.memberships = const [],
-    this.customSlots = const [],
-    this.selectedSeatId,
-    this.selectedCustomSlotId,
+    this.rooms = const [],
+    this.beds = const [],
+    this.selectedBedId,
+    this.selectedRoomId,
     this.failure,
     this.savedMembership,
   });
 
   final MembershipAssignmentStatus status;
   final List<Membership> memberships;
-  final List<CustomSlot> customSlots;
-  final String? selectedSeatId;
-  final String? selectedCustomSlotId;
+  final List<PgRoom> rooms;
+  final List<PgBed> beds;
+  final String? selectedBedId;
+  final String? selectedRoomId;
   final Failure? failure;
   final Membership? savedMembership;
 
-  bool _isSameSeat(Membership membership, String seatId) {
-    return membership.assignedSeatId == seatId;
-  }
+  /// Active rooms of the PG.
+  List<PgRoom> get activeRooms => rooms.where((r) => r.isActive).toList();
 
-  /// Check if a bed is occupied by an active stay.
-  bool isSeatCustomSlotOccupied(String seatId, String slotId) {
-    return memberships.any(
-      (m) => m.status == MembershipStatus.active && _isSameSeat(m, seatId),
-    );
-  }
+  /// Active beds of the PG.
+  List<PgBed> get activeBeds => beds.where((b) => b.isActive).toList();
 
-  /// Check if a bed is reserved by a pending payment.
-  bool isSeatCustomSlotReserved(String seatId, String slotId) {
-    return memberships.any(
-      (m) =>
-          m.status == MembershipStatus.pendingPayment && _isSameSeat(m, seatId),
-    );
-  }
-
-  /// Returns the existing active/reserved stay for a bed, if any.
-  Membership? existingMembershipForSeat(String seatId, String slotId) {
-    try {
-      return memberships.firstWhere(
-        (m) =>
-            (m.status == MembershipStatus.active ||
-                m.status == MembershipStatus.pendingPayment) &&
-            _isSameSeat(m, seatId),
-      );
-    } catch (_) {
-      return null;
+  PgRoom? roomById(String roomId) {
+    for (final room in rooms) {
+      if (room.id == roomId) return room;
     }
+    return null;
   }
 
-  /// Check if a bed is taken (either occupied or reserved).
-  bool isSeatCustomSlotTaken(String seatId, String slotId) {
-    return isSeatCustomSlotOccupied(seatId, slotId) ||
-        isSeatCustomSlotReserved(seatId, slotId);
+  PgBed? bedById(String bedId) {
+    for (final bed in beds) {
+      if (bed.id == bedId) return bed;
+    }
+    return null;
   }
 
-  /// Check if a bed is available (not occupied or reserved).
-  bool isSeatAvailable(String seatId) {
-    return existingMembershipForSeat(seatId, selectedCustomSlotId ?? '') ==
-        null;
+  PgBed? get selectedBed {
+    final bedId = selectedBedId;
+    if (bedId == null) return null;
+    return bedById(bedId);
   }
 
-  int bookedCountForSlot(String slotId) {
-    return memberships
-        .where(
-          (m) =>
-              m.slotId == slotId &&
-              (m.status == MembershipStatus.active ||
-                  m.status == MembershipStatus.pendingPayment),
-        )
-        .length;
+  PgRoom? get selectedRoom {
+    final roomId = selectedBed?.roomId ?? selectedRoomId;
+    if (roomId == null) return null;
+    return roomById(roomId);
   }
 
-  SeatLayoutStatus seatLayoutStatus(String seatId) {
-    final isOccupied = isSeatCustomSlotOccupied(seatId, '');
-    final isReserved = isSeatCustomSlotReserved(seatId, '');
-    if (isOccupied) return SeatLayoutStatus.occupied;
-    if (isReserved) return SeatLayoutStatus.reserved;
-    return SeatLayoutStatus.available;
+  /// Display label for the selected bed, e.g. "Room 101 · Bed 2".
+  String? get selectedBedLabel {
+    final room = selectedRoom;
+    final bed = selectedBed;
+    if (room == null || bed == null) return null;
+    return bedLabelFor(room.roomNumber, bed.bedNumber);
+  }
+
+  /// Sharing label of the selected bed's room, e.g. "Double Sharing".
+  String? get selectedRoomLabel => selectedRoom?.sharingLabel;
+
+  /// Returns the active or reserved stay on a bed, if any.
+  Membership? existingMembershipForBed(String bedId) {
+    for (final m in memberships) {
+      if (m.bedId != bedId) continue;
+      if (m.status == MembershipStatus.active ||
+          m.status == MembershipStatus.pendingPayment) {
+        return m;
+      }
+    }
+    return null;
+  }
+
+  /// Whether a bed has an active stay right now.
+  bool isBedOccupied(String bedId) => memberships.any(
+    (m) => m.bedId == bedId && m.status == MembershipStatus.active,
+  );
+
+  /// Whether a bed is held by a pending (reserved) stay.
+  bool isBedReserved(String bedId) => memberships.any(
+    (m) => m.bedId == bedId && m.status == MembershipStatus.pendingPayment,
+  );
+
+  BedLayoutStatus bedLayoutStatus(String bedId) {
+    if (isBedOccupied(bedId)) return BedLayoutStatus.occupied;
+    if (isBedReserved(bedId)) return BedLayoutStatus.reserved;
+    return BedLayoutStatus.available;
   }
 
   bool get isLoading => status == MembershipAssignmentStatus.loading;
@@ -93,49 +106,32 @@ class MembershipAssignmentState extends Equatable {
   bool get isSuccess => status == MembershipAssignmentStatus.success;
   bool get isError => status == MembershipAssignmentStatus.error;
 
-  bool get canSubmit =>
-      selectedSeatId != null && selectedCustomSlotId != null && !isSubmitting;
-
-  /// Get selected custom slot if any.
-  CustomSlot? get selectedCustomSlot {
-    if (selectedCustomSlotId == null) return null;
-    return customSlots.firstWhere(
-      (s) => s.id == selectedCustomSlotId,
-      orElse: () => const CustomSlot(
-        id: '',
-        libraryId: '',
-        name: '',
-        startTime: 0,
-        endTime: 0,
-        price: 0,
-        capacity: 0,
-      ),
-    );
-  }
+  bool get canSubmit => selectedBedId != null && !isSubmitting;
 
   MembershipAssignmentState copyWith({
     MembershipAssignmentStatus? status,
     List<Membership>? memberships,
-    List<CustomSlot>? customSlots,
-    String? selectedSeatId,
-    String? selectedCustomSlotId,
+    List<PgRoom>? rooms,
+    List<PgBed>? beds,
+    String? selectedBedId,
+    String? selectedRoomId,
     Failure? failure,
     Membership? savedMembership,
-    bool clearSelectedSeat = false,
-    bool clearSelectedCustomSlot = false,
+    bool clearSelectedBed = false,
     bool clearFailure = false,
     bool clearSavedMembership = false,
   }) {
     return MembershipAssignmentState(
       status: status ?? this.status,
       memberships: memberships ?? this.memberships,
-      customSlots: customSlots ?? this.customSlots,
-      selectedSeatId: clearSelectedSeat
+      rooms: rooms ?? this.rooms,
+      beds: beds ?? this.beds,
+      selectedBedId: clearSelectedBed
           ? null
-          : (selectedSeatId ?? this.selectedSeatId),
-      selectedCustomSlotId: clearSelectedCustomSlot
+          : (selectedBedId ?? this.selectedBedId),
+      selectedRoomId: clearSelectedBed
           ? null
-          : (selectedCustomSlotId ?? this.selectedCustomSlotId),
+          : (selectedRoomId ?? this.selectedRoomId),
       failure: clearFailure ? null : (failure ?? this.failure),
       savedMembership: clearSavedMembership
           ? null
@@ -147,9 +143,10 @@ class MembershipAssignmentState extends Equatable {
   List<Object?> get props => [
     status,
     memberships,
-    customSlots,
-    selectedSeatId,
-    selectedCustomSlotId,
+    rooms,
+    beds,
+    selectedBedId,
+    selectedRoomId,
     failure,
     savedMembership,
   ];
@@ -164,4 +161,4 @@ enum MembershipAssignmentStatus {
   error,
 }
 
-enum SeatLayoutStatus { available, partiallyAvailable, occupied, reserved }
+enum BedLayoutStatus { available, occupied, reserved }

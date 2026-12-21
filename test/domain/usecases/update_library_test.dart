@@ -1,30 +1,16 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:pg_manager/domain/entities/library.dart';
-import 'package:pg_manager/domain/entities/seat.dart';
 import 'package:pg_manager/domain/failures/library_failures.dart';
 import 'package:pg_manager/domain/repositories/library_repository.dart';
-import 'package:pg_manager/domain/repositories/seat_repository.dart';
 import 'package:pg_manager/domain/usecases/update_library.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
 
-import 'update_library_test.mocks.dart';
+class MockLibraryRepository extends Mock implements LibraryRepository {}
 
-@GenerateMocks([LibraryRepository, SeatRepository])
 void main() {
   late UpdateLibrary useCase;
   late MockLibraryRepository mockLibraryRepo;
-  late MockSeatRepository mockSeatRepo;
-
-  setUp(() {
-    mockLibraryRepo = MockLibraryRepository();
-    mockSeatRepo = MockSeatRepository();
-    useCase = UpdateLibrary(
-      libraryRepository: mockLibraryRepo,
-      seatRepository: mockSeatRepo,
-    );
-  });
 
   const ownerId = 'owner-123';
 
@@ -36,6 +22,15 @@ void main() {
     area: 'Test Area',
     capacity: 50,
   );
+
+  setUpAll(() {
+    registerFallbackValue(testLibrary);
+  });
+
+  setUp(() {
+    mockLibraryRepo = MockLibraryRepository();
+    useCase = UpdateLibrary(libraryRepository: mockLibraryRepo);
+  });
 
   group('UpdateLibrary', () {
     group('validation', () {
@@ -56,7 +51,7 @@ void main() {
     group('business rules', () {
       test('should_return_failure_when_library_not_found', () async {
         when(
-          mockLibraryRepo.getLibraryByOwnerId(any),
+          () => mockLibraryRepo.getLibraryByOwnerId(any()),
         ).thenAnswer((_) async => const Right(null));
 
         final result = await useCase(
@@ -74,11 +69,11 @@ void main() {
 
       test('should_update_library_successfully', () async {
         when(
-          mockLibraryRepo.getLibraryByOwnerId(any),
+          () => mockLibraryRepo.getLibraryByOwnerId(any()),
         ).thenAnswer((_) async => Right(testLibrary));
-        when(
-          mockLibraryRepo.updateLibrary(any),
-        ).thenAnswer((inv) async => Right(inv.positionalArguments[0]));
+        when(() => mockLibraryRepo.updateLibrary(any())).thenAnswer(
+          (inv) async => Right(inv.positionalArguments[0] as Library),
+        );
 
         final updatedLibrary = testLibrary.copyWith(name: 'Updated Name');
         final result = await useCase(
@@ -92,31 +87,13 @@ void main() {
         );
       });
 
-      test('should_sync_seats_when_capacity_increases', () async {
+      test('should_not_touch_rooms_or_beds_when_capacity_changes', () async {
         when(
-          mockLibraryRepo.getLibraryByOwnerId(any),
+          () => mockLibraryRepo.getLibraryByOwnerId(any()),
         ).thenAnswer((_) async => Right(testLibrary));
-        when(
-          mockLibraryRepo.updateLibrary(any),
-        ).thenAnswer((inv) async => Right(inv.positionalArguments[0]));
-        when(mockSeatRepo.getSeatsByLibraryId(any)).thenAnswer(
-          (_) async => Right(
-            List.generate(
-              50,
-              (i) => Seat(
-                id: 'seat-$i',
-                libraryId: testLibrary.id,
-                seatNumber: 'S${i + 1}',
-              ),
-            ),
-          ),
+        when(() => mockLibraryRepo.updateLibrary(any())).thenAnswer(
+          (inv) async => Right(inv.positionalArguments[0] as Library),
         );
-        when(
-          mockSeatRepo.createSeats(
-            libraryId: anyNamed('libraryId'),
-            count: anyNamed('count'),
-          ),
-        ).thenAnswer((_) async => const Right(<Seat>[]));
 
         final updatedLibrary = testLibrary.copyWith(capacity: 60);
         final result = await useCase(
@@ -124,12 +101,11 @@ void main() {
         );
 
         expect(result.isRight(), true);
-        verify(
-          mockSeatRepo.createSeats(
-            libraryId: testLibrary.id,
-            count: 10, // 60 - 50 = 10 new seats
-          ),
-        ).called(1);
+        result.fold(
+          (l) => fail('Should not return failure'),
+          (r) => expect(r.capacity, 60),
+        );
+        verify(() => mockLibraryRepo.updateLibrary(any())).called(1);
       });
     });
   });

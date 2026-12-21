@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../domain/entities/whatsapp_revenue_stats.dart';
 import '../../core/app_ui_constants.dart';
@@ -40,8 +40,8 @@ class AdminWhatsAppCreditPurchasersCard extends StatelessWidget {
             color: _whatsAppColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Icon(
-            UniconsLine.whatsapp,
+          child: FaIcon(
+            FontAwesomeIcons.whatsapp,
             color: _whatsAppColor,
             size: 20,
           ),

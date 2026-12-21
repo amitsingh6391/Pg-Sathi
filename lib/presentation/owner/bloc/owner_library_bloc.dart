@@ -88,10 +88,7 @@ class OwnerLibraryBloc extends Bloc<OwnerLibraryEvent, OwnerLibraryState> {
           final selected = libraries[selectedIndex];
 
           final statsResult = await getLibraryStats(
-            GetLibraryStatsParams(
-              libraryId: selected.id,
-              totalSeatCapacity: selected.totalSeatCapacity,
-            ),
+            GetLibraryStatsParams(libraryId: selected.id),
           );
 
           statsResult.fold(
@@ -144,10 +141,7 @@ class OwnerLibraryBloc extends Bloc<OwnerLibraryEvent, OwnerLibraryState> {
 
     final selected = state.libraries[event.index];
     final statsResult = await getLibraryStats(
-      GetLibraryStatsParams(
-        libraryId: selected.id,
-        totalSeatCapacity: selected.totalSeatCapacity,
-      ),
+      GetLibraryStatsParams(libraryId: selected.id),
     );
 
     statsResult.fold(
@@ -261,10 +255,7 @@ class OwnerLibraryBloc extends Bloc<OwnerLibraryEvent, OwnerLibraryState> {
     if (library == null) return;
 
     final statsResult = await getLibraryStats(
-      GetLibraryStatsParams(
-        libraryId: library.id,
-        totalSeatCapacity: library.totalSeatCapacity,
-      ),
+      GetLibraryStatsParams(libraryId: library.id),
     );
 
     statsResult.fold((failure) {}, (stats) {

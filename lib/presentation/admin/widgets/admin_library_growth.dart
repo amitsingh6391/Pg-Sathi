@@ -70,7 +70,7 @@ class AdminLibraryGrowth extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.trending_up, size: 12, color: AppUIConstants.success),
+          Icon(Icons.trending_up_rounded, size: 12, color: AppUIConstants.success),
           const SizedBox(width: 2),
           Text(
             '${stats.libraryGrowthPercent.toStringAsFixed(0)}%',

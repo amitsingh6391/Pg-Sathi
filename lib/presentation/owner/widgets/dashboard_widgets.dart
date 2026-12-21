@@ -31,9 +31,9 @@ class EmptyLibraryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Set up your PG', style: AppUIConstants.headingLg),
+          Text('Set up your PG', style: AppUIConstants.headingLg),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Three quick steps and your PG is ready to run from this phone.',
             style: AppUIConstants.bodyMd,
             textAlign: TextAlign.center,
@@ -183,7 +183,7 @@ class DashboardErrorView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text('Could not load your PG', style: AppUIConstants.headingSm),
+          Text('Could not load your PG', style: AppUIConstants.headingSm),
           const SizedBox(height: 6),
           Text(
             message,

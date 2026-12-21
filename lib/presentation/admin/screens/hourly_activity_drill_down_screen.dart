@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:unicons/unicons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/di/injection_container.dart';
@@ -58,7 +57,7 @@ class HourlyActivityDrillDownScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(
-                      Icons.error_outline,
+                      Icons.error_outline_rounded,
                       size: 48,
                       color: AppUIConstants.error,
                     ),
@@ -87,7 +86,7 @@ class HourlyActivityDrillDownScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      Icons.person_off_outlined,
+                      Icons.person_off_rounded,
                       size: 64,
                       color: AppUIConstants.disabled,
                     ),
@@ -187,22 +186,22 @@ class _UserActivityCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.green.withValues(alpha: 0.1),
+                                color: AppUIConstants.success.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    UniconsLine.trophy,
+                                    Icons.emoji_events_rounded,
                                     size: 12,
-                                    color: Colors.green.shade700,
+                                    color: AppUIConstants.success,
                                   ),
                                   const SizedBox(width: 2),
                                   Text(
                                     'Subscribed',
                                     style: AppUIConstants.caption.copyWith(
-                                      color: Colors.green.shade700,
+                                      color: AppUIConstants.success,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -256,7 +255,7 @@ class _UserActivityCard extends StatelessWidget {
                               child: Text(
                                 ' • ${user.subscriptionPlan}',
                                 style: AppUIConstants.bodySm.copyWith(
-                                  color: Colors.green.shade600,
+                                  color: AppUIConstants.success,
                                   fontWeight: FontWeight.w500,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -280,22 +279,22 @@ class _UserActivityCard extends StatelessWidget {
               const Divider(height: 1, color: AppUIConstants.divider),
               const SizedBox(height: AppUIConstants.spacingMd),
               _buildInfoRow(
-                icon: UniconsLine.map_marker,
+                icon: Icons.location_on_rounded,
                 label: 'Library',
                 value: user.libraryName!,
               ),
             ],
             const SizedBox(height: AppUIConstants.spacingSm),
             _buildInfoRow(
-              icon: UniconsLine.sign_in_alt,
+              icon: Icons.login_rounded,
               label: user.hasMultipleSessions ? 'First check-in' : 'Check-in',
               value: user.formattedCheckInTime,
             ),
             const SizedBox(height: AppUIConstants.spacingSm),
             _buildInfoRow(
               icon: user.isActive
-                  ? UniconsLine.clock
-                  : UniconsLine.sign_out_alt,
+                  ? Icons.schedule_rounded
+                  : Icons.logout_rounded,
               label: user.hasMultipleSessions ? 'Last check-out' : 'Check-out',
               value: user.formattedCheckOutTime,
               valueColor: user.isActive
@@ -317,7 +316,7 @@ class _UserActivityCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      UniconsLine.info_circle,
+                      Icons.info_rounded,
                       size: 12,
                       color: AppUIConstants.textTertiary,
                     ),
@@ -399,8 +398,8 @@ class _UserActivityCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _ActionIcon(
-          icon: UniconsLine.phone,
-          color: Colors.green,
+          icon: Icons.call_rounded,
+          color: AppUIConstants.success,
           tooltip: 'Call $phone',
           onTap: () async {
             final url = AdminContactHelper.buildPhoneCallUrl(phone);
@@ -413,8 +412,8 @@ class _UserActivityCard extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         _ActionIcon(
-          icon: UniconsLine.whatsapp,
-          color: const Color(0xFF25D366),
+          icon: Icons.chat_rounded,
+          color: AppUIConstants.whatsapp,
           tooltip: 'WhatsApp $phone',
           onTap: () async {
             final url = AdminContactHelper.buildWhatsAppUrl(

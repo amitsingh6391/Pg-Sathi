@@ -248,7 +248,7 @@ Thank you! 📚''',
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.edit_note, color: AppUIConstants.primaryLight),
+            Icon(Icons.edit_note_rounded, color: AppUIConstants.primaryLight),
             SizedBox(width: 8),
             Text('Customize Message'),
           ],
@@ -406,7 +406,7 @@ Thank you! 📚''',
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Residents Management',
           style: AppUIConstants.headingSm,
         ),

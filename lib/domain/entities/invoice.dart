@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import 'slot.dart';
-
 /// Represents a fees receipt / invoice for membership payment.
 /// Immutable once generated after successful payment.
 class Invoice extends Equatable {
@@ -19,10 +17,7 @@ class Invoice extends Equatable {
     required this.studentName,
     required this.studentPhone,
     required this.membershipId,
-    required this.seatNumber,
-    required this.slot,
-    this.slotName,
-    required this.sessionTiming,
+    required this.bedLabel,
     required this.billingMonth,
     required this.amountPaid,
     required this.currency,
@@ -58,11 +53,9 @@ class Invoice extends Equatable {
 
   // Membership details
   final String membershipId;
-  final String seatNumber;
-  final Slot slot;
-  final String?
-  slotName; // Custom slot name (e.g., "Morning Batch") or null for legacy
-  final String sessionTiming;
+
+  /// Room and bed the stay was billed for, e.g. "R101 · Bed 2".
+  final String bedLabel;
 
   /// Billing month in YYYY-MM format
   final String billingMonth;
@@ -137,10 +130,7 @@ class Invoice extends Equatable {
     studentName,
     studentPhone,
     membershipId,
-    seatNumber,
-    slot,
-    slotName,
-    sessionTiming,
+    bedLabel,
     billingMonth,
     amountPaid,
     currency,
@@ -164,10 +154,7 @@ class Invoice extends Equatable {
     String? studentName,
     String? studentPhone,
     String? membershipId,
-    String? seatNumber,
-    Slot? slot,
-    String? slotName,
-    String? sessionTiming,
+    String? bedLabel,
     String? billingMonth,
     double? amountPaid,
     String? currency,
@@ -190,10 +177,7 @@ class Invoice extends Equatable {
       studentName: studentName ?? this.studentName,
       studentPhone: studentPhone ?? this.studentPhone,
       membershipId: membershipId ?? this.membershipId,
-      seatNumber: seatNumber ?? this.seatNumber,
-      slot: slot ?? this.slot,
-      slotName: slotName ?? this.slotName,
-      sessionTiming: sessionTiming ?? this.sessionTiming,
+      bedLabel: bedLabel ?? this.bedLabel,
       billingMonth: billingMonth ?? this.billingMonth,
       amountPaid: amountPaid ?? this.amountPaid,
       currency: currency ?? this.currency,

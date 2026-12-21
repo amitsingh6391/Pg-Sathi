@@ -123,12 +123,12 @@ class _LibrariesViewState extends State<_LibrariesView> {
         actions: [
           if (!_showPending) ...[
             IconButton(
-              icon: const Icon(Icons.event_note_outlined),
+              icon: const Icon(Icons.event_note_rounded),
               tooltip: 'Follow-up calls',
               onPressed: () => _openFollowUpCalls(context),
             ),
             PopupMenuButton<_LibrarySort>(
-              icon: const Icon(Icons.sort),
+              icon: const Icon(Icons.sort_rounded),
               tooltip: 'Sort',
               onSelected: (value) => setState(() => _sort = value),
               itemBuilder: (_) => [
@@ -252,7 +252,7 @@ class _LibrariesViewState extends State<_LibrariesView> {
 
     if (libraries.isEmpty) {
       return _EmptyState(
-        icon: Icons.business_outlined,
+        icon: Icons.business_rounded,
         text: state.ownerInterestFilter == OwnerInterestFilter.all
             ? 'No libraries found'
             : 'No libraries for this filter',
@@ -305,7 +305,7 @@ class _LibrariesViewState extends State<_LibrariesView> {
         final owners = state.search(_searchController.text);
         if (owners.isEmpty) {
           return _EmptyState(
-            icon: Icons.person_outline,
+            icon: Icons.person_outline_rounded,
             text: state.filter == OwnerInterestFilter.all
                 ? 'No pending owners'
                 : 'No pending owners for this filter',

@@ -50,7 +50,7 @@ class _OwnerCardState extends State<OwnerCard> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline, color: Colors.white, size: 20),
+            const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
             const SizedBox(width: 8),
             Text(msg),
           ],
@@ -345,7 +345,7 @@ class _Details extends StatelessWidget {
             Row(
               children: [
                 const Icon(
-                  Icons.info_outline,
+                  Icons.info_outline_rounded,
                   size: 18,
                   color: AppUIConstants.warning,
                 ),
@@ -387,7 +387,7 @@ class _Details extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(
-                    Icons.place_outlined,
+                    Icons.place_rounded,
                     size: 14,
                     color: AppUIConstants.textTertiary,
                   ),

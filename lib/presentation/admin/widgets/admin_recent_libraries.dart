@@ -150,13 +150,13 @@ class _RecentLibraryTile extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.1),
+                      color: AppUIConstants.info.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
                       Icons.phone_rounded,
                       size: 18,
-                      color: Colors.blue,
+                      color: AppUIConstants.info,
                     ),
                   ),
                 ),

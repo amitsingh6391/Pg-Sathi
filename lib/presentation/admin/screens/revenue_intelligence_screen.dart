@@ -168,7 +168,7 @@ class _RenewalsUnavailable extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, color: AppUIConstants.warning),
+          Icon(Icons.info_outline_rounded, color: AppUIConstants.warning),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -196,7 +196,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline, size: 48, color: AppUIConstants.error),
+            Icon(Icons.error_outline_rounded, size: 48, color: AppUIConstants.error),
             const SizedBox(height: 12),
             Text(
               message ?? 'Failed to load revenue data',

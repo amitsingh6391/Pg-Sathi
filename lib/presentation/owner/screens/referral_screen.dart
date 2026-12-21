@@ -159,9 +159,9 @@ class _ReferralScreenState extends State<ReferralScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text('Refer & Earn Rewards', style: AppUIConstants.headingMd),
+          Text('Refer & Earn Rewards', style: AppUIConstants.headingMd),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Share your code with other PG owners.\n'
             'They get 15% off, you earn a free month or ₹149!',
             style: AppUIConstants.bodyMd,
@@ -190,12 +190,12 @@ class _ReferralScreenState extends State<ReferralScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Active Subscription Required',
             style: AppUIConstants.headingSm,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'You need an active subscription to create and share '
             'your referral code. Subscribe to unlock this feature.',
             style: AppUIConstants.bodyMd,
@@ -214,9 +214,9 @@ class _ReferralScreenState extends State<ReferralScreen> {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          const Text('Get Your Referral Code', style: AppUIConstants.headingSm),
+          Text('Get Your Referral Code', style: AppUIConstants.headingSm),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Generate a unique code to start earning rewards',
             style: AppUIConstants.bodyMd,
             textAlign: TextAlign.center,
@@ -285,7 +285,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -397,7 +397,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.account_balance_wallet_rounded,
@@ -457,7 +457,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
             ),
           ] else if (balance <= 0) ...[
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Credits you earn from referrals will show up here.',
               style: AppUIConstants.bodySm,
             ),
@@ -502,12 +502,12 @@ class _ReferralScreenState extends State<ReferralScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'A friend subscribed using your code!',
               style: AppUIConstants.bodyLg,
             ),
             const SizedBox(height: 4),
-            const Text('Choose your reward:', style: AppUIConstants.bodySm),
+            Text('Choose your reward:', style: AppUIConstants.bodySm),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -744,7 +744,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Withdraw Funds', style: AppUIConstants.headingMd),
+            Text('Withdraw Funds', style: AppUIConstants.headingMd),
             const SizedBox(height: 4),
             Text(
               '₹${balance.toStringAsFixed(0)}',
@@ -754,7 +754,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 color: AppUIConstants.primaryLight,
               ),
             ),
-            const Text('available to withdraw', style: AppUIConstants.bodySm),
+            Text('available to withdraw', style: AppUIConstants.bodySm),
             const SizedBox(height: 20),
             TextField(
               controller: upiController,

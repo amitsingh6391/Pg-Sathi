@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../domain/entities/user.dart';
 import '../../core/app_ui_constants.dart';
@@ -21,7 +20,7 @@ class RoleSelector extends StatelessWidget {
       children: [
         Expanded(
           child: _RoleTile(
-            icon: UniconsLine.building,
+            icon: Icons.apartment_rounded,
             label: 'PG Owner',
             isSelected: selectedRole == UserRole.owner,
             onTap: () => onChanged(UserRole.owner),
@@ -30,7 +29,7 @@ class RoleSelector extends StatelessWidget {
         const SizedBox(width: AppUIConstants.spacingLg),
         Expanded(
           child: _RoleTile(
-            icon: UniconsLine.bed,
+            icon: Icons.bed_rounded,
             label: 'Resident',
             isSelected: selectedRole == UserRole.student,
             onTap: () => onChanged(UserRole.student),
@@ -66,8 +65,8 @@ class _RoleTile extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: AppUIConstants.surface,
-        borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+        color: isSelected ? AppUIConstants.primarySoft : AppUIConstants.surface,
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
         border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1),
         boxShadow: isSelected ? [AppUIConstants.shadowSm] : null,
       ),
@@ -102,8 +101,8 @@ class _RoleTile extends StatelessWidget {
                     ),
                     Icon(
                       isSelected
-                          ? UniconsLine.check_circle
-                          : UniconsLine.circle,
+                          ? Icons.check_circle_rounded
+                          : Icons.circle_rounded,
                       size: 20,
                       color: isSelected
                           ? AppUIConstants.accent

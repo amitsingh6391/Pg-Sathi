@@ -1,7 +1,7 @@
 import '../../domain/repositories/notification_repository.dart';
 
 /// Service for sending membership-related push notifications.
-/// Handles notifications for payments, seat assignments, and seat changes.
+/// Handles notifications for payments, bed assignments, and bed changes.
 class MembershipNotificationService {
   const MembershipNotificationService({required this.notificationRepository});
 
@@ -95,32 +95,29 @@ class MembershipNotificationService {
     }
   }
 
-  /// Notifies the student when a seat is assigned to them by the owner.
-  /// Called when owner assigns membership with seat.
-  Future<void> notifyStudentSeatAssigned({
+  /// Notifies the student when a bed is assigned to them by the owner.
+  Future<void> notifyStudentBedAssigned({
     required String studentId,
     required String libraryName,
-    required String seatNumber,
-    required String slotName,
+    required String bedLabel,
     required String membershipId,
     required bool isActive,
   }) async {
     try {
       final statusMessage = isActive
-          ? 'Your seat is now active.'
+          ? 'Your bed is now active.'
           : 'Please complete payment to activate.';
 
       await notificationRepository.sendNotificationToUser(
         userId: studentId,
-        title: '🪑 Seat Assigned!',
+        title: '🛏️ Bed Assigned!',
         body:
-            'You have been assigned Seat $seatNumber ($slotName) at $libraryName. $statusMessage',
+            'You have been assigned $bedLabel at $libraryName. $statusMessage',
         data: {
-          'type': 'seat_assigned',
+          'type': 'bed_assigned',
           'membershipId': membershipId,
           'libraryName': libraryName,
-          'seatNumber': seatNumber,
-          'slotName': slotName,
+          'bedLabel': bedLabel,
           'isActive': isActive.toString(),
         },
       );
@@ -129,27 +126,23 @@ class MembershipNotificationService {
     }
   }
 
-  /// Notifies the student when their seat is activated by the owner.
-  /// Called when owner activates a pending membership.
-  Future<void> notifyStudentSeatActivated({
+  /// Notifies the student when their bed is activated by the owner.
+  Future<void> notifyStudentBedActivated({
     required String studentId,
     required String libraryName,
-    required String seatNumber,
-    required String slotName,
+    required String bedLabel,
     required String membershipId,
   }) async {
     try {
       await notificationRepository.sendNotificationToUser(
         userId: studentId,
-        title: '🎉 Seat Activated!',
-        body:
-            'Your Seat $seatNumber ($slotName) at $libraryName is now active. Happy studying!',
+        title: '🎉 Bed Activated!',
+        body: 'Your $bedLabel at $libraryName is now active. Welcome!',
         data: {
-          'type': 'seat_activated',
+          'type': 'bed_activated',
           'membershipId': membershipId,
           'libraryName': libraryName,
-          'seatNumber': seatNumber,
-          'slotName': slotName,
+          'bedLabel': bedLabel,
         },
       );
     } catch (_) {
@@ -157,29 +150,26 @@ class MembershipNotificationService {
     }
   }
 
-  /// Notifies the student when their seat number is changed by the owner.
-  /// Called when owner reassigns seat.
-  Future<void> notifyStudentSeatChanged({
+  /// Notifies the student when their bed is changed by the owner.
+  Future<void> notifyStudentBedChanged({
     required String studentId,
     required String libraryName,
-    required String oldSeatNumber,
-    required String newSeatNumber,
-    required String slotName,
+    required String oldBedLabel,
+    required String newBedLabel,
     required String membershipId,
   }) async {
     try {
       await notificationRepository.sendNotificationToUser(
         userId: studentId,
-        title: '🔄 Seat Changed',
+        title: '🔄 Bed Changed',
         body:
-            'Your seat at $libraryName has been changed from Seat $oldSeatNumber to Seat $newSeatNumber ($slotName).',
+            'Your bed at $libraryName has been changed from $oldBedLabel to $newBedLabel.',
         data: {
-          'type': 'seat_changed',
+          'type': 'bed_changed',
           'membershipId': membershipId,
           'libraryName': libraryName,
-          'oldSeatNumber': oldSeatNumber,
-          'newSeatNumber': newSeatNumber,
-          'slotName': slotName,
+          'oldBedLabel': oldBedLabel,
+          'newBedLabel': newBedLabel,
         },
       );
     } catch (_) {
@@ -219,29 +209,28 @@ class MembershipNotificationService {
   }
 
   /// Notifies the PG owner when a resident requests a bed.
-  Future<void> notifyOwnerSeatRequestSubmitted({
+  Future<void> notifyOwnerBedRequestSubmitted({
     required String ownerId,
     required String studentName,
     required String libraryName,
-    required String seatId,
-    required String slotName,
+    required String? bedLabel,
     required String membershipId,
   }) async {
     try {
-      final bedText = seatId.trim().isEmpty ? 'a bed' : 'Bed $seatId';
-      final slotText = slotName.trim().isEmpty ? '' : ' ($slotName)';
+      final bedText = (bedLabel == null || bedLabel.trim().isEmpty)
+          ? 'a bed'
+          : bedLabel;
       await notificationRepository.sendNotificationToUser(
         userId: ownerId,
         title: 'New bed request',
         body:
-            '$studentName has requested $bedText$slotText at $libraryName. Please review.',
+            '$studentName has requested $bedText at $libraryName. Please review.',
         data: {
-          'type': 'seat_request_submitted',
+          'type': 'bed_request_submitted',
           'membershipId': membershipId,
           'libraryName': libraryName,
           'studentName': studentName,
-          'seatId': seatId,
-          'slotName': slotName,
+          if (bedLabel != null) 'bedLabel': bedLabel,
         },
       );
     } catch (_) {
@@ -250,27 +239,26 @@ class MembershipNotificationService {
   }
 
   /// Notifies the resident when their bed request is approved.
-  Future<void> notifyStudentSeatRequestApproved({
+  Future<void> notifyStudentBedRequestApproved({
     required String studentId,
     required String libraryName,
-    required String seatId,
-    required String slotName,
+    required String? bedLabel,
     required String membershipId,
   }) async {
     try {
-      final bedText = seatId.trim().isEmpty ? 'your bed' : 'Bed $seatId';
-      final slotText = slotName.trim().isEmpty ? '' : ' ($slotName)';
+      final bedText = (bedLabel == null || bedLabel.trim().isEmpty)
+          ? 'your bed'
+          : bedLabel;
       await notificationRepository.sendNotificationToUser(
         userId: studentId,
         title: 'Bed request approved',
         body:
-            'Your request for $bedText$slotText at $libraryName has been approved. Your stay is now active.',
+            'Your request for $bedText at $libraryName has been approved. Your stay is now active.',
         data: {
-          'type': 'seat_request_approved',
+          'type': 'bed_request_approved',
           'membershipId': membershipId,
           'libraryName': libraryName,
-          'seatId': seatId,
-          'slotName': slotName,
+          if (bedLabel != null) 'bedLabel': bedLabel,
         },
       );
     } catch (_) {
@@ -279,7 +267,7 @@ class MembershipNotificationService {
   }
 
   /// Notifies the resident when their bed request is rejected.
-  Future<void> notifyStudentSeatRequestRejected({
+  Future<void> notifyStudentBedRequestRejected({
     required String studentId,
     required String libraryName,
     required String membershipId,
@@ -294,7 +282,7 @@ class MembershipNotificationService {
         title: 'Bed request declined',
         body: 'Your bed request for $libraryName was declined.$reasonText',
         data: {
-          'type': 'seat_request_rejected',
+          'type': 'bed_request_rejected',
           'membershipId': membershipId,
           'libraryName': libraryName,
           if (reason != null && reason.trim().isNotEmpty)

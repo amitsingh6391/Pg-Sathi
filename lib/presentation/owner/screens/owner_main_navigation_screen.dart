@@ -107,12 +107,12 @@ class _OwnerMainNavigationScreenState extends State<OwnerMainNavigationScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
+                  Text(
                     'Notices need a PG first',
                     style: AppUIConstants.headingMd,
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Create your PG profile from Home, then post notices for '
                     'all your tenants here.',
                     style: AppUIConstants.bodyMd,

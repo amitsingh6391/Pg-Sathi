@@ -45,7 +45,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
+            icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -165,7 +165,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.phone_outlined, size: 20),
+                          const Icon(Icons.phone_rounded, size: 20),
                           const SizedBox(width: 8),
                           Text(
                             _countryCode,

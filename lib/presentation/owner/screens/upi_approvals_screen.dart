@@ -146,7 +146,7 @@ class _UpiApprovalsScreenState extends State<UpiApprovalsScreen> {
       message: 'Their bed reservation will be cancelled.',
       confirmLabel: 'Reject',
       color: AppUIConstants.error,
-      icon: Icons.cancel_outlined,
+      icon: Icons.cancel_rounded,
     );
     if (!ok || !mounted) return;
     context.read<CashApprovalCubit>().reject(

@@ -32,7 +32,7 @@ class ErrorSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text('Import Error', style: AppUIConstants.headingLg),
+            Text('Import Error', style: AppUIConstants.headingLg),
             const SizedBox(height: 12),
             Text(
               state.errorMessage ?? 'An unknown error occurred',

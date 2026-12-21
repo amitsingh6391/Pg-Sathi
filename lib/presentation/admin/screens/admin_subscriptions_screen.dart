@@ -506,7 +506,7 @@ class _AdminSubscriptionsScreenState extends State<AdminSubscriptionsScreen>
     if (filtered.isEmpty) {
       final searching = _searchQuery.isNotEmpty;
       return AdminEmptyState(
-        icon: searching ? Icons.search_off_rounded : Icons.inbox_outlined,
+        icon: searching ? Icons.search_off_rounded : Icons.inbox_rounded,
         title: searching ? 'No results found' : 'No subscriptions found',
         message: searching
             ? 'Try a different PG, owner or transaction ID'

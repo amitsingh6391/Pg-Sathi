@@ -3,24 +3,23 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i8;
+import 'dart:async' as _i7;
 
 import 'package:dartz/dartz.dart' as _i3;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:pg_manager/data/services/owner_branch_selection_service.dart'
-    as _i15;
-import 'package:pg_manager/domain/core/core.dart' as _i9;
-import 'package:pg_manager/domain/entities/library.dart' as _i10;
-import 'package:pg_manager/domain/entities/library_stats.dart' as _i12;
+    as _i14;
+import 'package:pg_manager/domain/core/core.dart' as _i8;
+import 'package:pg_manager/domain/entities/library.dart' as _i9;
+import 'package:pg_manager/domain/entities/library_stats.dart' as _i11;
 import 'package:pg_manager/domain/repositories/library_repository.dart' as _i2;
 import 'package:pg_manager/domain/repositories/membership_repository.dart'
     as _i4;
-import 'package:pg_manager/domain/repositories/seat_repository.dart' as _i6;
-import 'package:pg_manager/domain/repositories/slot_repository.dart' as _i5;
-import 'package:pg_manager/domain/usecases/create_library.dart' as _i13;
-import 'package:pg_manager/domain/usecases/get_library_stats.dart' as _i11;
-import 'package:pg_manager/domain/usecases/get_owner_libraries.dart' as _i7;
-import 'package:pg_manager/domain/usecases/update_library.dart' as _i14;
+import 'package:pg_manager/domain/repositories/room_repository.dart' as _i5;
+import 'package:pg_manager/domain/usecases/create_library.dart' as _i12;
+import 'package:pg_manager/domain/usecases/get_library_stats.dart' as _i10;
+import 'package:pg_manager/domain/usecases/get_owner_libraries.dart' as _i6;
+import 'package:pg_manager/domain/usecases/update_library.dart' as _i13;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -55,22 +54,16 @@ class _FakeMembershipRepository_2 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeSlotRepository_3 extends _i1.SmartFake
-    implements _i5.SlotRepository {
-  _FakeSlotRepository_3(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeSeatRepository_4 extends _i1.SmartFake
-    implements _i6.SeatRepository {
-  _FakeSeatRepository_4(Object parent, Invocation parentInvocation)
+class _FakeRoomRepository_3 extends _i1.SmartFake
+    implements _i5.RoomRepository {
+  _FakeRoomRepository_3(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 /// A class which mocks [GetOwnerLibraries].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockGetOwnerLibraries extends _i1.Mock implements _i7.GetOwnerLibraries {
+class MockGetOwnerLibraries extends _i1.Mock implements _i6.GetOwnerLibraries {
   MockGetOwnerLibraries() {
     _i1.throwOnMissingStub(this);
   }
@@ -87,26 +80,26 @@ class MockGetOwnerLibraries extends _i1.Mock implements _i7.GetOwnerLibraries {
           as _i2.LibraryRepository);
 
   @override
-  _i8.Future<_i3.Either<_i9.Failure, List<_i10.Library>>> call(
-    _i7.GetOwnerLibrariesParams? params,
+  _i7.Future<_i3.Either<_i8.Failure, List<_i9.Library>>> call(
+    _i6.GetOwnerLibrariesParams? params,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#call, [params]),
             returnValue:
-                _i8.Future<_i3.Either<_i9.Failure, List<_i10.Library>>>.value(
-                  _FakeEither_1<_i9.Failure, List<_i10.Library>>(
+                _i7.Future<_i3.Either<_i8.Failure, List<_i9.Library>>>.value(
+                  _FakeEither_1<_i8.Failure, List<_i9.Library>>(
                     this,
                     Invocation.method(#call, [params]),
                   ),
                 ),
           )
-          as _i8.Future<_i3.Either<_i9.Failure, List<_i10.Library>>>);
+          as _i7.Future<_i3.Either<_i8.Failure, List<_i9.Library>>>);
 }
 
 /// A class which mocks [GetLibraryStats].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockGetLibraryStats extends _i1.Mock implements _i11.GetLibraryStats {
+class MockGetLibraryStats extends _i1.Mock implements _i10.GetLibraryStats {
   MockGetLibraryStats() {
     _i1.throwOnMissingStub(this);
   }
@@ -123,37 +116,37 @@ class MockGetLibraryStats extends _i1.Mock implements _i11.GetLibraryStats {
           as _i4.MembershipRepository);
 
   @override
-  _i5.SlotRepository get slotRepository =>
+  _i5.RoomRepository get roomRepository =>
       (super.noSuchMethod(
-            Invocation.getter(#slotRepository),
-            returnValue: _FakeSlotRepository_3(
+            Invocation.getter(#roomRepository),
+            returnValue: _FakeRoomRepository_3(
               this,
-              Invocation.getter(#slotRepository),
+              Invocation.getter(#roomRepository),
             ),
           )
-          as _i5.SlotRepository);
+          as _i5.RoomRepository);
 
   @override
-  _i8.Future<_i3.Either<_i9.Failure, _i12.LibraryStats>> call(
-    _i11.GetLibraryStatsParams? params,
+  _i7.Future<_i3.Either<_i8.Failure, _i11.LibraryStats>> call(
+    _i10.GetLibraryStatsParams? params,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#call, [params]),
             returnValue:
-                _i8.Future<_i3.Either<_i9.Failure, _i12.LibraryStats>>.value(
-                  _FakeEither_1<_i9.Failure, _i12.LibraryStats>(
+                _i7.Future<_i3.Either<_i8.Failure, _i11.LibraryStats>>.value(
+                  _FakeEither_1<_i8.Failure, _i11.LibraryStats>(
                     this,
                     Invocation.method(#call, [params]),
                   ),
                 ),
           )
-          as _i8.Future<_i3.Either<_i9.Failure, _i12.LibraryStats>>);
+          as _i7.Future<_i3.Either<_i8.Failure, _i11.LibraryStats>>);
 }
 
 /// A class which mocks [CreateLibrary].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockCreateLibrary extends _i1.Mock implements _i13.CreateLibrary {
+class MockCreateLibrary extends _i1.Mock implements _i12.CreateLibrary {
   MockCreateLibrary() {
     _i1.throwOnMissingStub(this);
   }
@@ -170,37 +163,25 @@ class MockCreateLibrary extends _i1.Mock implements _i13.CreateLibrary {
           as _i2.LibraryRepository);
 
   @override
-  _i6.SeatRepository get seatRepository =>
-      (super.noSuchMethod(
-            Invocation.getter(#seatRepository),
-            returnValue: _FakeSeatRepository_4(
-              this,
-              Invocation.getter(#seatRepository),
-            ),
-          )
-          as _i6.SeatRepository);
-
-  @override
-  _i8.Future<_i3.Either<_i9.Failure, _i10.Library>> call(
-    _i13.CreateLibraryParams? params,
+  _i7.Future<_i3.Either<_i8.Failure, _i9.Library>> call(
+    _i12.CreateLibraryParams? params,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#call, [params]),
-            returnValue:
-                _i8.Future<_i3.Either<_i9.Failure, _i10.Library>>.value(
-                  _FakeEither_1<_i9.Failure, _i10.Library>(
-                    this,
-                    Invocation.method(#call, [params]),
-                  ),
-                ),
+            returnValue: _i7.Future<_i3.Either<_i8.Failure, _i9.Library>>.value(
+              _FakeEither_1<_i8.Failure, _i9.Library>(
+                this,
+                Invocation.method(#call, [params]),
+              ),
+            ),
           )
-          as _i8.Future<_i3.Either<_i9.Failure, _i10.Library>>);
+          as _i7.Future<_i3.Either<_i8.Failure, _i9.Library>>);
 }
 
 /// A class which mocks [UpdateLibrary].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUpdateLibrary extends _i1.Mock implements _i14.UpdateLibrary {
+class MockUpdateLibrary extends _i1.Mock implements _i13.UpdateLibrary {
   MockUpdateLibrary() {
     _i1.throwOnMissingStub(this);
   }
@@ -217,38 +198,26 @@ class MockUpdateLibrary extends _i1.Mock implements _i14.UpdateLibrary {
           as _i2.LibraryRepository);
 
   @override
-  _i6.SeatRepository get seatRepository =>
-      (super.noSuchMethod(
-            Invocation.getter(#seatRepository),
-            returnValue: _FakeSeatRepository_4(
-              this,
-              Invocation.getter(#seatRepository),
-            ),
-          )
-          as _i6.SeatRepository);
-
-  @override
-  _i8.Future<_i3.Either<_i9.Failure, _i10.Library>> call(
-    _i14.UpdateLibraryParams? params,
+  _i7.Future<_i3.Either<_i8.Failure, _i9.Library>> call(
+    _i13.UpdateLibraryParams? params,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#call, [params]),
-            returnValue:
-                _i8.Future<_i3.Either<_i9.Failure, _i10.Library>>.value(
-                  _FakeEither_1<_i9.Failure, _i10.Library>(
-                    this,
-                    Invocation.method(#call, [params]),
-                  ),
-                ),
+            returnValue: _i7.Future<_i3.Either<_i8.Failure, _i9.Library>>.value(
+              _FakeEither_1<_i8.Failure, _i9.Library>(
+                this,
+                Invocation.method(#call, [params]),
+              ),
+            ),
           )
-          as _i8.Future<_i3.Either<_i9.Failure, _i10.Library>>);
+          as _i7.Future<_i3.Either<_i8.Failure, _i9.Library>>);
 }
 
 /// A class which mocks [OwnerBranchSelectionService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOwnerBranchSelectionService extends _i1.Mock
-    implements _i15.OwnerBranchSelectionService {
+    implements _i14.OwnerBranchSelectionService {
   MockOwnerBranchSelectionService() {
     _i1.throwOnMissingStub(this);
   }
@@ -259,11 +228,11 @@ class MockOwnerBranchSelectionService extends _i1.Mock
           as String?);
 
   @override
-  _i8.Future<void> setSelectedLibraryId(String? ownerId, String? libraryId) =>
+  _i7.Future<void> setSelectedLibraryId(String? ownerId, String? libraryId) =>
       (super.noSuchMethod(
             Invocation.method(#setSelectedLibraryId, [ownerId, libraryId]),
-            returnValue: _i8.Future<void>.value(),
-            returnValueForMissingStub: _i8.Future<void>.value(),
+            returnValue: _i7.Future<void>.value(),
+            returnValueForMissingStub: _i7.Future<void>.value(),
           )
-          as _i8.Future<void>);
+          as _i7.Future<void>);
 }

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:unicons/unicons.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../core/app_ui_constants.dart';
 
@@ -40,19 +40,19 @@ class ReminderDeliverySelector extends StatelessWidget {
             segments: [
               const ButtonSegment(
                 value: ReminderDeliveryOption.pushOnly,
-                icon: Icon(UniconsLine.bell, size: 18),
+                icon: Icon(Icons.notifications_rounded, size: 18),
                 label: Text('Push'),
               ),
               if (hasPhone)
                 const ButtonSegment(
                   value: ReminderDeliveryOption.whatsappOnly,
-                  icon: Icon(UniconsLine.whatsapp, size: 18),
+                  icon: FaIcon(FontAwesomeIcons.whatsapp, size: 18),
                   label: Text('WhatsApp'),
                 ),
               if (hasPhone)
                 const ButtonSegment(
                   value: ReminderDeliveryOption.both,
-                  icon: Icon(UniconsLine.share_alt, size: 18),
+                  icon: Icon(Icons.share_rounded, size: 18),
                   label: Text('Both'),
                 ),
             ],

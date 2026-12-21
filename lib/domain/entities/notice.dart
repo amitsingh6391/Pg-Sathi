@@ -20,8 +20,7 @@ class Notice extends Equatable {
     this.sendWhatsApp = false,
     this.viewCount = 0,
     this.readCount = 0,
-    this.targetSlotIds = const [],
-    this.targetSeatIds = const [],
+    this.targetBedIds = const [],
   });
 
   final String id;
@@ -29,7 +28,7 @@ class Notice extends Equatable {
   final String ownerId;
   final String description;
 
-  /// Target audience: 'all', 'active_students', 'slot', 'seat'
+  /// Target audience: 'all', 'active_students', 'bed'
   final NoticeTargetAudience targetAudience;
 
   /// Status: 'draft', 'scheduled', 'published', 'expired'
@@ -68,11 +67,8 @@ class Notice extends Equatable {
   /// Analytics: how many unique students marked as read
   final int readCount;
 
-  /// For slot-specific targeting (future-safe)
-  final List<String> targetSlotIds;
-
-  /// For seat-specific targeting (future-safe)
-  final List<String> targetSeatIds;
+  /// For bed-specific targeting (future-safe)
+  final List<String> targetBedIds;
 
   /// Check if notice is currently active (published and not expired)
   bool get isActive {
@@ -102,10 +98,8 @@ class Notice extends Equatable {
         return 'All Students';
       case NoticeTargetAudience.activeStudents:
         return 'Active Students Only';
-      case NoticeTargetAudience.slot:
-        return 'Specific Slots (${targetSlotIds.length})';
-      case NoticeTargetAudience.seat:
-        return 'Specific Seats (${targetSeatIds.length})';
+      case NoticeTargetAudience.bed:
+        return 'Specific Beds (${targetBedIds.length})';
     }
   }
 
@@ -128,8 +122,7 @@ class Notice extends Equatable {
     bool? sendWhatsApp,
     int? viewCount,
     int? readCount,
-    List<String>? targetSlotIds,
-    List<String>? targetSeatIds,
+    List<String>? targetBedIds,
   }) {
     return Notice(
       id: id ?? this.id,
@@ -149,8 +142,7 @@ class Notice extends Equatable {
       sendWhatsApp: sendWhatsApp ?? this.sendWhatsApp,
       viewCount: viewCount ?? this.viewCount,
       readCount: readCount ?? this.readCount,
-      targetSlotIds: targetSlotIds ?? this.targetSlotIds,
-      targetSeatIds: targetSeatIds ?? this.targetSeatIds,
+      targetBedIds: targetBedIds ?? this.targetBedIds,
     );
   }
 
@@ -173,8 +165,7 @@ class Notice extends Equatable {
     sendWhatsApp,
     viewCount,
     readCount,
-    targetSlotIds,
-    targetSeatIds,
+    targetBedIds,
   ];
 }
 
@@ -261,8 +252,7 @@ enum AttachmentType { image, pdf }
 enum NoticeTargetAudience {
   all,
   activeStudents,
-  slot, // Future: specific time slots
-  seat, // Future: specific seats
+  bed, // Future: specific beds
 }
 
 /// Notice status

@@ -86,7 +86,7 @@ class FollowUpCallTile extends StatelessWidget {
                     date == null ? onDone() : onReschedule(date),
               ),
               IconButton(
-                icon: const Icon(Icons.check_circle_outline),
+                icon: const Icon(Icons.check_circle_outline_rounded),
                 color: AppUIConstants.success,
                 tooltip: 'Mark done',
                 onPressed: onDone,

@@ -5,14 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/di/injection_container.dart';
-import '../../../domain/entities/custom_slot.dart';
+import '../../../domain/entities/pg_room.dart';
 import '../../../domain/entities/library.dart';
 import '../../../domain/entities/library_stats.dart';
-import '../../../domain/entities/slot.dart';
 import '../../../domain/repositories/auth_repository.dart';
 import '../../../domain/usecases/get_student_memberships.dart';
 import '../../core/app_ui_constants.dart';
 import '../../core/widgets/premium_kit.dart';
+import '../cubit/bed_availability.dart';
 import '../cubit/library_details_cubit.dart';
 import '../cubit/library_details_state.dart';
 import '../widgets/fullscreen_image_viewer.dart';
@@ -70,7 +70,7 @@ class LibraryDetailsScreen extends StatelessWidget {
                                 _TitleBlock(
                                   library: library,
                                   stats: state.stats,
-                                  customSlots: state.customSlots,
+                                  beds: state.beds,
                                   loading: state.isLoading,
                                 ),
                                 if (isMember) ...[
@@ -79,13 +79,11 @@ class LibraryDetailsScreen extends StatelessWidget {
                                     membershipInfo: membershipInfo!,
                                   ),
                                   const SizedBox(height: 12),
-                                  _SessionInfoCard(
-                                    membershipInfo: membershipInfo!,
-                                  ),
+                                  _BedInfoCard(membershipInfo: membershipInfo!),
                                 ],
-                                if (state.customSlots.isNotEmpty) ...[
-                                  const PremiumSectionHeader('Room types'),
-                                  _PricingCard(customSlots: state.customSlots),
+                                if (state.beds.isNotEmpty) ...[
+                                  const PremiumSectionHeader('Rooms & rent'),
+                                  _PricingCard(beds: state.beds),
                                 ],
                                 const PremiumSectionHeader('Amenities'),
                                 _FacilitiesCard(library: library),
@@ -273,7 +271,7 @@ class _PhotoHeaderState extends State<_PhotoHeader> {
                       errorBuilder: (_, _, _) => Container(
                         color: AppUIConstants.surfaceMuted,
                         child: const Icon(
-                          Icons.broken_image_outlined,
+                          Icons.broken_image_rounded,
                           color: AppUIConstants.textTertiary,
                           size: 48,
                         ),
@@ -400,17 +398,17 @@ class _TitleBlock extends StatelessWidget {
   const _TitleBlock({
     required this.library,
     required this.stats,
-    required this.customSlots,
+    required this.beds,
     required this.loading,
   });
 
   final Library library;
   final LibraryStats? stats;
-  final List<CustomSlot> customSlots;
+  final List<BedOption> beds;
   final bool loading;
 
   double? get _rentFrom {
-    final prices = customSlots.map((s) => s.price).where((p) => p > 0);
+    final prices = beds.map((b) => b.monthlyRent).where((p) => p > 0);
     if (prices.isNotEmpty) {
       return prices.reduce((a, b) => a < b ? a : b);
     }
@@ -573,21 +571,21 @@ class _AboutCard extends StatelessWidget {
       child: Column(
         children: [
           _InfoRow(
-            icon: Icons.home_work_outlined,
+            icon: Icons.home_work_rounded,
             label: 'Address',
             value: library.fullAddress ?? 'Not specified',
           ),
           if (library.area != null) ...[
             const _RowDivider(),
             _InfoRow(
-              icon: Icons.map_outlined,
+              icon: Icons.map_rounded,
               label: 'Locality',
               value: library.area!,
             ),
           ],
           const _RowDivider(),
           _InfoRow(
-            icon: Icons.bed_outlined,
+            icon: Icons.bed_rounded,
             label: 'Total capacity',
             value: '${library.capacity} beds',
           ),
@@ -647,70 +645,100 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-/// Room / sharing options with rent per month.
+/// Rooms with their sharing type and rent per bed.
 class _PricingCard extends StatelessWidget {
-  const _PricingCard({required this.customSlots});
+  const _PricingCard({required this.beds});
 
-  final List<CustomSlot> customSlots;
+  final List<BedOption> beds;
 
   @override
   Widget build(BuildContext context) {
+    final byRoom = <String, List<BedOption>>{};
+    final rooms = <String, PgRoom>{};
+    for (final bed in beds) {
+      rooms[bed.room.id] = bed.room;
+      byRoom.putIfAbsent(bed.room.id, () => []).add(bed);
+    }
+
     return Column(
       children: [
-        for (final slot in customSlots)
+        for (final entry in byRoom.entries)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: PremiumCard(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(11),
-                    decoration: BoxDecoration(
-                      color: AppUIConstants.surfaceMuted,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.king_bed_rounded,
-                      color: AppUIConstants.primaryLight,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          slot.name,
-                          style: AppUIConstants.bodyLg.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(slot.displayTime, style: AppUIConstants.bodySm),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '₹${slot.price.toStringAsFixed(0)}',
-                        style: const TextStyle(
-                          color: AppUIConstants.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const Text('per month', style: AppUIConstants.caption),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+            child: _RoomRentTile(room: rooms[entry.key]!, beds: entry.value),
           ),
       ],
+    );
+  }
+}
+
+class _RoomRentTile extends StatelessWidget {
+  const _RoomRentTile({required this.room, required this.beds});
+
+  final PgRoom room;
+  final List<BedOption> beds;
+
+  @override
+  Widget build(BuildContext context) {
+    final rents = beds.map((b) => b.monthlyRent).toList()..sort();
+    final lowest = rents.first;
+    final highest = rents.last;
+    final rentText = lowest == highest
+        ? '₹${lowest.toStringAsFixed(0)}'
+        : '₹${lowest.toStringAsFixed(0)} – ₹${highest.toStringAsFixed(0)}';
+
+    return PremiumCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: AppUIConstants.surfaceMuted,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.king_bed_rounded,
+              color: AppUIConstants.primaryLight,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Room ${room.roomNumber}',
+                  style: AppUIConstants.bodyLg.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${room.sharingLabel} · ${beds.length} '
+                  '${beds.length == 1 ? 'bed' : 'beds'}',
+                  style: AppUIConstants.bodySm,
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                rentText,
+                style: const TextStyle(
+                  color: AppUIConstants.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text('per bed / month', style: AppUIConstants.caption),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -730,7 +758,7 @@ class _FacilitiesCard extends StatelessWidget {
       case LibraryFacility.powerBackup:
         return Icons.bolt_rounded;
       case LibraryFacility.washroom:
-        return Icons.bathtub_outlined;
+        return Icons.bathtub_rounded;
       case LibraryFacility.drinkingWater:
         return Icons.water_drop_rounded;
       case LibraryFacility.cctv:
@@ -979,7 +1007,7 @@ class _ContactCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('PG owner', style: AppUIConstants.caption),
+                Text('PG owner', style: AppUIConstants.caption),
                 const SizedBox(height: 2),
                 Text(
                   library.ownerPhone!,
@@ -1060,7 +1088,7 @@ class _StickyCta extends StatelessWidget {
                 const SizedBox(width: 12),
               ],
               // Always offer a bed request, like Library Manager's
-              // "Book a Seat" / "Request a Seat" CTA.
+              // "Request a bed" CTA.
               Expanded(
                 child: SizedBox(
                   height: 50,
@@ -1115,7 +1143,7 @@ class _MembershipInfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('Your stay', style: AppUIConstants.headingSm),
               ),
               PremiumStatusPill(
@@ -1143,7 +1171,7 @@ class _MembershipInfoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 5),
                 child: Text('days left', style: AppUIConstants.bodyMd),
               ),
@@ -1157,7 +1185,7 @@ class _MembershipInfoCard extends StatelessWidget {
               Expanded(
                 child: _StatColumn(
                   label: 'Bed',
-                  value: membershipInfo.seatNumber,
+                  value: membershipInfo.bedLabel,
                 ),
               ),
               Expanded(
@@ -1208,25 +1236,15 @@ class _StatColumn extends StatelessWidget {
   }
 }
 
-/// Shows the resident's assigned timing.
-class _SessionInfoCard extends StatelessWidget {
-  const _SessionInfoCard({required this.membershipInfo});
+/// Shows the resident's bed and the rent for it.
+class _BedInfoCard extends StatelessWidget {
+  const _BedInfoCard({required this.membershipInfo});
 
   final StudentMembershipInfo membershipInfo;
 
   @override
   Widget build(BuildContext context) {
-    final customSlot = membershipInfo.customSlot;
-    final derivedSlot = customSlot != null
-        ? (customSlot.startTimeOfDay.hour < 14 ? Slot.morning : Slot.evening)
-        : membershipInfo.membership.slot;
-
-    final slotName = membershipInfo.slotName;
-    final sessionTiming = membershipInfo.sessionTiming;
-
-    final isMorning =
-        derivedSlot == Slot.morning ||
-        (customSlot != null && customSlot.startTimeOfDay.hour < 14);
+    final rent = membershipInfo.monthlyRent;
 
     return PremiumCard(
       child: Row(
@@ -1237,8 +1255,8 @@ class _SessionInfoCard extends StatelessWidget {
               color: AppUIConstants.surfaceMuted,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              isMorning ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded,
+            child: const Icon(
+              Icons.bed_rounded,
               color: AppUIConstants.primaryLight,
               size: 24,
             ),
@@ -1248,11 +1266,16 @@ class _SessionInfoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Your timing', style: AppUIConstants.caption),
+                Text('Your bed', style: AppUIConstants.caption),
                 const SizedBox(height: 2),
-                Text(slotName, style: AppUIConstants.headingSm),
+                Text(membershipInfo.bedLabel, style: AppUIConstants.headingSm),
                 const SizedBox(height: 2),
-                Text(sessionTiming, style: AppUIConstants.bodySm),
+                Text(
+                  rent > 0
+                      ? '₹${rent.toStringAsFixed(0)} per month'
+                      : 'Rent not set',
+                  style: AppUIConstants.bodySm,
+                ),
               ],
             ),
           ),

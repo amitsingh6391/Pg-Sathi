@@ -261,7 +261,7 @@ class _PreviewChip extends StatelessWidget {
         Row(
           children: [
             const Icon(
-              Icons.visibility_outlined,
+              Icons.visibility_rounded,
               size: 13,
               color: AppUIConstants.textTertiary,
             ),
@@ -326,7 +326,7 @@ class _PreviewChip extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
-                              Icons.bed_outlined,
+                              Icons.bed_rounded,
                               size: 13,
                               color: AppUIConstants.primaryLight,
                             ),

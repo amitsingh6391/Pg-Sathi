@@ -6,6 +6,7 @@ import '../../../core/di/injection_container.dart';
 import '../../../domain/entities/payment.dart';
 import '../../core/app_ui_constants.dart';
 import '../cubit/refund_cubit.dart';
+import 'sheet_chrome.dart';
 
 /// Bottom sheet for refunding a payment.
 /// Shows payment details and allows owner to enter refund reason.
@@ -110,15 +111,7 @@ class _RefundPaymentBottomSheetState extends State<RefundPaymentBottomSheet> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 12, bottom: 8),
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppUIConstants.border,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
+                      SheetHandle(margin: const EdgeInsets.only(top: 12, bottom: 8)),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 8, 8, 16),
                         child: Row(
@@ -142,7 +135,7 @@ class _RefundPaymentBottomSheetState extends State<RefundPaymentBottomSheet> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Refund payment',
                                     style: AppUIConstants.headingMd,
                                   ),
@@ -257,7 +250,7 @@ class _RefundPaymentBottomSheetState extends State<RefundPaymentBottomSheet> {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            const Text(
+                            Text(
                               'Refund reason',
                               style: AppUIConstants.headingSm,
                             ),

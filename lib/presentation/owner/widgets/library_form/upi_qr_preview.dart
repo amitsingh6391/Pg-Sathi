@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../core/app_ui_constants.dart';
 
@@ -61,7 +60,7 @@ class UpiQrPreview extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(
-                          UniconsLine.check_circle,
+                          Icons.check_circle_rounded,
                           color: AppUIConstants.success,
                           size: 18,
                         ),
@@ -86,7 +85,7 @@ class UpiQrPreview extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: isBusy ? null : onReplace,
-                icon: const Icon(UniconsLine.sync, size: 18),
+                icon: const Icon(Icons.sync_rounded, size: 18),
                 label: const Text('Replace'),
                 style: AppUIConstants.secondaryButtonStyle,
               ),
@@ -95,7 +94,7 @@ class UpiQrPreview extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: isBusy ? null : onRemove,
-                icon: const Icon(UniconsLine.trash_alt, size: 18),
+                icon: const Icon(Icons.delete_outline_rounded, size: 18),
                 label: const Text('Remove'),
                 style: AppUIConstants.secondaryButtonStyle.copyWith(
                   foregroundColor: const WidgetStatePropertyAll(
@@ -124,7 +123,7 @@ class _ImagePlaceholder extends StatelessWidget {
         child: showSpinner
             ? const CircularProgressIndicator(strokeWidth: 2)
             : const Icon(
-                UniconsLine.image_v,
+                Icons.image_rounded,
                 color: AppUIConstants.textTertiary,
               ),
       ),

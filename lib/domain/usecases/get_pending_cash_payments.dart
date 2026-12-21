@@ -57,8 +57,7 @@ class GetPendingCashPayments
             payment: payment,
             studentName: user?.displayName ?? 'Unknown',
             studentPhone: user?.phone ?? '',
-            seatNumber: membership?.assignedSeatId ?? '-',
-            slot: membership?.slot?.displayName ?? '-',
+            bedLabel: membership?.bedLabel ?? '-',
             membership: membership,
           ),
         );
@@ -94,16 +93,14 @@ class PendingCashPaymentInfo extends Equatable {
     required this.payment,
     required this.studentName,
     required this.studentPhone,
-    required this.seatNumber,
-    required this.slot,
+    required this.bedLabel,
     this.membership,
   });
 
   final Payment payment;
   final String studentName;
   final String studentPhone;
-  final String seatNumber;
-  final String slot;
+  final String bedLabel;
   final Membership? membership;
 
   /// Check if this is a partial payment completion
@@ -114,8 +111,7 @@ class PendingCashPaymentInfo extends Equatable {
     payment,
     studentName,
     studentPhone,
-    seatNumber,
-    slot,
+    bedLabel,
     membership,
   ];
 }

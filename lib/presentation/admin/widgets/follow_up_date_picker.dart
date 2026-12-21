@@ -36,7 +36,7 @@ class FollowUpDatePicker extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.phone_callback_outlined, size: 14, color: color),
+            Icon(Icons.phone_callback_rounded, size: 14, color: color),
             const SizedBox(width: 4),
             Text(
               due == null
@@ -51,7 +51,7 @@ class FollowUpDatePicker extends StatelessWidget {
               const SizedBox(width: 4),
               GestureDetector(
                 onTap: () => onChanged(null),
-                child: Icon(Icons.close, size: 14, color: color),
+                child: Icon(Icons.close_rounded, size: 14, color: color),
               ),
             ],
           ],

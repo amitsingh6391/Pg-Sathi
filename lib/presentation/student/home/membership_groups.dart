@@ -59,7 +59,7 @@ List<StudentMembershipInfo> orderByUrgency(List<StudentMembershipInfo> infos) {
   return [...infos]..sort((a, b) => rank(a).compareTo(rank(b)));
 }
 
-/// Chip label: PG name, plus the slot when two chips would collide.
+/// Chip label: PG name, plus the bed when two chips would collide.
 String membershipSwitcherLabel(
   StudentMembershipInfo info,
   List<StudentMembershipInfo> current,
@@ -68,10 +68,10 @@ String membershipSwitcherLabel(
   final duplicate = current.any(
     (i) => i != info && (i.libraryName ?? 'PG') == name,
   );
-  return duplicate ? '$name · ${info.slotName}' : name;
+  return duplicate ? '$name · ${info.bedLabel}' : name;
 }
 
-/// Collapses memberships of the same library and slot into one entry,
+/// Collapses memberships of the same library and bed into one entry,
 /// keeping the active one and attaching the next as the upcoming plan.
 List<StudentMembershipInfo> mergeMemberships(
   List<StudentMembershipInfo> memberships,
@@ -79,11 +79,8 @@ List<StudentMembershipInfo> mergeMemberships(
   final merged = <String, StudentMembershipInfo>{};
 
   for (final info in memberships) {
-    final slot = info.displaySlot;
-    final slotKey = slot != null
-        ? slot.name
-        : (info.customSlot?.id ?? 'unknown');
-    final key = '${info.membership.libraryId}_$slotKey';
+    final bedKey = info.membership.bedId ?? info.membership.id;
+    final key = '${info.membership.libraryId}_$bedKey';
 
     if (!merged.containsKey(key)) {
       merged[key] = info;
@@ -130,7 +127,6 @@ List<StudentMembershipInfo> mergeMemberships(
       membership: primary.membership,
       library: primary.library,
       libraryName: primary.libraryName,
-      customSlot: primary.customSlot,
       daysRemaining: primary.daysRemaining,
       isPendingPayment: primary.isPendingPayment,
       isActive: primary.isActive,

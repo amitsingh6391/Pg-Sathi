@@ -9,7 +9,6 @@ import 'package:dartz/dartz.dart' as _i2;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:pg_manager/domain/core/failure.dart' as _i5;
 import 'package:pg_manager/domain/entities/membership.dart' as _i6;
-import 'package:pg_manager/domain/entities/slot.dart' as _i7;
 import 'package:pg_manager/domain/repositories/membership_repository.dart'
     as _i3;
 
@@ -94,33 +93,6 @@ class MockMembershipRepository extends _i1.Mock
                       #getActiveMembershipByUserAndLibrary,
                       [],
                       {#userId: userId, #libraryId: libraryId},
-                    ),
-                  ),
-                ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>
-  getActiveMembershipByUserLibraryAndSlot({
-    required String? userId,
-    required String? libraryId,
-    required _i7.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getActiveMembershipByUserLibraryAndSlot, [], {
-              #userId: userId,
-              #libraryId: libraryId,
-              #slot: slot,
-            }),
-            returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>.value(
-                  _FakeEither_0<_i5.Failure, _i6.Membership?>(
-                    this,
-                    Invocation.method(
-                      #getActiveMembershipByUserLibraryAndSlot,
-                      [],
-                      {#userId: userId, #libraryId: libraryId, #slot: slot},
                     ),
                   ),
                 ),
@@ -221,12 +193,12 @@ class MockMembershipRepository extends _i1.Mock
 
   @override
   _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
-  getExpiredMembershipsWithSeatsForLibrary({
+  getExpiredMembershipsWithBedsForLibrary({
     required String? libraryId,
     required DateTime? currentDate,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#getExpiredMembershipsWithSeatsForLibrary, [], {
+            Invocation.method(#getExpiredMembershipsWithBedsForLibrary, [], {
               #libraryId: libraryId,
               #currentDate: currentDate,
             }),
@@ -235,86 +207,10 @@ class MockMembershipRepository extends _i1.Mock
                   _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
                     this,
                     Invocation.method(
-                      #getExpiredMembershipsWithSeatsForLibrary,
+                      #getExpiredMembershipsWithBedsForLibrary,
                       [],
                       {#libraryId: libraryId, #currentDate: currentDate},
                     ),
-                  ),
-                ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, bool>> isSeatSlotOccupied({
-    required String? libraryId,
-    required String? seatId,
-    required _i7.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#isSeatSlotOccupied, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-              #slot: slot,
-            }),
-            returnValue: _i4.Future<_i2.Either<_i5.Failure, bool>>.value(
-              _FakeEither_0<_i5.Failure, bool>(
-                this,
-                Invocation.method(#isSeatSlotOccupied, [], {
-                  #libraryId: libraryId,
-                  #seatId: seatId,
-                  #slot: slot,
-                }),
-              ),
-            ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, bool>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>
-  getMembershipBySeatAndSlot({
-    required String? libraryId,
-    required String? seatId,
-    required _i7.Slot? slot,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getMembershipBySeatAndSlot, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-              #slot: slot,
-            }),
-            returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>.value(
-                  _FakeEither_0<_i5.Failure, _i6.Membership?>(
-                    this,
-                    Invocation.method(#getMembershipBySeatAndSlot, [], {
-                      #libraryId: libraryId,
-                      #seatId: seatId,
-                      #slot: slot,
-                    }),
-                  ),
-                ),
-          )
-          as _i4.Future<_i2.Either<_i5.Failure, _i6.Membership?>>);
-
-  @override
-  _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
-  getMembershipsBySeatId({
-    required String? libraryId,
-    required String? seatId,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#getMembershipsBySeatId, [], {
-              #libraryId: libraryId,
-              #seatId: seatId,
-            }),
-            returnValue:
-                _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>.value(
-                  _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
-                    this,
-                    Invocation.method(#getMembershipsBySeatId, [], {
-                      #libraryId: libraryId,
-                      #seatId: seatId,
-                    }),
                   ),
                 ),
           )
@@ -472,14 +368,14 @@ class MockMembershipRepository extends _i1.Mock
 
   @override
   _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
-  getPendingSeatRequestMemberships(String? libraryId) =>
+  getPendingBedRequestMemberships(String? libraryId) =>
       (super.noSuchMethod(
-            Invocation.method(#getPendingSeatRequestMemberships, [libraryId]),
+            Invocation.method(#getPendingBedRequestMemberships, [libraryId]),
             returnValue:
                 _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>.value(
                   _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
                     this,
-                    Invocation.method(#getPendingSeatRequestMemberships, [
+                    Invocation.method(#getPendingBedRequestMemberships, [
                       libraryId,
                     ]),
                   ),
@@ -508,6 +404,49 @@ class MockMembershipRepository extends _i1.Mock
             ),
           )
           as _i4.Future<_i2.Either<_i5.Failure, void>>);
+
+  @override
+  _i4.Future<_i2.Either<_i5.Failure, bool>> isBedOccupied({
+    required String? libraryId,
+    required String? bedId,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#isBedOccupied, [], {
+              #libraryId: libraryId,
+              #bedId: bedId,
+            }),
+            returnValue: _i4.Future<_i2.Either<_i5.Failure, bool>>.value(
+              _FakeEither_0<_i5.Failure, bool>(
+                this,
+                Invocation.method(#isBedOccupied, [], {
+                  #libraryId: libraryId,
+                  #bedId: bedId,
+                }),
+              ),
+            ),
+          )
+          as _i4.Future<_i2.Either<_i5.Failure, bool>>);
+
+  @override
+  _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>
+  getMembershipsByBedId({required String? libraryId, required String? bedId}) =>
+      (super.noSuchMethod(
+            Invocation.method(#getMembershipsByBedId, [], {
+              #libraryId: libraryId,
+              #bedId: bedId,
+            }),
+            returnValue:
+                _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>.value(
+                  _FakeEither_0<_i5.Failure, List<_i6.Membership>>(
+                    this,
+                    Invocation.method(#getMembershipsByBedId, [], {
+                      #libraryId: libraryId,
+                      #bedId: bedId,
+                    }),
+                  ),
+                ),
+          )
+          as _i4.Future<_i2.Either<_i5.Failure, List<_i6.Membership>>>);
 
   @override
   _i4.Future<_i2.Either<_i5.Failure, void>> deleteMembership(

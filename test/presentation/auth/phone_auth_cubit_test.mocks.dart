@@ -523,14 +523,14 @@ class MockAnalyticsService extends _i1.Mock implements _i12.AnalyticsService {
           as _i5.Future<void>);
 
   @override
-  _i5.Future<void> trackSeatAssigned({
-    required String? seatNumber,
+  _i5.Future<void> trackBedAssigned({
+    required String? bedLabel,
     required String? studentId,
     Map<String, dynamic>? additionalParams,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#trackSeatAssigned, [], {
-              #seatNumber: seatNumber,
+            Invocation.method(#trackBedAssigned, [], {
+              #bedLabel: bedLabel,
               #studentId: studentId,
               #additionalParams: additionalParams,
             }),
@@ -540,14 +540,14 @@ class MockAnalyticsService extends _i1.Mock implements _i12.AnalyticsService {
           as _i5.Future<void>);
 
   @override
-  _i5.Future<void> trackSeatUnassigned({
-    required String? seatNumber,
+  _i5.Future<void> trackBedUnassigned({
+    required String? bedLabel,
     required String? studentId,
     Map<String, dynamic>? additionalParams,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#trackSeatUnassigned, [], {
-              #seatNumber: seatNumber,
+            Invocation.method(#trackBedUnassigned, [], {
+              #bedLabel: bedLabel,
               #studentId: studentId,
               #additionalParams: additionalParams,
             }),

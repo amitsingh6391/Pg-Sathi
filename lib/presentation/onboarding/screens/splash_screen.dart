@@ -113,11 +113,11 @@ class _SplashScreenState extends State<SplashScreen>
                   const Spacer(flex: 5),
                   ScaleTransition(scale: _scale, child: _buildLogo()),
                   const SizedBox(height: 20),
-                  const Text(
+                  Text(
                     'Smart living for every PG',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
+                    style: AppUIConstants.bodyMd.copyWith(
+                      fontSize: 14.5,
                       color: AppUIConstants.textSecondary,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.2,
@@ -128,8 +128,8 @@ class _SplashScreenState extends State<SplashScreen>
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      color: AppUIConstants.accent,
+                      strokeWidth: 2.4,
+                      color: AppUIConstants.primaryLight,
                     ),
                   ),
                   const SizedBox(height: 40),

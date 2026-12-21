@@ -269,7 +269,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                                   controller: _addressController,
                                   label: 'Home Address (Optional)',
                                   hint: 'Enter your address',
-                                  icon: Icons.location_on_outlined,
+                                  icon: Icons.location_on_rounded,
                                   enabled:
                                       !state.isSaving && !_isLoadingLocation,
                                   maxLines: 2,
@@ -302,7 +302,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                                         ),
                                 ),
                                 const SizedBox(height: 20),
-                                const Text(
+                                Text(
                                   'Gender (Optional)',
                                   style: AppUIConstants.labelMd,
                                 ),
@@ -632,7 +632,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                     : AppUIConstants.textSecondary,
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

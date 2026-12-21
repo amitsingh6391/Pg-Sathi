@@ -72,9 +72,9 @@ class LibrarySearchField extends StatelessWidget {
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.search),
+        prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: controller.text.isNotEmpty
-            ? IconButton(icon: const Icon(Icons.clear), onPressed: onClear)
+            ? IconButton(icon: const Icon(Icons.clear_rounded), onPressed: onClear)
             : null,
         border: border,
         enabledBorder: border,

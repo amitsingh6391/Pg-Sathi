@@ -43,10 +43,9 @@ class _ActiveDevicesScreenState extends State<ActiveDevicesScreen> {
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        backgroundColor: AppUIConstants.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Your devices', style: AppUIConstants.headingMd),
+        title: Text('Your devices', style: AppUIConstants.headingMd),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, size: 24),
           color: AppUIConstants.textPrimary,
@@ -183,7 +182,7 @@ class _ActiveDevicesScreenState extends State<ActiveDevicesScreen> {
                   style: AppUIConstants.headingSm,
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Log out anything you do not recognise.',
                   style: AppUIConstants.bodySm,
                 ),
@@ -329,9 +328,9 @@ class _ActiveDevicesScreenState extends State<ActiveDevicesScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('No active devices', style: AppUIConstants.headingMd),
+            Text('No active devices', style: AppUIConstants.headingMd),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Signed-in devices will show up here.',
               style: AppUIConstants.bodyMd,
               textAlign: TextAlign.center,
@@ -373,7 +372,7 @@ class _ActiveDevicesScreenState extends State<ActiveDevicesScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Could not load devices',
               style: AppUIConstants.headingMd,
             ),

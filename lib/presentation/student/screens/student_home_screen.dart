@@ -283,12 +283,12 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Sign out of PG Sathi?',
                 style: AppUIConstants.headingMd,
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'You can sign back in anytime with your phone number.',
                 style: AppUIConstants.bodyMd,
                 textAlign: TextAlign.center,

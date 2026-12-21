@@ -204,8 +204,8 @@ class _CreateNoticeViewState extends State<_CreateNoticeView> {
           for (final (i, file) in _files.indexed)
             NoticeItemRow(
               icon: file.path.toLowerCase().endsWith('.pdf')
-                  ? Icons.picture_as_pdf_outlined
-                  : Icons.image_outlined,
+                  ? Icons.picture_as_pdf_rounded
+                  : Icons.image_rounded,
               title: file.path.split('/').last,
               subtitle: '${(file.lengthSync() / 1024).toStringAsFixed(0)} KB',
               onRemove: busy ? null : () => setState(() => _files.removeAt(i)),
@@ -269,7 +269,7 @@ class _CreateNoticeViewState extends State<_CreateNoticeView> {
       child: Column(
         children: [
           NoticeSwitchRow(
-            icon: Icons.notifications_active_outlined,
+            icon: Icons.notifications_active_rounded,
             title: 'Push notification',
             subtitle: 'Free • sent when the notice goes live',
             value: _sendPush,

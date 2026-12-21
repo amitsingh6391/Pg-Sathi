@@ -26,7 +26,7 @@ class OccupancySummaryData {
   double get fraction => capacity <= 0 ? 0 : (taken / capacity).clamp(0, 1);
 }
 
-/// Hero band: title row slot, occupancy ring, segmented bar and count tiles.
+/// Hero band: title row, occupancy ring, segmented bar and count tiles.
 class OccupancySummaryHero extends StatelessWidget {
   const OccupancySummaryHero({super.key, required this.data, this.subtitle});
 

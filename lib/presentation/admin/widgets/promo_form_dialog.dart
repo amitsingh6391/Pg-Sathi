@@ -156,10 +156,10 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
                       validator: (v) => v?.isEmpty == true ? 'Required' : null,
                     ),
                   ]),
-                  _section('Creative', Icons.image_outlined, [
+                  _section('Creative', Icons.image_rounded, [
                     _buildImagePicker(),
                   ]),
-                  _section('Call to action', Icons.touch_app_outlined, [
+                  _section('Call to action', Icons.touch_app_rounded, [
                     _buildTextField(
                       controller: _ctaTextController,
                       label: 'Button text',
@@ -205,10 +205,10 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
                   ]),
-                  _section('Schedule', Icons.event_outlined, [
+                  _section('Schedule', Icons.event_rounded, [
                     _buildDatePickers(),
                   ]),
-                  _section('Visibility', Icons.visibility_outlined, [
+                  _section('Visibility', Icons.visibility_rounded, [
                     _buildActiveSwitch(),
                   ]),
                 ],
@@ -267,7 +267,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
                   isEditing ? 'Edit promo' : 'New promo',
                   style: AppUIConstants.headingMd,
                 ),
-                const Text(
+                Text(
                   'Shown as a popup on the owner dashboard',
                   style: AppUIConstants.caption,
                 ),
@@ -346,7 +346,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
                     _existingImageUrl = null;
                   });
                 },
-                icon: const Icon(Icons.clear, size: 16),
+                icon: const Icon(Icons.clear_rounded, size: 16),
                 label: const Text('Clear'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppUIConstants.error,
@@ -393,7 +393,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
-          Icons.add_photo_alternate_outlined,
+          Icons.add_photo_alternate_rounded,
           size: 48,
           color: AppUIConstants.textTertiary,
         ),
@@ -475,7 +475,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
                     GestureDetector(
                       onTap: () => setState(() => _startDate = null),
                       child: const Icon(
-                        Icons.clear,
+                        Icons.clear_rounded,
                         size: 18,
                         color: AppUIConstants.textSecondary,
                       ),
@@ -502,7 +502,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
                     GestureDetector(
                       onTap: () => setState(() => _endDate = null),
                       child: const Icon(
-                        Icons.clear,
+                        Icons.clear_rounded,
                         size: 18,
                         color: AppUIConstants.textSecondary,
                       ),
@@ -546,7 +546,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
       child: Row(
         children: [
           Icon(
-            _isActive ? Icons.visibility : Icons.visibility_off,
+            _isActive ? Icons.visibility_rounded : Icons.visibility_off_rounded,
             color: _isActive
                 ? AppUIConstants.primaryLight
                 : AppUIConstants.textTertiary,
@@ -592,7 +592,7 @@ class _PromoFormDialogState extends State<PromoFormDialog> {
         children: [
           OutlinedButton.icon(
             onPressed: _showPreview,
-            icon: const Icon(Icons.visibility_outlined, size: 18),
+            icon: const Icon(Icons.visibility_rounded, size: 18),
             label: const Text('Preview'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppUIConstants.primaryLight,

@@ -187,7 +187,7 @@ class _EditCustomPricingSheetState extends State<EditCustomPricingSheet> {
                         ? 'Default Tier Price (Read-only)'
                         : 'Monthly Subscription Price (₹)',
                     hintText: _clearPrice ? null : 'e.g. 299',
-                    prefixIcon: const Icon(Icons.currency_rupee),
+                    prefixIcon: const Icon(Icons.currency_rupee_rounded),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(
                         AppUIConstants.radiusMd,
@@ -290,7 +290,7 @@ class _EditCustomPricingSheetState extends State<EditCustomPricingSheet> {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.info_outline,
+                        Icons.info_outline_rounded,
                         color: AppUIConstants.primary,
                         size: 20,
                       ),

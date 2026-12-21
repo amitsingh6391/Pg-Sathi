@@ -56,7 +56,7 @@ class _AdminFeatureAnalyticsViewState
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        title: const Text('Feature Analytics', style: AppUIConstants.headingSm),
+        title: Text('Feature Analytics', style: AppUIConstants.headingSm),
         backgroundColor: AppUIConstants.background,
         foregroundColor: AppUIConstants.textPrimary,
         elevation: 0,
@@ -352,7 +352,7 @@ class _AdminFeatureAnalyticsViewState
         'Beds',
         Icons.bed_rounded,
         AppUIConstants.primaryLight,
-        [AnalyticsEventNames.seatAssigned, AnalyticsEventNames.seatUnassigned],
+        [AnalyticsEventNames.bedAssigned, AnalyticsEventNames.bedUnassigned],
       ),
       (
         'Utilities',
@@ -886,7 +886,7 @@ class _AdminFeatureAnalyticsViewState
         eventName.contains('attendance') ||
         eventName.contains('invoice') ||
         eventName.contains('payment') ||
-        eventName.contains('seat') ||
+        eventName.contains('bed') ||
         eventName.contains('utility')) {
       return AppUIConstants.primaryLight;
     }

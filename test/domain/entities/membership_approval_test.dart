@@ -10,7 +10,7 @@ void main() {
     endDate: DateTime(2026, 1, 31),
     status: MembershipStatus.pendingApproval,
     phoneNumber: '+911234567890',
-    assignedSeatId: 'B1',
+    bedId: 'B1',
   );
 
   test('pendingApproval request is flagged and editable', () {
@@ -23,7 +23,7 @@ void main() {
     final approved = request.approve();
     expect(approved.status, MembershipStatus.active);
     expect(approved.isPendingApproval, isFalse);
-    expect(approved.assignedSeatId, 'B1');
+    expect(approved.bedId, 'B1');
   });
 
   test('a pending request does not count as occupied', () {

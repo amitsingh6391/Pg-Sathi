@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/domain/entities/membership.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/domain/repositories/membership_repository.dart';
 import 'package:pg_manager/domain/usecases/expire_memberships.dart';
 import 'package:mockito/annotations.dart';
@@ -37,7 +36,7 @@ void main() {
       verifyNever(mockMembershipRepo.batchUpdateMembershipStatus(any));
     });
 
-    test('should expire memberships and clear seats', () async {
+    test('should expire memberships and keep beds for reassignment', () async {
       final expiredMemberships = [
         Membership(
           id: 'mem-1',
@@ -48,8 +47,7 @@ void main() {
           endDate: now.subtract(const Duration(days: 1)),
           status: MembershipStatus.active,
           phoneNumber: '+919876543210',
-          assignedSeatId: 'seat-1',
-          slot: Slot.morning,
+          bedId: 'seat-1',
         ),
         Membership(
           id: 'mem-2',
@@ -60,8 +58,7 @@ void main() {
           endDate: now.subtract(const Duration(days: 1)),
           status: MembershipStatus.active,
           phoneNumber: '+919876543211',
-          assignedSeatId: 'seat-2',
-          slot: Slot.evening,
+          bedId: 'seat-2',
         ),
       ];
 
@@ -87,9 +84,7 @@ void main() {
               return memberships.length == 2 &&
                   memberships.every(
                     (m) =>
-                        m.status == MembershipStatus.expired &&
-                        m.assignedSeatId == null &&
-                        m.slot == null,
+                        m.status == MembershipStatus.expired && m.bedId != null,
                   );
             }),
           ),
@@ -97,7 +92,7 @@ void main() {
       ).called(1);
     });
 
-    test('should handle memberships without seats', () async {
+    test('should handle memberships without beds', () async {
       final membership = Membership(
         id: 'mem-1',
         userId: 'user-1',
@@ -107,8 +102,7 @@ void main() {
         endDate: now.subtract(const Duration(days: 1)),
         status: MembershipStatus.active,
         phoneNumber: '+919876543210',
-        assignedSeatId: null,
-        slot: null,
+        bedId: null,
       );
 
       when(

@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pg_manager/presentation/core/app_ui_constants.dart';
-import 'package:pg_manager/presentation/core/widgets/premium_kit.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/di/injection_container.dart' as di;
 import '../../../core/di/injection_container.dart';
 import '../../../data/services/review_prompt_service.dart';
@@ -27,16 +28,16 @@ class MembershipAssignmentScreen extends StatefulWidget {
   const MembershipAssignmentScreen({
     super.key,
     required this.library,
-    this.prefilledSeatId,
-    this.prefilledSlotId,
+    this.prefilledBedId,
     this.prefilledMembership,
   });
 
   final Library library;
-  final String? prefilledSeatId;
-  final String? prefilledSlotId;
 
-  /// Prefilled membership data (for reassignment from expired seats)
+  /// Bed to select when the screen opens (e.g. from the occupied beds list).
+  final String? prefilledBedId;
+
+  /// Prefilled membership data (for reassignment from an expired stay)
   final Membership? prefilledMembership;
 
   @override
@@ -86,20 +87,14 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
       ownerId: widget.library.ownerId,
     );
 
-    // Prefill all fields if membership data is provided (for reassignment from expired seats)
+    // Prefill all fields if membership data is provided (for reassignment from an expired stay)
     if (widget.prefilledMembership != null) {
       _prefillFromExpiredMembership(widget.prefilledMembership!);
-    } else if (widget.prefilledSeatId != null) {
-      // Only seat/slot prefilled (legacy case)
+    } else if (widget.prefilledBedId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<MembershipAssignmentCubit>().selectSeat(
-          widget.prefilledSeatId!,
+        context.read<MembershipAssignmentCubit>().selectBed(
+          widget.prefilledBedId!,
         );
-        if (widget.prefilledSlotId != null) {
-          context.read<MembershipAssignmentCubit>().selectCustomSlot(
-            widget.prefilledSlotId!,
-          );
-        }
       });
     }
 
@@ -192,14 +187,9 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
 
     // Prefill bed and plan, and fetch tenant name if registered (after setState to ensure UI is ready)
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.prefilledSeatId != null) {
-        context.read<MembershipAssignmentCubit>().selectSeat(
-          widget.prefilledSeatId!,
-        );
-      }
-      if (widget.prefilledSlotId != null) {
-        context.read<MembershipAssignmentCubit>().selectCustomSlot(
-          widget.prefilledSlotId!,
+      if (widget.prefilledBedId != null) {
+        context.read<MembershipAssignmentCubit>().selectBed(
+          widget.prefilledBedId!,
         );
       }
 
@@ -266,16 +256,16 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
     if (!mounted) return;
 
     final state = context.read<MembershipAssignmentCubit>().state;
-    final slot = state.selectedCustomSlot;
+    final bed = state.selectedBed;
 
-    if (slot != null && _isPartialPayment) {
+    if (bed != null && _isPartialPayment) {
       final amountPaid = double.tryParse(_amountPaidController.text) ?? 0.0;
       final discount = double.tryParse(_discountController.text) ?? 0.0;
-      final slotPrice = slot.price; // Monthly price
+      final bedRent = bed.monthlyRent; // Monthly rent of the bed
 
       // Calculate total price based on effective duration
       final durationInDays = _getEffectiveDurationInDays();
-      final totalPriceBeforeDiscount = slotPrice * (durationInDays / 30.0);
+      final totalPriceBeforeDiscount = bedRent * (durationInDays / 30.0);
       final totalPriceAfterDiscount = (totalPriceBeforeDiscount - discount)
           .clamp(0.0, double.infinity);
 
@@ -318,29 +308,12 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
     return _selectedPlan.durationInDays;
   }
 
+  /// Rent for the chosen stay: the bed's monthly rent, pro-rated by duration.
   double _calculateTotalPrice() {
     final state = context.read<MembershipAssignmentCubit>().state;
-    final slot = state.selectedCustomSlot;
-
-    if (slot != null) {
-      final slotPrice = slot.price;
-      final durationInDays = _getEffectiveDurationInDays();
-      return slotPrice * (durationInDays / 30.0);
-    }
-
-    // Fallback to hardcoded values for legacy slots
-    switch (_selectedPlan) {
-      case MembershipPlan.daily:
-        return 50.0;
-      case MembershipPlan.weekly:
-        return 300.0;
-      case MembershipPlan.monthly:
-        return 1000.0;
-      case MembershipPlan.quarterly:
-        return 2500.0;
-      case MembershipPlan.yearly:
-        return 8000.0;
-    }
+    final bed = state.selectedBed;
+    if (bed == null) return 0.0;
+    return bed.monthlyRent * (_getEffectiveDurationInDays() / 30.0);
   }
 
   @override
@@ -388,9 +361,7 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
             return _buildLoadingState();
           }
 
-          final seatDone =
-              state.selectedSeatId != null &&
-              state.selectedCustomSlotId != null;
+          final bedDone = state.selectedBedId != null;
 
           return Column(
             children: [
@@ -400,8 +371,8 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
                 builder: (context, _) {
                   final residentDone =
                       _phoneController.text.trim().length == 10;
-                  final done = [residentDone, seatDone, false];
-                  final current = !residentDone ? 0 : (!seatDone ? 1 : 2);
+                  final done = [residentDone, bedDone, false];
+                  final current = !residentDone ? 0 : (!bedDone ? 1 : 2);
                   return MembershipAppHeader(
                     library: widget.library,
                     stepper: MembershipStepper(done: done, current: current),
@@ -431,9 +402,9 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
                           ),
                       child: Column(
                         children: [
-                          _buildBulkImportButton(context),
-                          const SizedBox(height: 16),
                           _buildMainContent(state),
+                          const SizedBox(height: 20),
+                          _buildBulkImportButton(context),
                         ],
                       ),
                     ),
@@ -447,7 +418,7 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
                   _discountController,
                   _phoneController,
                 ]),
-                builder: (context, _) => _buildStickyBar(state, seatDone),
+                builder: (context, _) => _buildStickyBar(state, bedDone),
               ),
             ],
           );
@@ -456,15 +427,15 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
     );
   }
 
-  Widget _buildStickyBar(MembershipAssignmentState state, bool seatDone) {
+  Widget _buildStickyBar(MembershipAssignmentState state, bool bedDone) {
     double? total;
-    if (seatDone) {
+    if (bedDone) {
       final discount = double.tryParse(_discountController.text) ?? 0.0;
       total = (_calculateTotalPrice() - discount).clamp(0.0, double.infinity);
     }
     final residentDone = _phoneController.text.trim().length == 10;
     final String cta;
-    if (!seatDone) {
+    if (!bedDone) {
       cta = 'Choose bed';
     } else if (!residentDone) {
       cta = 'Add phone';
@@ -472,14 +443,14 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
       cta = 'Review & assign';
     }
     return MembershipStickyBar(
-      bedLabel: state.selectedSeatId,
-      roomLabel: state.selectedCustomSlot?.name,
+      bedLabel: state.selectedBedLabel,
+      roomLabel: state.selectedRoomLabel,
       total: total,
       ctaLabel: cta,
-      ready: seatDone && residentDone,
+      ready: bedDone && residentDone,
       isSubmitting: state.isSubmitting,
       onPressed: () {
-        if (!seatDone) {
+        if (!bedDone) {
           HapticFeedback.selectionClick();
           _scrollController.animateTo(
             0,
@@ -492,58 +463,34 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
     );
   }
 
+  /// Rare action, so it is a quiet link at the end of the page instead of a
+  /// card above the assignment steps.
   Widget _buildBulkImportButton(BuildContext context) {
-    return PremiumCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => BlocProvider(
-              create: (_) => di.sl<BulkImportCubit>()
-                ..initialize(
-                  libraryId: widget.library.id,
+    return Center(
+      child: TextButton.icon(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => BlocProvider(
+                create: (_) => di.sl<BulkImportCubit>()
+                  ..initialize(
+                    libraryId: widget.library.id,
+                    ownerId: widget.library.ownerId,
+                  ),
+                child: BulkImportScreen(
+                  library: widget.library,
                   ownerId: widget.library.ownerId,
                 ),
-              child: BulkImportScreen(
-                library: widget.library,
-                ownerId: widget.library.ownerId,
               ),
             ),
-          ),
-        );
-      },
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: AppUIConstants.primaryLight.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(AppUIConstants.radiusSm),
-            ),
-            child: const Icon(
-              Icons.upload_file_rounded,
-              color: AppUIConstants.primaryLight,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Bulk upload residents', style: AppUIConstants.bodyLg),
-                Text(
-                  'Import many tenants at once from an Excel file',
-                  style: AppUIConstants.bodySm,
-                ),
-              ],
-            ),
-          ),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: AppUIConstants.textTertiary,
-          ),
-        ],
+          );
+        },
+        icon: const Icon(Icons.upload_file_rounded, size: 18),
+        label: const Text('Bulk upload residents from Excel'),
+        style: TextButton.styleFrom(
+          foregroundColor: AppUIConstants.textSecondary,
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
       ),
     );
   }
@@ -575,14 +522,10 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
     );
   }
 
-  Widget _buildOccupiedSeatHint(MembershipAssignmentState state) {
-    if (state.selectedSeatId == null || state.selectedCustomSlotId == null) {
-      return const SizedBox.shrink();
-    }
-    final existing = state.existingMembershipForSeat(
-      state.selectedSeatId!,
-      state.selectedCustomSlotId!,
-    );
+  Widget _buildOccupiedBedHint(MembershipAssignmentState state) {
+    final bedId = state.selectedBedId;
+    if (bedId == null) return const SizedBox.shrink();
+    final existing = state.existingMembershipForBed(bedId);
     if (existing == null) return const SizedBox.shrink();
 
     final d = existing.endDate;
@@ -648,9 +591,8 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
       formKey: _formKey,
       phoneController: _phoneController,
       nameController: _nameController,
-      selectedSeatId: state.selectedSeatId ?? '',
-      selectedCustomSlotId: state.selectedCustomSlotId,
-      selectedCustomSlot: state.selectedCustomSlot,
+      selectedBedLabel: state.selectedBedLabel,
+      selectedRoomLabel: state.selectedRoomLabel,
       expiryDate: _expiryDate,
       selectedPlan: _selectedPlan,
       isSubmitting: state.isSubmitting,
@@ -753,9 +695,7 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
   }
 
   Widget _buildMainContent(MembershipAssignmentState state) {
-    final hasSeatSelected = state.selectedSeatId != null;
-    final isSelectionComplete =
-        hasSeatSelected && state.selectedCustomSlotId != null;
+    final isSelectionComplete = state.selectedBedId != null;
 
     return Form(
       key: _formKey,
@@ -774,30 +714,24 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
           const SizedBox(height: 16),
 
           // Step 2: Bed map + room plan
-          SeatSelectionCard(
-            library: widget.library,
+          BedSelectionCard(
             state: state,
+            onSetUpRooms: () => context.push(
+              '${AppRoutes.manageRooms}?libraryId=${widget.library.id}',
+            ),
             isCollapsed: isSelectionComplete,
             enabled: !state.isSubmitting,
-            useNewLayout: true,
-            slotSectionKey: _planSectionKey,
-            onCustomSlotSelected: (slotId) {
-              HapticFeedback.selectionClick();
-              context.read<MembershipAssignmentCubit>().selectCustomSlot(
-                slotId,
+            onBedSelected: (bedId, roomId) {
+              HapticFeedback.mediumImpact();
+              context.read<MembershipAssignmentCubit>().selectBed(
+                bedId,
+                roomId: roomId,
               );
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (_isPartialPayment) {
                   _calculateRemainingAmount();
                 }
               });
-            },
-            onSeatSelected: (seatId) {
-              HapticFeedback.mediumImpact();
-              context.read<MembershipAssignmentCubit>().selectSeat(
-                seatId,
-                clearCustomSlot: true,
-              );
               _scrollToPlanSection();
             },
             onChangeSelection: () {
@@ -806,12 +740,12 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
           ),
 
           // Advance booking hint when an occupied bed+plan is selected
-          if (isSelectionComplete) _buildOccupiedSeatHint(state),
+          if (isSelectionComplete) _buildOccupiedBedHint(state),
           const SizedBox(height: 16),
 
           // Step 3: Rent & plan (unlocks after bed and plan selection)
           if (!isSelectionComplete)
-            const MembershipStepCard(
+            MembershipStepCard(
               icon: Icons.payments_rounded,
               iconColor: AppUIConstants.primaryLight,
               title: 'Rent & plan',
@@ -835,32 +769,33 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
               ),
             )
           else
-            AnimatedFadeSlide(
-              child:
-                  BlocBuilder<
-                    MembershipAssignmentCubit,
-                    MembershipAssignmentState
-                  >(
-                    buildWhen: (previous, current) =>
-                        previous.selectedCustomSlotId !=
-                        current.selectedCustomSlotId,
-                    builder: (context, slotState) {
-                      if (_isPartialPayment &&
-                          slotState.selectedCustomSlot != null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _calculateRemainingAmount();
-                        });
-                      }
-                      return MembershipStepCard(
-                        icon: Icons.payments_rounded,
-                        iconColor: AppUIConstants.primaryLight,
-                        title: 'Rent & plan',
-                        subtitle:
-                            '${state.selectedCustomSlot?.name ?? 'Room type'} · ${state.selectedCustomSlot?.displayTime ?? ''}',
-                        child: _buildFormPart(state, MembershipFormPart.rent),
-                      );
-                    },
-                  ),
+            Container(
+              key: _planSectionKey,
+              child: AnimatedFadeSlide(
+                child:
+                    BlocBuilder<
+                      MembershipAssignmentCubit,
+                      MembershipAssignmentState
+                    >(
+                      buildWhen: (previous, current) =>
+                          previous.selectedBedId != current.selectedBedId,
+                      builder: (context, bedState) {
+                        if (_isPartialPayment && bedState.selectedBed != null) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            _calculateRemainingAmount();
+                          });
+                        }
+                        return MembershipStepCard(
+                          icon: Icons.payments_rounded,
+                          iconColor: AppUIConstants.primaryLight,
+                          title: 'Rent & plan',
+                          subtitle:
+                              '${state.selectedBedLabel ?? 'Bed'} · ₹${(state.selectedBed?.monthlyRent ?? 0).toStringAsFixed(0)}/month',
+                          child: _buildFormPart(state, MembershipFormPart.rent),
+                        );
+                      },
+                    ),
+              ),
             ),
         ],
       ),
@@ -1057,11 +992,10 @@ class _MembershipAssignmentScreenState extends State<MembershipAssignmentScreen>
   void _onSubmit() {
     final state = context.read<MembershipAssignmentCubit>().state;
 
-    // Validate room/bed plan selection
-    if (state.selectedCustomSlotId == null) {
+    if (state.selectedBedId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select a room type and a bed'),
+          content: Text('Please choose a bed'),
           backgroundColor: AppUIConstants.error,
           behavior: SnackBarBehavior.floating,
         ),

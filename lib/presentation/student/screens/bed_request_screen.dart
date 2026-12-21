@@ -9,10 +9,11 @@ import '../../../domain/entities/payment.dart';
 import '../../../domain/entities/user.dart';
 import '../../core/app_ui_constants.dart';
 import '../../core/widgets/premium_kit.dart';
+import '../cubit/bed_availability.dart';
 import '../cubit/bed_request_cubit.dart';
 import '../cubit/bed_request_state.dart';
 
-/// Resident flow: choose a room type and bed, pick a stay, send the request to
+/// Resident flow: choose a bed, pick a stay, send the request to
 /// the owner. Pops with `true` once the request has been sent.
 class BedRequestScreen extends StatelessWidget {
   const BedRequestScreen({
@@ -202,7 +203,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
         child: CircularProgressIndicator(color: AppUIConstants.primaryLight),
       );
     }
-    if (state.status == BedRequestStatus.error && state.slots.isEmpty) {
+    if (state.status == BedRequestStatus.error && state.beds.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(AppUIConstants.spacing2Xl),
@@ -228,7 +229,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
       );
     }
     if (state.existingRequest != null) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(AppUIConstants.spacing2Xl),
           child: Text(
@@ -241,9 +242,14 @@ class _BedRequestViewState extends State<_BedRequestView> {
     }
 
     final cubit = context.read<BedRequestCubit>();
-    final slot = state.selectedSlot;
-    final freeBeds = slot == null ? <String>[] : state.freeBedsFor(slot);
     final start = state.startDate ?? DateTime.now();
+    final taken = BedAvailability.takenBedIds(state.occupied);
+
+    // Group beds by room, keeping the room order from the PG's list.
+    final bedsByRoom = <String, List<BedOption>>{};
+    for (final bed in state.beds) {
+      bedsByRoom.putIfAbsent(bed.room.id, () => []).add(bed);
+    }
 
     return Form(
       key: _formKey,
@@ -269,46 +275,49 @@ class _BedRequestViewState extends State<_BedRequestView> {
             enabled: false,
             decoration: const InputDecoration(labelText: 'Phone'),
           ),
-          const PremiumSectionHeader('Room type'),
-          if (state.slots.isEmpty)
-            const Text(
-              'This PG has no room types available yet.',
+          const PremiumSectionHeader('Choose a bed'),
+          if (state.beds.isEmpty)
+            Text(
+              'This PG has no beds set up yet.',
               style: AppUIConstants.bodyMd,
             ),
-          for (final s in state.slots)
+          for (final entry in bedsByRoom.entries) ...[
             Padding(
-              padding: const EdgeInsets.only(bottom: AppUIConstants.spacingSm),
-              child: _SelectableCard(
-                selected: s.id == state.selectedSlotId,
-                enabled: state.freeBedsFor(s).isNotEmpty,
-                onTap: () => cubit.selectSlot(s.id),
-                title: s.name,
-                subtitle: '₹${s.price.toStringAsFixed(0)} / month',
-                trailing: state.freeBedsFor(s).isEmpty
-                    ? 'Full'
-                    : '${state.freeBedsFor(s).length} free',
+              padding: const EdgeInsets.only(
+                top: AppUIConstants.spacingSm,
+                bottom: AppUIConstants.spacingSm,
+              ),
+              child: Text(
+                'Room ${entry.value.first.room.roomNumber} · '
+                '${entry.value.first.room.sharingLabel} · '
+                '₹${entry.value.first.monthlyRent.toStringAsFixed(0)} per bed',
+                style: AppUIConstants.labelMd,
               ),
             ),
-          if (slot != null) ...[
-            const PremiumSectionHeader('Choose a bed'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final bed in freeBeds)
+                for (final bed in entry.value)
                   ChoiceChip(
-                    label: Text(bed),
-                    selected: bed == state.selectedBed,
-                    onSelected: (_) => cubit.selectBed(bed),
+                    label: Text(
+                      taken.contains(bed.bedId)
+                          ? 'Bed ${bed.bed.bedNumber} · Taken'
+                          : 'Bed ${bed.bed.bedNumber}',
+                    ),
+                    selected: bed.bedId == state.selectedBedId,
+                    onSelected: taken.contains(bed.bedId)
+                        ? null
+                        : (_) => cubit.selectBed(bed.bedId),
                     selectedColor: AppUIConstants.primarySoft,
                     backgroundColor: AppUIConstants.surfaceMuted,
                     side: BorderSide(
-                      color: bed == state.selectedBed
+                      color: bed.bedId == state.selectedBedId
                           ? AppUIConstants.primaryLight
                           : AppUIConstants.border,
                     ),
                     labelStyle: TextStyle(
-                      color: bed == state.selectedBed
+                      color: bed.bedId == state.selectedBedId
                           ? AppUIConstants.primaryLight
                           : AppUIConstants.textPrimary,
                       fontWeight: FontWeight.w600,
@@ -353,11 +362,11 @@ class _BedRequestViewState extends State<_BedRequestView> {
             child: Row(
               children: [
                 const Icon(
-                  Icons.event_outlined,
+                  Icons.event_rounded,
                   color: AppUIConstants.textSecondary,
                 ),
                 const SizedBox(width: AppUIConstants.spacingMd),
-                const Expanded(
+                Expanded(
                   child: Text('Move-in date', style: AppUIConstants.bodyMd),
                 ),
                 Text(
@@ -372,7 +381,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
             PremiumCard(
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text('Estimated rent', style: AppUIConstants.bodyMd),
                   ),
                   Text(
@@ -391,7 +400,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
 
   /// How the resident will pay: cash at the PG, or UPI straight to the owner
   /// (UPI ID with copy, QR to scan, optional transaction ID) - mirrors
-  /// Library Manager's seat request flow.
+  /// Library Manager's bed request flow.
   List<Widget> _paymentSection(BedRequestState state) {
     final lib = widget.library;
     final upiId = lib.ownerUpiId?.trim() ?? '';
@@ -452,7 +461,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                   ),
                   child: Row(
                     children: [
-                      const Text('UPI ID', style: AppUIConstants.bodySm),
+                      Text('UPI ID', style: AppUIConstants.bodySm),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -512,7 +521,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                                     ),
                                   ),
                                 ),
-                          errorBuilder: (_, _, _) => const SizedBox(
+                          errorBuilder: (_, _, _) => SizedBox(
                             width: 180,
                             height: 180,
                             child: Center(
@@ -528,7 +537,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Center(
+                Center(
                   child: Text(
                     'Tap to enlarge · Scan with any UPI app',
                     style: AppUIConstants.caption,
@@ -543,7 +552,7 @@ class _BedRequestViewState extends State<_BedRequestView> {
                 decoration: const InputDecoration(
                   labelText: 'UPI transaction ID (optional)',
                   hintText: '12-digit UTR from your UPI app',
-                  prefixIcon: Icon(Icons.receipt_long_outlined),
+                  prefixIcon: Icon(Icons.receipt_long_rounded),
                 ),
               ),
             ],
@@ -641,7 +650,7 @@ class _SuccessView extends StatelessWidget {
                   color: AppUIConstants.success,
                 ),
                 const SizedBox(height: AppUIConstants.spacingLg),
-                const Text('Request sent', style: AppUIConstants.headingLg),
+                Text('Request sent', style: AppUIConstants.headingLg),
                 const SizedBox(height: AppUIConstants.spacingSm),
                 Text(
                   'The owner of $pgName will review your request. You will '

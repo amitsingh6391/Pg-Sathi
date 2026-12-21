@@ -136,7 +136,7 @@ class _OwnerNoticesViewState extends State<_OwnerNoticesView>
         onPressed: _createNotice,
         backgroundColor: AppUIConstants.primary,
         elevation: 4,
-        icon: const Icon(Icons.add, color: Colors.white),
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: const Text(
           'New Notice',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
@@ -254,11 +254,11 @@ class _OwnerNoticesViewState extends State<_OwnerNoticesView>
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppUIConstants.radiusXl),
         ),
-        title: const Text(
+        title: Text(
           'Delete this notice?',
           style: AppUIConstants.headingSm,
         ),
-        content: const Text(
+        content: Text(
           'Tenants will no longer see it. This can\'t be undone.',
           style: AppUIConstants.bodyMd,
         ),

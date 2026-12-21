@@ -1,84 +1,176 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../domain/entities/custom_slot.dart';
-import '../../../../domain/entities/library.dart';
-import '../../cubit/membership_assignment_state.dart';
+import '../../../../domain/entities/membership.dart';
+import '../../../../domain/entities/pg_bed.dart';
+import '../../../../domain/entities/pg_room.dart';
 import '../../../core/app_ui_constants.dart';
+import '../../cubit/membership_assignment_state.dart';
+import 'bed_occupant_details_sheet.dart';
 import 'membership_header_widgets.dart';
 
-/// Step card for choosing a bed on the bed map and a room/rent plan.
-/// Collapses to a summary chip when selection is complete.
+/// Step 2 of the assignment flow: pick a bed.
 ///
-/// Supports two layouts, chosen by [useNewLayout]:
-///   - false -> classic plan-first flow (pick a room plan, then a bed).
-///   - true  -> bed-first flow (pick a bed from the full bed map, then a plan).
-class SeatSelectionCard extends StatelessWidget {
-  const SeatSelectionCard({
+/// Bed-first: every active bed of the PG is shown at once, grouped by room,
+/// with its status (free, taken and by whom, or reserved) and its own rent.
+/// A room filter narrows the view when there are many rooms. Taken beds stay
+/// selectable so an owner can book a future date.
+class BedSelectionCard extends StatefulWidget {
+  const BedSelectionCard({
     super.key,
-    required this.library,
     required this.state,
+    required this.onSetUpRooms,
     required this.isCollapsed,
     required this.enabled,
-    required this.onCustomSlotSelected,
-    required this.onSeatSelected,
+    required this.onBedSelected,
     required this.onChangeSelection,
-    this.useNewLayout = false,
-    this.slotSectionKey,
   });
 
-  final Library library;
   final MembershipAssignmentState state;
+
+  /// Opens room setup when the PG has no rooms yet.
+  final VoidCallback onSetUpRooms;
   final bool isCollapsed;
   final bool enabled;
-  final ValueChanged<String> onCustomSlotSelected;
-  final ValueChanged<String> onSeatSelected;
+
+  /// Called with the bed id and its room id when the owner taps a bed.
+  final void Function(String bedId, String roomId) onBedSelected;
   final VoidCallback onChangeSelection;
 
-  final bool useNewLayout;
-  final Key? slotSectionKey;
+  @override
+  State<BedSelectionCard> createState() => _BedSelectionCardState();
+}
+
+class _BedSelectionCardState extends State<BedSelectionCard> {
+  /// Room shown on its own. Null means all rooms.
+  String? _filterRoomId;
 
   @override
   Widget build(BuildContext context) {
-    if (isCollapsed) {
+    final state = widget.state;
+    final bedId = state.selectedBedId;
+    if (widget.isCollapsed && bedId != null) {
       return _CollapsedSelectionSummary(
-        seatId: state.selectedSeatId!,
-        customSlot: state.selectedCustomSlot,
-        onChangeSelection: onChangeSelection,
+        label: state.selectedBedLabel ?? 'Bed selected',
+        roomLabel: state.selectedRoomLabel,
+        rent: state.selectedBed?.monthlyRent,
+        onChangeSelection: widget.onChangeSelection,
       );
     }
 
-    if (useNewLayout) {
-      return _SeatFirstCard(
-        library: library,
-        state: state,
-        enabled: enabled,
-        slotSectionKey: slotSectionKey,
-        onCustomSlotSelected: onCustomSlotSelected,
-        onSeatSelected: onSeatSelected,
-      );
-    }
+    final rooms = state.activeRooms;
+    final beds = state.activeBeds;
+
+    final filterId = rooms.any((r) => r.id == _filterRoomId)
+        ? _filterRoomId
+        : null;
+    final visibleRooms = filterId == null
+        ? rooms
+        : rooms.where((r) => r.id == filterId).toList();
+
+    final total = beds.length;
+    final free = beds
+        .where((b) => state.existingMembershipForBed(b.id) == null)
+        .length;
 
     return MembershipStepCard(
       icon: Icons.bed_rounded,
       title: 'Choose a bed',
-      subtitle: 'Pick a room type, then a vacant bed',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      subtitle: 'Tap a free bed. Its room and rent are picked for you',
+      child: rooms.isEmpty
+          ? _NoRoomsHint(onSetUpRooms: widget.onSetUpRooms)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '$free free of $total beds',
+                        style: AppUIConstants.labelMd,
+                      ),
+                    ),
+                    const _Legend(),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (rooms.length > 1) ...[
+                  _RoomFilterChips(
+                    rooms: rooms,
+                    bedsOf: (room) => _bedsOf(state, room),
+                    selectedId: filterId,
+                    isHeld: (bed) =>
+                        state.existingMembershipForBed(bed.id) != null,
+                    onSelected: (id) => setState(() => _filterRoomId = id),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                for (final room in visibleRooms) ...[
+                  _RoomBeds(
+                    room: room,
+                    beds: _bedsOf(state, room),
+                    state: state,
+                    enabled: widget.enabled,
+                    onBedTap: (bed) => widget.onBedSelected(bed.id, bed.roomId),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                Text(
+                  'Taken beds can still be booked for a future date.',
+                  style: AppUIConstants.caption,
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// Beds of one room, ordered by bed number.
+List<PgBed> _bedsOf(MembershipAssignmentState state, PgRoom room) {
+  final beds = state.activeBeds.where((b) => b.roomId == room.id).toList()
+    ..sort((a, b) => a.bedNumber.compareTo(b.bedNumber));
+  return beds;
+}
+
+// ===========================================================================
+// Room filter
+// ===========================================================================
+
+class _RoomFilterChips extends StatelessWidget {
+  const _RoomFilterChips({
+    required this.rooms,
+    required this.bedsOf,
+    required this.isHeld,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  final List<PgRoom> rooms;
+  final List<PgBed> Function(PgRoom room) bedsOf;
+  final bool Function(PgBed bed) isHeld;
+  final String? selectedId;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 38,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
         children: [
-          _PlanSelector(
-            state: state,
-            enabled: enabled,
-            onSelected: onCustomSlotSelected,
+          _FilterChip(
+            label: 'All rooms',
+            selected: selectedId == null,
+            onTap: () => onSelected(null),
           ),
-          if (state.selectedCustomSlotId != null) ...[
-            const SizedBox(height: 16),
-            const _BedLegend(),
-            const SizedBox(height: 4),
-            _ClassicBedMap(
-              library: library,
-              state: state,
-              enabled: enabled,
-              onSeatSelected: onSeatSelected,
+          for (final room in rooms) ...[
+            const SizedBox(width: 8),
+            _FilterChip(
+              label:
+                  'Room ${room.roomNumber} · '
+                  '${bedsOf(room).where((b) => !isHeld(b)).length} free',
+              selected: selectedId == room.id,
+              onTap: () => onSelected(room.id),
             ),
           ],
         ],
@@ -87,23 +179,383 @@ class SeatSelectionCard extends StatelessWidget {
   }
 }
 
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppUIConstants.primary : AppUIConstants.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? AppUIConstants.primary : AppUIConstants.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: selected ? Colors.white : AppUIConstants.textPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ===========================================================================
-// Collapsed summary
+// Beds of one room
+// ===========================================================================
+
+enum _BedStatus { free, selected, occupied, reserved }
+
+class _RoomBeds extends StatelessWidget {
+  const _RoomBeds({
+    required this.room,
+    required this.beds,
+    required this.state,
+    required this.enabled,
+    required this.onBedTap,
+  });
+
+  final PgRoom room;
+  final List<PgBed> beds;
+  final MembershipAssignmentState state;
+  final bool enabled;
+  final ValueChanged<PgBed> onBedTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final free = beds
+        .where((b) => state.existingMembershipForBed(b.id) == null)
+        .length;
+    final isFull = beds.isNotEmpty && free == 0;
+    final rents = beds.map((b) => b.monthlyRent).toSet();
+    final rentText = rents.isEmpty
+        ? 'No rent set'
+        : rents.length == 1
+        ? '₹${rents.first.toStringAsFixed(0)}/month'
+        : 'from ₹${rents.reduce((a, b) => a < b ? a : b).toStringAsFixed(0)}/month';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Room ${room.roomNumber} · ${room.sharingLabel}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppUIConstants.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '$rentText · ${isFull ? 'Full' : '$free of ${beds.length} free'}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isFull
+                    ? AppUIConstants.error
+                    : AppUIConstants.textSecondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (beds.isEmpty)
+          const _Hint(
+            icon: Icons.info_outline_rounded,
+            text: 'This room has no active beds.',
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppUIConstants.surface,
+              borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+              border: Border.all(color: AppUIConstants.border),
+            ),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final bed in beds)
+                  _BedTile(
+                    label: 'Bed ${bed.bedNumber}',
+                    status: _statusOf(bed),
+                    holderName: _holderName(bed),
+                    enabled: enabled,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onBedTap(bed);
+                    },
+                    onLongPress: _statusOf(bed) == _BedStatus.free
+                        ? null
+                        : () => showBedOccupantDetailsSheet(
+                            context,
+                            bedLabel: bedLabelFor(
+                              room.roomNumber,
+                              bed.bedNumber,
+                            ),
+                            occupants: sortedBedOccupants(
+                              state.memberships.where((m) => m.bedId == bed.id),
+                            ),
+                          ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  _BedStatus _statusOf(PgBed bed) {
+    if (state.selectedBedId == bed.id) return _BedStatus.selected;
+    final holder = state.existingMembershipForBed(bed.id);
+    if (holder == null) return _BedStatus.free;
+    return holder.status == MembershipStatus.pendingPayment
+        ? _BedStatus.reserved
+        : _BedStatus.occupied;
+  }
+
+  String? _holderName(PgBed bed) {
+    final holder = state.existingMembershipForBed(bed.id);
+    if (holder == null) return null;
+    final name = holder.studentName?.trim() ?? '';
+    return name.isNotEmpty ? name : holder.phoneNumber;
+  }
+}
+
+class _BedTile extends StatelessWidget {
+  const _BedTile({
+    required this.label,
+    required this.status,
+    required this.enabled,
+    required this.onTap,
+    this.holderName,
+    this.onLongPress,
+  });
+
+  final String label;
+  final _BedStatus status;
+  final String? holderName;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  /// Shows the tenants on an occupied or reserved bed. Null for free beds.
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color bg, Color border, Color fg, String sub) = switch (status) {
+      _BedStatus.selected => (
+        AppUIConstants.primary,
+        AppUIConstants.primary,
+        Colors.white,
+        'Selected',
+      ),
+      _BedStatus.free => (
+        AppUIConstants.surface,
+        AppUIConstants.success.withValues(alpha: 0.6),
+        AppUIConstants.textPrimary,
+        'Free',
+      ),
+      _BedStatus.occupied => (
+        AppUIConstants.surfaceMuted,
+        AppUIConstants.border,
+        AppUIConstants.textSecondary,
+        holderName ?? 'Occupied',
+      ),
+      _BedStatus.reserved => (
+        AppUIConstants.warning.withValues(alpha: 0.08),
+        AppUIConstants.warning.withValues(alpha: 0.5),
+        AppUIConstants.textPrimary,
+        holderName ?? 'Reserved',
+      ),
+    };
+    final subColor = status == _BedStatus.selected
+        ? Colors.white.withValues(alpha: 0.9)
+        : AppUIConstants.textSecondary;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        onLongPress: onLongPress,
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 96,
+          height: 62,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+            border: Border.all(
+              color: border,
+              width: status == _BedStatus.selected ? 1.6 : 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                sub,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: subColor),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _dot(AppUIConstants.success),
+        const SizedBox(width: 4),
+        Text('Free', style: AppUIConstants.caption),
+        const SizedBox(width: 8),
+        _dot(AppUIConstants.textTertiary),
+        const SizedBox(width: 4),
+        Text('Taken', style: AppUIConstants.caption),
+        const SizedBox(width: 8),
+        _dot(AppUIConstants.warning),
+        const SizedBox(width: 4),
+        Text('Reserved', style: AppUIConstants.caption),
+      ],
+    );
+  }
+
+  Widget _dot(Color color) => Container(
+    width: 8,
+    height: 8,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
+}
+
+class _NoRoomsHint extends StatelessWidget {
+  const _NoRoomsHint({required this.onSetUpRooms});
+
+  final VoidCallback onSetUpRooms;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _Hint(
+          icon: Icons.meeting_room_rounded,
+          text:
+              'No rooms yet. Set up rooms and beds, with rent for each bed, '
+              'before assigning a resident.',
+        ),
+        const SizedBox(height: 10),
+        TextButton.icon(
+          onPressed: onSetUpRooms,
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: const Text('Set up rooms & beds'),
+        ),
+      ],
+    );
+  }
+}
+
+class _Hint extends StatelessWidget {
+  const _Hint({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppUIConstants.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppUIConstants.textSecondary),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: AppUIConstants.bodySm)),
+        ],
+      ),
+    );
+  }
+}
+
+// ===========================================================================
+// Collapsed summary (after a bed is chosen)
 // ===========================================================================
 
 class _CollapsedSelectionSummary extends StatelessWidget {
   const _CollapsedSelectionSummary({
-    required this.seatId,
+    required this.label,
     required this.onChangeSelection,
-    this.customSlot,
+    this.roomLabel,
+    this.rent,
   });
 
-  final String seatId;
-  final CustomSlot? customSlot;
+  final String label;
+  final String? roomLabel;
+  final double? rent;
   final VoidCallback onChangeSelection;
 
   @override
   Widget build(BuildContext context) {
+    final details = [
+      if (roomLabel != null) roomLabel!,
+      if (rent != null) '₹${rent!.toStringAsFixed(0)}/month',
+    ].join(' · ');
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.all(14),
@@ -113,60 +565,29 @@ class _CollapsedSelectionSummary extends StatelessWidget {
         border: Border.all(
           color: AppUIConstants.primaryLight.withValues(alpha: 0.45),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppUIConstants.primaryLight.withValues(alpha: 0.12),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Row(
         children: [
           Container(
-            width: 46,
+            constraints: const BoxConstraints(minWidth: 56),
             height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               color: AppUIConstants.primary,
               borderRadius: BorderRadius.circular(AppUIConstants.radiusSm + 2),
-              boxShadow: [
-                BoxShadow(
-                  color: AppUIConstants.primaryLight.withValues(alpha: 0.4),
-                  blurRadius: 12,
-                ),
-              ],
             ),
             alignment: Alignment.center,
-            child: Text(
-              seatId,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
-            ),
+            child: const Icon(Icons.bed_rounded, color: Colors.white, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.check_circle_rounded,
-                      color: AppUIConstants.success,
-                      size: 14,
-                    ),
-                    const SizedBox(width: 4),
-                    Text('Bed $seatId selected', style: AppUIConstants.bodyLg),
-                  ],
-                ),
+                Text(label, style: AppUIConstants.bodyLg),
                 const SizedBox(height: 2),
                 Text(
-                  customSlot != null
-                      ? '${customSlot!.name} · ₹${customSlot!.price.toInt()}/month'
-                      : 'Custom room type',
+                  details.isEmpty ? 'Bed selected' : details,
                   style: AppUIConstants.bodySm,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -187,705 +608,6 @@ class _CollapsedSelectionSummary extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ===========================================================================
-// Legend + bed chip
-// ===========================================================================
-
-enum _BedVisual { vacant, selected, occupied, reserved }
-
-class _BedLegend extends StatelessWidget {
-  const _BedLegend();
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 14,
-      runSpacing: 6,
-      children: const [
-        _LegendItem(visual: _BedVisual.vacant, label: 'Vacant'),
-        _LegendItem(visual: _BedVisual.selected, label: 'Selected'),
-        _LegendItem(visual: _BedVisual.reserved, label: 'Reserved'),
-        _LegendItem(visual: _BedVisual.occupied, label: 'Occupied'),
-      ],
-    );
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.visual, required this.label});
-
-  final _BedVisual visual;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = _BedStyle.of(visual);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 14,
-          height: 14,
-          decoration: BoxDecoration(
-            color: style.fill,
-            border: Border.all(color: style.border, width: 1.5),
-            borderRadius: BorderRadius.circular(5),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(label, style: AppUIConstants.caption),
-      ],
-    );
-  }
-}
-
-class _BedStyle {
-  const _BedStyle(this.fill, this.border, this.text);
-
-  final Color fill;
-  final Color border;
-  final Color text;
-
-  static _BedStyle of(_BedVisual v) {
-    switch (v) {
-      case _BedVisual.selected:
-        return const _BedStyle(
-          AppUIConstants.primary,
-          AppUIConstants.primaryLight,
-          Colors.white,
-        );
-      case _BedVisual.occupied:
-        return const _BedStyle(
-          AppUIConstants.surfaceMuted,
-          AppUIConstants.divider,
-          AppUIConstants.textTertiary,
-        );
-      case _BedVisual.reserved:
-        return _BedStyle(
-          AppUIConstants.warning.withValues(alpha: 0.14),
-          AppUIConstants.warning.withValues(alpha: 0.6),
-          AppUIConstants.warning,
-        );
-      case _BedVisual.vacant:
-        return _BedStyle(
-          AppUIConstants.primaryLight.withValues(alpha: 0.06),
-          AppUIConstants.primaryLight.withValues(alpha: 0.55),
-          AppUIConstants.primaryLight,
-        );
-    }
-  }
-}
-
-/// A single bed on the bed map with press / select micro-interactions.
-class _BedChip extends StatefulWidget {
-  const _BedChip({
-    required this.label,
-    required this.visual,
-    required this.enabled,
-    required this.onTap,
-    required this.index,
-  });
-
-  final String label;
-  final _BedVisual visual;
-  final bool enabled;
-  final VoidCallback onTap;
-  final int index;
-
-  @override
-  State<_BedChip> createState() => _BedChipState();
-}
-
-class _BedChipState extends State<_BedChip> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = _BedStyle.of(widget.visual);
-    final selected = widget.visual == _BedVisual.selected;
-    final unavailable =
-        widget.visual == _BedVisual.occupied ||
-        widget.visual == _BedVisual.reserved;
-    final delay = 140 + (widget.index > 24 ? 24 : widget.index) * 14;
-
-    return TweenAnimationBuilder<double>(
-      duration: Duration(milliseconds: delay),
-      tween: Tween(begin: 0, end: 1),
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.scale(scale: 0.85 + 0.15 * value, child: child),
-      ),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: widget.enabled
-            ? (_) => setState(() => _pressed = true)
-            : null,
-        onTapCancel: () => setState(() => _pressed = false),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTap: widget.enabled ? widget.onTap : null,
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutBack,
-          scale: _pressed ? 0.9 : (selected ? 1.07 : 1),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            decoration: BoxDecoration(
-              color: style.fill,
-              borderRadius: BorderRadius.circular(AppUIConstants.radiusSm),
-              border: Border.all(color: style.border, width: selected ? 2 : 1),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: AppUIConstants.primaryLight.withValues(
-                          alpha: 0.45,
-                        ),
-                        blurRadius: 14,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : const [],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  unavailable ? Icons.person_rounded : Icons.bed_rounded,
-                  size: 13,
-                  color: style.text.withValues(alpha: 0.85),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  widget.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: style.text,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Lays out [seats] in groups of [groupSize] with a small header per group.
-class _BedGroups extends StatelessWidget {
-  const _BedGroups({
-    required this.seats,
-    required this.visualFor,
-    required this.enabled,
-    required this.onSeatSelected,
-    this.title,
-  });
-
-  final List<String> seats;
-  final _BedVisual Function(String seatId) visualFor;
-  final bool enabled;
-  final ValueChanged<String> onSeatSelected;
-  final String? title;
-  static const int groupSize = 10;
-
-  @override
-  Widget build(BuildContext context) {
-    final groups = <List<String>>[];
-    for (var i = 0; i < seats.length; i += groupSize) {
-      groups.add(
-        seats.sublist(
-          i,
-          i + groupSize > seats.length ? seats.length : i + groupSize,
-        ),
-      );
-    }
-
-    var running = 0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final group in groups)
-          Builder(
-            builder: (context) {
-              final startIndex = running;
-              running += group.length;
-              final vacant = group
-                  .where((s) => visualFor(s) == _BedVisual.vacant)
-                  .length;
-              final header = (title != null && groups.length == 1)
-                  ? title!
-                  : '${group.first} – ${group.last}';
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 14, bottom: 8),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.meeting_room_rounded,
-                          size: 14,
-                          color: AppUIConstants.textTertiary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          header,
-                          style: const TextStyle(
-                            color: AppUIConstants.textSecondary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text('$vacant vacant', style: AppUIConstants.caption),
-                      ],
-                    ),
-                  ),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 5,
-                          childAspectRatio: 1.15,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                        ),
-                    itemCount: group.length,
-                    itemBuilder: (context, i) {
-                      final seatId = group[i];
-                      return _BedChip(
-                        label: seatId,
-                        visual: visualFor(seatId),
-                        enabled: enabled,
-                        index: startIndex + i,
-                        onTap: () => onSeatSelected(seatId),
-                      );
-                    },
-                  ),
-                ],
-              );
-            },
-          ),
-      ],
-    );
-  }
-}
-
-// ===========================================================================
-// Classic (plan-first) bed map
-// ===========================================================================
-
-class _ClassicBedMap extends StatelessWidget {
-  const _ClassicBedMap({
-    required this.library,
-    required this.state,
-    required this.enabled,
-    required this.onSeatSelected,
-  });
-
-  final Library library;
-  final MembershipAssignmentState state;
-  final bool enabled;
-  final ValueChanged<String> onSeatSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    // Use bed group labels if selected (honours prefix & start number),
-    // otherwise fall back to PG capacity with default B numbering.
-    final slot = state.selectedCustomSlot;
-    final seats = slot != null
-        ? slot.seatLabels
-        : List.generate(library.capacity, (i) => 'B${i + 1}');
-
-    return _BedGroups(
-      seats: seats,
-      title: slot?.name,
-      enabled: enabled,
-      onSeatSelected: onSeatSelected,
-      visualFor: (seatId) {
-        if (state.selectedSeatId == seatId) return _BedVisual.selected;
-        if (state.isSeatCustomSlotOccupied(
-          seatId,
-          state.selectedCustomSlotId!,
-        )) {
-          return _BedVisual.occupied;
-        }
-        if (state.isSeatCustomSlotReserved(
-          seatId,
-          state.selectedCustomSlotId!,
-        )) {
-          return _BedVisual.reserved;
-        }
-        return _BedVisual.vacant;
-      },
-    );
-  }
-}
-
-// ===========================================================================
-// Bed-first layout
-// ===========================================================================
-
-class _SeatFirstCard extends StatelessWidget {
-  const _SeatFirstCard({
-    required this.library,
-    required this.state,
-    required this.enabled,
-    required this.onCustomSlotSelected,
-    required this.onSeatSelected,
-    this.slotSectionKey,
-  });
-
-  final Library library;
-  final MembershipAssignmentState state;
-  final bool enabled;
-  final ValueChanged<String> onCustomSlotSelected;
-  final ValueChanged<String> onSeatSelected;
-  final Key? slotSectionKey;
-
-  @override
-  Widget build(BuildContext context) {
-    return MembershipStepCard(
-      icon: Icons.bed_rounded,
-      title: 'Choose a bed',
-      subtitle: 'Tap a vacant bed on the bed map',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _BedLegend(),
-          _SeatLayoutGrid(
-            library: library,
-            state: state,
-            enabled: enabled,
-            onSeatSelected: onSeatSelected,
-          ),
-          if (state.selectedSeatId != null) ...[
-            const SizedBox(height: 16),
-            Container(
-              key: slotSectionKey,
-              child: _PlanSelector(
-                seatId: state.selectedSeatId,
-                state: state,
-                enabled: enabled,
-                onSelected: onCustomSlotSelected,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SeatLayoutGrid extends StatelessWidget {
-  const _SeatLayoutGrid({
-    required this.library,
-    required this.state,
-    required this.enabled,
-    required this.onSeatSelected,
-  });
-
-  final Library library;
-  final MembershipAssignmentState state;
-  final bool enabled;
-  final ValueChanged<String> onSeatSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final maxSlotCapacity = state.customSlots.fold<int>(
-      0,
-      (max, s) => s.capacity > max ? s.capacity : max,
-    );
-    final totalSeats =
-        (library.totalSeatCapacity != null && library.totalSeatCapacity! > 0)
-        ? library.totalSeatCapacity!
-        : (library.capacity > maxSlotCapacity
-              ? library.capacity
-              : maxSlotCapacity);
-
-    if (totalSeats <= 0) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(
-          child: Text(
-            'No beds configured. Set your total beds in PG settings.',
-            textAlign: TextAlign.center,
-            style: AppUIConstants.bodySm,
-          ),
-        ),
-      );
-    }
-
-    final seats = List.generate(totalSeats, (i) => 'B${i + 1}');
-
-    return _BedGroups(
-      seats: seats,
-      enabled: enabled,
-      onSeatSelected: onSeatSelected,
-      visualFor: (seatId) {
-        if (state.selectedSeatId == seatId) return _BedVisual.selected;
-        switch (state.seatLayoutStatus(seatId)) {
-          case SeatLayoutStatus.occupied:
-            return _BedVisual.occupied;
-          case SeatLayoutStatus.reserved:
-            return _BedVisual.reserved;
-          case SeatLayoutStatus.partiallyAvailable:
-          case SeatLayoutStatus.available:
-            return _BedVisual.vacant;
-        }
-      },
-    );
-  }
-}
-
-// ===========================================================================
-// Room / rent plan selector
-// ===========================================================================
-
-/// Room plan picker. When [seatId] is given it also shows the bed status for
-/// each plan and the number of booked beds.
-class _PlanSelector extends StatelessWidget {
-  const _PlanSelector({
-    required this.state,
-    required this.enabled,
-    required this.onSelected,
-    this.seatId,
-  });
-
-  final MembershipAssignmentState state;
-  final bool enabled;
-  final ValueChanged<String> onSelected;
-  final String? seatId;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.customSlots.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.meeting_room_rounded,
-              size: 16,
-              color: AppUIConstants.primaryLight,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              seatId != null
-                  ? 'Select room type for bed $seatId'
-                  : 'Room types',
-              style: AppUIConstants.bodyLg.copyWith(fontSize: 13),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final w = constraints.maxWidth;
-            final cardWidth = w > 400 ? (w - 8) / 2 : w;
-            return Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: state.customSlots.map((slot) {
-                final isSelected = state.selectedCustomSlotId == slot.id;
-                final bookedCount = state.bookedCountForSlot(slot.id);
-                final isFull =
-                    slot.capacity > 0 && bookedCount >= slot.capacity;
-                final fill = slot.capacity > 0
-                    ? (bookedCount / slot.capacity).clamp(0.0, 1.0)
-                    : 0.0;
-                return SizedBox(
-                  width: cardWidth,
-                  child: _PlanTile(
-                    name: slot.name,
-                    price: '₹${slot.price.toInt()}/month',
-                    booked: slot.capacity > 0
-                        ? '$bookedCount/${slot.capacity} beds booked'
-                        : null,
-                    fill: fill,
-                    isFull: isFull,
-                    isSelected: isSelected,
-                    badge: seatId == null
-                        ? null
-                        : _statusBadge(
-                            state.isSeatCustomSlotOccupied(seatId!, slot.id),
-                            state.isSeatCustomSlotReserved(seatId!, slot.id),
-                          ),
-                    onTap: enabled ? () => onSelected(slot.id) : null,
-                  ),
-                );
-              }).toList(),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _statusBadge(bool occupied, bool reserved) {
-    final String label;
-    final Color color;
-    if (occupied) {
-      label = 'Occupied';
-      color = AppUIConstants.error;
-    } else if (reserved) {
-      label = 'Reserved';
-      color = AppUIConstants.warning;
-    } else {
-      label = 'Vacant';
-      color = AppUIConstants.primaryLight;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppUIConstants.surfaceMuted,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 9.5,
-          fontWeight: FontWeight.bold,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _PlanTile extends StatelessWidget {
-  const _PlanTile({
-    required this.name,
-    required this.price,
-    required this.fill,
-    required this.isFull,
-    required this.isSelected,
-    required this.onTap,
-    this.booked,
-    this.badge,
-  });
-
-  final String name;
-  final String price;
-  final String? booked;
-  final double fill;
-  final bool isFull;
-  final bool isSelected;
-  final Widget? badge;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    const accent = AppUIConstants.primaryLight;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      decoration: BoxDecoration(
-        color: isSelected
-            ? accent.withValues(alpha: 0.1)
-            : AppUIConstants.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
-        border: Border.all(
-          color: isSelected ? accent : AppUIConstants.border,
-          width: isSelected ? 1.8 : 1,
-        ),
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: accent.withValues(alpha: 0.2),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : const [],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13.5,
-                          color: isSelected
-                              ? accent
-                              : AppUIConstants.textPrimary,
-                        ),
-                      ),
-                    ),
-                    if (badge != null) ...[const SizedBox(width: 6), badge!],
-                    if (isSelected) ...[
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.check_circle_rounded,
-                        color: accent,
-                        size: 16,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  price,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppUIConstants.textSecondary,
-                  ),
-                ),
-                if (booked != null) ...[
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: fill,
-                      minHeight: 4,
-                      backgroundColor: AppUIConstants.border,
-                      valueColor: AlwaysStoppedAnimation(
-                        isFull
-                            ? AppUIConstants.error
-                            : AppUIConstants.primaryLight,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    booked!,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      color: isFull
-                          ? AppUIConstants.error
-                          : AppUIConstants.textTertiary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -6,14 +6,11 @@ import '../core/core.dart';
 import '../entities/membership.dart';
 import '../entities/payment.dart';
 import '../entities/payment_breakdown.dart';
-import '../entities/slot.dart';
 import '../failures/membership_failures.dart';
-import '../failures/seat_failures.dart';
+import '../failures/bed_failures.dart';
 import '../repositories/membership_repository.dart';
 import '../repositories/payment_repository.dart';
 import '../repositories/library_repository.dart';
-import '../repositories/slot_repository.dart';
-import '../repositories/seat_repository.dart';
 import 'generate_invoice.dart';
 
 /// Use case for renewing an expiring or expired membership.
@@ -25,8 +22,6 @@ class RenewMembership
     required this.membershipRepository,
     required this.paymentRepository,
     required this.libraryRepository,
-    required this.slotRepository,
-    required this.seatRepository,
     required this.analyticsService,
     this.generateInvoice,
   });
@@ -34,8 +29,6 @@ class RenewMembership
   final MembershipRepository membershipRepository;
   final PaymentRepository paymentRepository;
   final LibraryRepository libraryRepository;
-  final SlotRepository slotRepository;
-  final SeatRepository seatRepository;
   final AnalyticsService analyticsService;
   final GenerateInvoice? generateInvoice;
 
@@ -85,22 +78,25 @@ class RenewMembership
         );
       }
 
-      // 4. Check seat availability - check if seat is occupied by another active membership
-      if (currentMembership.assignedSeatId != null) {
-        final occupiedResult = await membershipRepository
-            .getMembershipBySeatAndSlot(
+      // 4. Check bed availability - the bed must not be held by another
+      // active stay.
+      final bedId = currentMembership.bedId;
+      if (bedId != null) {
+        final occupantsResult = await membershipRepository
+            .getMembershipsByBedId(
               libraryId: currentMembership.libraryId,
-              seatId: currentMembership.assignedSeatId!,
-              slot: currentMembership.slot ?? Slot.morning, // Default fallback
+              bedId: bedId,
             );
-
-        final occupiedMembership = occupiedResult.getOrElse(() => null);
-        if (occupiedMembership != null &&
-            occupiedMembership.id != currentMembership.id &&
-            occupiedMembership.status == MembershipStatus.active) {
+        final occupants = occupantsResult.getOrElse(() => const []);
+        final taken = occupants.any(
+          (m) =>
+              m.id != currentMembership.id &&
+              m.status == MembershipStatus.active,
+        );
+        if (taken) {
           return const Left(
-            SeatAlreadyOccupiedFailure(
-              message: 'Seat is already occupied by another student',
+            BedAlreadyOccupiedFailure(
+              message: 'Bed is already occupied by another student',
             ),
           );
         }
@@ -117,9 +113,10 @@ class RenewMembership
         endDate: endDate,
         status: MembershipStatus.pendingPayment, // Will be activated on payment
         phoneNumber: currentMembership.phoneNumber,
-        assignedSeatId: currentMembership.assignedSeatId,
-        slot: currentMembership.slot,
-        slotId: currentMembership.slotId,
+        roomId: currentMembership.roomId,
+        bedId: currentMembership.bedId,
+        bedLabel: currentMembership.bedLabel,
+        monthlyRent: currentMembership.monthlyRent,
         createdAt: DateTime.now(),
         paymentMethod: params.paymentMethod,
         paymentStatus: MembershipPaymentStatus.pending,

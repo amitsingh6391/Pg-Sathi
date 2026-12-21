@@ -98,7 +98,6 @@ class _RevenueAnalyticsScreenState extends State<RevenueAnalyticsScreen> {
     return Scaffold(
       backgroundColor: AppUIConstants.background,
       appBar: AppBar(
-        backgroundColor: AppUIConstants.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,
@@ -106,7 +105,7 @@ class _RevenueAnalyticsScreenState extends State<RevenueAnalyticsScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Revenue', style: AppUIConstants.headingMd),
+            Text('Revenue', style: AppUIConstants.headingMd),
             Text(widget.libraryName, style: AppUIConstants.caption),
           ],
         ),
@@ -331,7 +330,7 @@ class _SummarySection extends StatelessWidget {
       children: [
         Expanded(
           child: PremiumStatTile(
-            icon: Icons.date_range_outlined,
+            icon: Icons.date_range_rounded,
             value: indianRupeeCurrencyFormat.format(analytics.yearEarnings),
             label: 'This year',
             color: AppUIConstants.primaryLight,
@@ -340,7 +339,7 @@ class _SummarySection extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: PremiumStatTile(
-            icon: Icons.all_inclusive,
+            icon: Icons.all_inclusive_rounded,
             value: indianRupeeCurrencyFormat.format(analytics.allTimeEarnings),
             label: 'All time',
             color: AppUIConstants.primaryLight,
@@ -920,7 +919,7 @@ class _PendingApprovalsSection extends StatelessWidget {
       child: Row(
         children: [
           const Icon(
-            Icons.pending_actions_outlined,
+            Icons.pending_actions_rounded,
             color: AppUIConstants.warning,
             size: 24,
           ),
@@ -1046,9 +1045,9 @@ class _RecentPaymentsSection extends StatelessWidget {
     switch (mode) {
       case PaymentMode.online:
       case PaymentMode.upi:
-        return Icons.account_balance_outlined;
+        return Icons.account_balance_rounded;
       case PaymentMode.cash:
-        return Icons.payments_outlined;
+        return Icons.payments_rounded;
     }
   }
 }
@@ -1133,9 +1132,9 @@ class _EmptyAnalytics extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('No revenue data yet', style: AppUIConstants.headingMd),
+            Text('No revenue data yet', style: AppUIConstants.headingMd),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Rent payments and expenses will\nshow up here as they come in.',
               style: AppUIConstants.bodyMd,
               textAlign: TextAlign.center,

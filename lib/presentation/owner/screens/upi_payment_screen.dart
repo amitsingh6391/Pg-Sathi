@@ -185,7 +185,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          const Text('Amount to pay', style: AppUIConstants.bodyMd),
+          Text('Amount to pay', style: AppUIConstants.bodyMd),
           const SizedBox(height: 4),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: _amount),
@@ -337,7 +337,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
             borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
           ),
         ),
-        icon: const Icon(Icons.check_circle_outline, size: 18),
+        icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
         label: const Text(
           'I\'ve already paid',
           style: TextStyle(fontWeight: FontWeight.w600),
@@ -366,13 +366,13 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Icons.receipt_long,
+                      Icons.receipt_long_rounded,
                       color: AppUIConstants.success,
                       size: 20,
                     ),
                   ),
                   const SizedBox(width: AppUIConstants.spacingMd),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -401,7 +401,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                   filled: true,
                   fillColor: AppUIConstants.surfaceMuted,
                   prefixIcon: const Icon(
-                    Icons.tag,
+                    Icons.tag_rounded,
                     color: AppUIConstants.textSecondary,
                   ),
                   border: OutlineInputBorder(
@@ -482,7 +482,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
-            Icons.info_outline,
+            Icons.info_outline_rounded,
             color: AppUIConstants.primaryLight,
             size: 20,
           ),
@@ -513,7 +513,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
           title: 'Pay via UPI (Free)',
           subtitle: 'Copy UPI ID and pay manually\nVerification: Up to 1 hour',
           amount: amount,
-          icon: Icons.account_balance_wallet_outlined,
+          icon: Icons.account_balance_wallet_rounded,
           color: AppUIConstants.success,
           onTap: () => _showManualUpiOption(),
           badge: 'RECOMMENDED',
@@ -524,7 +524,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
           title: 'Pay via Razorpay (Instant)',
           subtitle: 'Credit/Debit Card, UPI, NetBanking\nInstant verification',
           amount: razorpayAmount,
-          icon: Icons.payment,
+          icon: Icons.payment_rounded,
           color: AppUIConstants.primaryLight,
           onTap: () => _initiateRazorpay(),
           badge: '+ 2.5% charges',
@@ -561,7 +561,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                       ),
                     ),
                     child: const Icon(
-                      Icons.apple,
+                      Icons.apple_rounded,
                       color: AppUIConstants.primaryLight,
                       size: 30,
                     ),
@@ -571,7 +571,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'In-App Purchase',
                           style: AppUIConstants.headingSm,
                         ),
@@ -694,7 +694,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
               ),
             ),
             const Icon(
-              Icons.arrow_forward_ios,
+              Icons.arrow_forward_ios_rounded,
               size: 16,
               color: AppUIConstants.textTertiary,
             ),
@@ -727,15 +727,15 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
   }
 
   IconData _getUpiAppIcon(String appName) {
-    if (appName.toLowerCase().contains('phonepe')) return Icons.phone_android;
+    if (appName.toLowerCase().contains('phonepe')) return Icons.phone_android_rounded;
     if (appName.toLowerCase().contains('google') ||
         appName.toLowerCase().contains('pay')) {
-      return Icons.payment;
+      return Icons.payment_rounded;
     }
-    if (appName.toLowerCase().contains('paytm')) return Icons.wallet;
-    if (appName.toLowerCase().contains('amazon')) return Icons.shopping_cart;
-    if (appName.toLowerCase().contains('cred')) return Icons.credit_card;
-    return Icons.account_balance;
+    if (appName.toLowerCase().contains('paytm')) return Icons.wallet_rounded;
+    if (appName.toLowerCase().contains('amazon')) return Icons.shopping_cart_rounded;
+    if (appName.toLowerCase().contains('cred')) return Icons.credit_card_rounded;
+    return Icons.account_balance_rounded;
   }
 
   Color _getUpiAppColor(String appName) {
@@ -1048,7 +1048,7 @@ class _UpiPaymentScreenState extends State<UpiPaymentScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.celebration_outlined,
+                        Icons.celebration_rounded,
                         color: AppUIConstants.success,
                         size: 20,
                       ),
@@ -1167,7 +1167,7 @@ class _UpiIdChipState extends State<_UpiIdChip> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('UPI ID', style: AppUIConstants.caption),
+                  Text('UPI ID', style: AppUIConstants.caption),
                   Text(
                     SubscriptionPlan.upiId,
                     style: AppUIConstants.bodyLg,

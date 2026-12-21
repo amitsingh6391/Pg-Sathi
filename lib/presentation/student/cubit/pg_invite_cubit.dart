@@ -1,11 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/membership.dart';
 import '../../../domain/repositories/auth_repository.dart';
 import '../../../domain/repositories/library_repository.dart';
 import '../../../domain/repositories/membership_repository.dart';
-import '../../../domain/usecases/get_slots_by_library.dart';
+import '../../../domain/repositories/room_repository.dart';
 import 'bed_availability.dart';
 import 'pg_invite_state.dart';
 
@@ -16,13 +15,13 @@ class PgInviteCubit extends Cubit<PgInviteState> {
     required this.libraryRepository,
     required this.authRepository,
     required this.membershipRepository,
-    required this.getSlotsByLibrary,
+    required this.roomRepository,
   }) : super(const PgInviteState());
 
   final LibraryRepository libraryRepository;
   final AuthRepository authRepository;
   final MembershipRepository membershipRepository;
-  final GetSlotsByLibrary getSlotsByLibrary;
+  final RoomRepository roomRepository;
 
   /// Set [silent] to refresh in place without showing the loading spinner
   /// (e.g. after the resident sends a request).
@@ -42,15 +41,15 @@ class PgInviteCubit extends Cubit<PgInviteState> {
     // Everything below depends only on pgId + user, so fetch it in one
     // parallel round instead of waiting for the PG before starting the rest.
     final libraryFuture = libraryRepository.getLibraryById(pgId);
-    final slotsFuture = getSlotsByLibrary(
-      GetSlotsByLibraryParams(libraryId: pgId, activeOnly: true),
-    );
+    final roomsFuture = roomRepository.getRoomsByLibrary(pgId);
+    final bedsFuture = roomRepository.getBedsByLibrary(pgId);
     final occupiedFuture = membershipRepository
         .getActiveAndReservedMembershipsForLibrary(pgId);
     final mineFuture = membershipRepository.getMembershipsByUserId(user.id);
 
     final libraryResult = await libraryFuture;
-    final slotsResult = await slotsFuture;
+    final roomsResult = await roomsFuture;
+    final bedsResult = await bedsFuture;
     final occupiedResult = await occupiedFuture;
     final mineResult = await mineFuture;
     if (isClosed) return;
@@ -65,10 +64,10 @@ class PgInviteCubit extends Cubit<PgInviteState> {
       return;
     }
 
-    final slots = slotsResult
-        .getOrElse(() => <CustomSlot>[])
-        .where((slot) => slot.isActive)
-        .toList();
+    final beds = BedAvailability.bookableBeds(
+      roomsResult.getOrElse(() => []),
+      bedsResult.getOrElse(() => []),
+    );
     final occupied = occupiedResult.getOrElse(() => <Membership>[]);
     final mine = mineResult.getOrElse(() => <Membership>[]);
 
@@ -85,12 +84,11 @@ class PgInviteCubit extends Cubit<PgInviteState> {
         status: PgInviteStatus.ready,
         library: library,
         user: user,
-        slots: slots,
-        freeBedsBySlot: {
-          for (final s in slots)
-            s.id: BedAvailability.freeBeds(s, occupied).length,
-        },
-        occupied: occupiedResult.isRight() && slotsResult.isRight()
+        beds: beds,
+        occupied:
+            occupiedResult.isRight() &&
+                roomsResult.isRight() &&
+                bedsResult.isRight()
             ? occupied
             : null,
         pendingRequest: pending,

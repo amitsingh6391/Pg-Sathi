@@ -290,7 +290,7 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
                 ],
               ),
               const SizedBox(height: AppUIConstants.spacingSm),
-              const Text(
+              Text(
                 'Unlock unlimited beds and everything you need to run your PG',
                 style: AppUIConstants.bodyMd,
               ),
@@ -649,8 +649,7 @@ class _OwnerInAppPurchaseScreenState extends State<OwnerInAppPurchaseScreen> {
   }
 
   int get _seatCountForSubscription {
-    return widget.library.totalSeatCapacity ??
-        (widget.library.capacity > 0 ? widget.library.capacity : 1);
+    return widget.library.capacity > 0 ? widget.library.capacity : 1;
   }
 
   void _showSuccessDialog(AppStorePlan plan) {

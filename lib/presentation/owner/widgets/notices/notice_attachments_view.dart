@@ -35,7 +35,7 @@ class NoticeAttachmentsView extends StatelessWidget {
             children: [
               ...pdfs.map(
                 (pdf) => _FileChip(
-                  icon: Icons.picture_as_pdf_outlined,
+                  icon: Icons.picture_as_pdf_rounded,
                   label: pdf.fileName,
                   color: AppUIConstants.error,
                   onTap: () => _launch(pdf.url),
@@ -132,7 +132,7 @@ class _ImageGrid extends StatelessWidget {
         errorBuilder: (_, _, _) => Container(
           color: AppUIConstants.divider,
           child: const Icon(
-            Icons.broken_image_outlined,
+            Icons.broken_image_rounded,
             color: AppUIConstants.textTertiary,
           ),
         ),

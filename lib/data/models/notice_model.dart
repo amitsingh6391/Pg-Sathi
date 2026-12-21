@@ -22,8 +22,7 @@ class NoticeModel {
     this.sendWhatsApp = false,
     this.viewCount = 0,
     this.readCount = 0,
-    this.targetSlotIds = const [],
-    this.targetSeatIds = const [],
+    this.targetBedIds = const [],
   });
 
   final String id;
@@ -43,8 +42,7 @@ class NoticeModel {
   final bool sendWhatsApp;
   final int viewCount;
   final int readCount;
-  final List<String> targetSlotIds;
-  final List<String> targetSeatIds;
+  final List<String> targetBedIds;
 
   /// Convert Firestore document to NoticeModel
   factory NoticeModel.fromFirestore(
@@ -77,13 +75,8 @@ class NoticeModel {
       sendWhatsApp: data['sendWhatsApp'] as bool? ?? false,
       viewCount: data['viewCount'] as int? ?? 0,
       readCount: data['readCount'] as int? ?? 0,
-      targetSlotIds:
-          (data['targetSlotIds'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
-      targetSeatIds:
-          (data['targetSeatIds'] as List<dynamic>?)
+      targetBedIds:
+          (data['targetBedIds'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           [],
@@ -113,8 +106,7 @@ class NoticeModel {
       'sendWhatsApp': sendWhatsApp,
       'viewCount': viewCount,
       'readCount': readCount,
-      'targetSlotIds': targetSlotIds,
-      'targetSeatIds': targetSeatIds,
+      'targetBedIds': targetBedIds,
     };
   }
 
@@ -144,8 +136,7 @@ class NoticeModel {
       sendWhatsApp: sendWhatsApp,
       viewCount: viewCount,
       readCount: readCount,
-      targetSlotIds: targetSlotIds,
-      targetSeatIds: targetSeatIds,
+      targetBedIds: targetBedIds,
     );
   }
 
@@ -169,8 +160,7 @@ class NoticeModel {
       sendWhatsApp: notice.sendWhatsApp,
       viewCount: notice.viewCount,
       readCount: notice.readCount,
-      targetSlotIds: notice.targetSlotIds,
-      targetSeatIds: notice.targetSeatIds,
+      targetBedIds: notice.targetBedIds,
     );
   }
 }

@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/di/injection_container.dart';
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/membership.dart';
-import '../../../domain/entities/slot.dart';
 import '../../../domain/usecases/get_student_memberships.dart';
 import '../../../domain/usecases/send_payment_reminder.dart';
 import '../../core/app_ui_constants.dart';
@@ -59,7 +57,6 @@ class UnifiedMembershipCard extends StatelessWidget {
     final isExpiringSoon =
         info.isActive && info.daysRemaining <= 7 && info.daysRemaining >= 0;
     final isExpired = info.isExpired;
-    final customSlot = info.customSlot;
 
     final accentColor = isExpired
         ? AppUIConstants.error
@@ -86,7 +83,7 @@ class UnifiedMembershipCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            _buildTappableContent(context, customSlot, accentColor),
+            _buildTappableContent(context, accentColor),
             if (info.upcomingMembership != null)
               _buildUpcomingMembershipNotice(context),
             if (isActive) _buildQuickActions(context),
@@ -107,23 +104,7 @@ class UnifiedMembershipCard extends StatelessWidget {
     );
   }
 
-  Slot? _getDerivedSlot(CustomSlot? customSlot) {
-    if (customSlot != null) {
-      return customSlot.startTimeOfDay.hour < 14 ? Slot.morning : Slot.evening;
-    }
-    return info.membership.slot;
-  }
-
-  bool _isMorning(CustomSlot? customSlot) {
-    return _getDerivedSlot(customSlot) == Slot.morning ||
-        (customSlot != null && customSlot.startTimeOfDay.hour < 14);
-  }
-
-  Widget _buildTappableContent(
-    BuildContext context,
-    CustomSlot? customSlot,
-    Color accentColor,
-  ) {
+  Widget _buildTappableContent(BuildContext context, Color accentColor) {
     return InkWell(
       onTap: onCardTap == null
           ? null
@@ -135,9 +116,8 @@ class UnifiedMembershipCard extends StatelessWidget {
         children: [
           _MembershipHeader(
             pgName: info.libraryName ?? 'PG',
-            seatNumber: info.seatNumber,
-            sessionTiming: info.sessionTiming,
-            isMorning: _isMorning(customSlot),
+            bedLabel: info.bedLabel,
+            monthlyRent: info.monthlyRent,
             isPending: info.isPendingPayment || info.isPendingApproval,
             isActive: info.isActive,
             hasPartialPayment: info.hasPartialPayment,
@@ -426,7 +406,7 @@ class UnifiedMembershipCard extends StatelessWidget {
         width: double.infinity,
         child: OutlinedButton.icon(
           onPressed: () => _sendReminder(context),
-          icon: const Icon(Icons.notifications_active_outlined, size: 18),
+          icon: const Icon(Icons.notifications_active_rounded, size: 18),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppUIConstants.primaryLight,
             side: const BorderSide(color: AppUIConstants.primary),
@@ -490,7 +470,6 @@ class UnifiedMembershipCard extends StatelessWidget {
               membership: upcoming,
               library: info.library,
               libraryName: info.libraryName,
-              customSlot: info.customSlot,
               daysRemaining: upcoming.daysRemaining(upcoming.startDate),
               isPendingPayment:
                   upcoming.status == MembershipStatus.pendingPayment,
@@ -521,10 +500,11 @@ class UnifiedMembershipCard extends StatelessWidget {
     // Use same logic as StudentMembershipInfo.paymentAmount
     double baseAmount;
 
-    if (info.customSlot != null) {
+    final rent = membership.monthlyRent;
+    if (rent != null && rent > 0) {
       final durationInDays = membership.effectiveDurationInDays;
       final months = durationInDays / 30.0;
-      baseAmount = info.customSlot!.price * months;
+      baseAmount = rent * months;
     } else {
       switch (membership.plan) {
         case MembershipPlan.daily:
@@ -588,13 +568,12 @@ class UnifiedMembershipCard extends StatelessWidget {
 // Private Widgets
 // =============================================================================
 
-/// Header: stay-duration ring beside PG identity, bed and timing.
+/// Header: stay-duration ring beside PG identity, bed and rent.
 class _MembershipHeader extends StatelessWidget {
   const _MembershipHeader({
     required this.pgName,
-    required this.seatNumber,
-    required this.sessionTiming,
-    required this.isMorning,
+    required this.bedLabel,
+    required this.monthlyRent,
     required this.isPending,
     required this.isActive,
     required this.hasPartialPayment,
@@ -606,9 +585,8 @@ class _MembershipHeader extends StatelessWidget {
   });
 
   final String pgName;
-  final String seatNumber;
-  final String sessionTiming;
-  final bool isMorning;
+  final String bedLabel;
+  final double monthlyRent;
   final bool isPending;
   final bool isActive;
   final bool hasPartialPayment;
@@ -647,7 +625,7 @@ class _MembershipHeader extends StatelessWidget {
                         '$daysRemaining',
                         style: AppUIConstants.statValue.copyWith(fontSize: 22),
                       ),
-                      const Text('days left', style: AppUIConstants.caption),
+                      Text('days left', style: AppUIConstants.caption),
                     ],
                   )
                 : Icon(
@@ -686,7 +664,7 @@ class _MembershipHeader extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      'Bed $seatNumber',
+                      bedLabel,
                       style: const TextStyle(
                         color: AppUIConstants.textPrimary,
                         fontSize: 12.5,
@@ -698,17 +676,17 @@ class _MembershipHeader extends StatelessWidget {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    Icon(
-                      isMorning
-                          ? Icons.wb_sunny_outlined
-                          : Icons.nights_stay_outlined,
+                    const Icon(
+                      Icons.currency_rupee_rounded,
                       size: 14,
                       color: AppUIConstants.textTertiary,
                     ),
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
-                        sessionTiming,
+                        monthlyRent > 0
+                            ? '₹${monthlyRent.toStringAsFixed(0)} / month'
+                            : 'Rent not set',
                         style: AppUIConstants.bodySm,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

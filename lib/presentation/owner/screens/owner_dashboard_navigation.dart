@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injection_container.dart';
+import '../../../core/router/app_router.dart';
 import '../../../domain/entities/user.dart';
 import '../../auth/cubit/phone_auth_cubit.dart';
 import '../../core/app_ui_constants.dart';
@@ -228,12 +229,14 @@ mixin OwnerDashboardNavigation<T extends StatefulWidget> on State<T> {
     }
   }
 
-  Future<void> navigateToSlotManagement(
+  Future<void> navigateToRoomSetup(
     BuildContext context,
     OwnerLibraryState state,
   ) async {
     if (!state.hasLibrary) return;
-    await context.push('/owner/slots?libraryId=${state.library!.id}');
+    await context.push(
+      '${AppRoutes.manageRooms}?libraryId=${state.library!.id}',
+    );
     if (context.mounted) {
       context.read<OwnerLibraryBloc>().add(const RefreshLibraryStats());
       onRevenueReloaded();

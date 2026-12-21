@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/core/failure.dart';
-import '../../../domain/entities/seat.dart';
-import '../../../domain/entities/slot.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/usecases/get_student_memberships.dart';
 
@@ -13,7 +11,6 @@ class StudentHomeState extends Equatable {
     this.failure,
     this.user,
     this.memberships = const [],
-    this.assignedSeat,
     this.isProfilePromptDismissed = false,
     this.canShowExploreLibraries = true,
     this.hasUnregisteredMemberships = false,
@@ -25,7 +22,6 @@ class StudentHomeState extends Equatable {
   final Failure? failure;
   final User? user;
   final List<StudentMembershipInfo> memberships;
-  final Seat? assignedSeat;
 
   /// Whether user has dismissed profile completion prompt.
   final bool isProfilePromptDismissed;
@@ -57,20 +53,6 @@ class StudentHomeState extends Equatable {
   /// Check if user has any memberships.
   bool get hasMemberships => memberships.isNotEmpty;
 
-  /// Get morning slot membership if exists.
-  StudentMembershipInfo? get morningMembership =>
-      memberships.cast<StudentMembershipInfo?>().firstWhere(
-        (m) => m?.membership.slot == Slot.morning,
-        orElse: () => null,
-      );
-
-  /// Get evening slot membership if exists.
-  StudentMembershipInfo? get eveningMembership =>
-      memberships.cast<StudentMembershipInfo?>().firstWhere(
-        (m) => m?.membership.slot == Slot.evening,
-        orElse: () => null,
-      );
-
   /// Check if any membership is pending payment.
   bool get hasPendingPayment => memberships.any((m) => m.isPendingPayment);
 
@@ -95,7 +77,6 @@ class StudentHomeState extends Equatable {
     Failure? failure,
     User? user,
     List<StudentMembershipInfo>? memberships,
-    Seat? assignedSeat,
     bool? isProfilePromptDismissed,
     bool? canShowExploreLibraries,
     bool? hasUnregisteredMemberships,
@@ -108,7 +89,6 @@ class StudentHomeState extends Equatable {
       failure: clearFailure ? null : (failure ?? this.failure),
       user: user ?? this.user,
       memberships: memberships ?? this.memberships,
-      assignedSeat: assignedSeat ?? this.assignedSeat,
       isProfilePromptDismissed:
           isProfilePromptDismissed ?? this.isProfilePromptDismissed,
       canShowExploreLibraries:
@@ -127,7 +107,6 @@ class StudentHomeState extends Equatable {
     failure,
     user,
     memberships,
-    assignedSeat,
     isProfilePromptDismissed,
     canShowExploreLibraries,
     hasUnregisteredMemberships,

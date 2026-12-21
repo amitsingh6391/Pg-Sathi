@@ -44,7 +44,7 @@ class PartialPaymentSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
-                  Icons.account_balance_wallet_outlined,
+                  Icons.account_balance_wallet_rounded,
                   size: 18,
                   color: AppUIConstants.error,
                 ),
@@ -99,7 +99,7 @@ class PartialPaymentSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    Icons.note_outlined,
+                    Icons.note_rounded,
                     size: 16,
                     color: AppUIConstants.textTertiary,
                   ),
@@ -211,7 +211,7 @@ class StudentCardActions extends StatelessWidget {
                 onReassign != null &&
                 !hasActiveUpcomingPlan) ...[
               _buildActionBtn(
-                Icons.assignment_outlined,
+                Icons.assignment_rounded,
                 'Reassign',
                 AppUIConstants.primary,
                 isActionInProgress ? null : onReassign,
@@ -221,7 +221,7 @@ class StudentCardActions extends StatelessWidget {
             // Edit button for non-expired stays.
             if (!isExpired) ...[
               _buildActionBtn(
-                Icons.edit_outlined,
+                Icons.edit_rounded,
                 'Edit',
                 AppUIConstants.primary,
                 isActionInProgress ? null : onEdit,
@@ -230,7 +230,7 @@ class StudentCardActions extends StatelessWidget {
             ],
             if (isPending) ...[
               _buildActionBtn(
-                Icons.check_circle_outline,
+                Icons.check_circle_outline_rounded,
                 'Activate',
                 AppUIConstants.success,
                 isActionInProgress ? null : onConvertPending,
@@ -240,7 +240,7 @@ class StudentCardActions extends StatelessWidget {
             // Same control as partial "complete" — includes future-dated plan awaiting payment
             if (!isPending && !isExpired && onCompletePayment != null) ...[
               _buildActionBtn(
-                Icons.payment_outlined,
+                Icons.payment_rounded,
                 'Complete Rent',
                 AppUIConstants.success,
                 isActionInProgress ? null : onCompletePayment,
@@ -256,7 +256,7 @@ class StudentCardActions extends StatelessWidget {
                     isExpiring) &&
                 !hasActiveUpcomingPlan) ...[
               _buildActionBtn(
-                Icons.notifications_active_outlined,
+                Icons.notifications_active_rounded,
                 'Remind',
                 AppUIConstants.warning,
                 isActionInProgress ? null : onSendReminder,
@@ -266,8 +266,8 @@ class StudentCardActions extends StatelessWidget {
             // Cancel/Remove button
             _buildActionBtn(
               (isPending || isExpired)
-                  ? Icons.delete_outline
-                  : Icons.cancel_outlined,
+                  ? Icons.delete_outline_rounded
+                  : Icons.cancel_rounded,
               (isPending || isExpired) ? 'Remove' : 'Cancel',
               AppUIConstants.error,
               isActionInProgress ? null : onCancel,
@@ -276,7 +276,7 @@ class StudentCardActions extends StatelessWidget {
             // Call button
             if (studentPhone != null) ...[
               _buildActionBtn(
-                Icons.phone,
+                Icons.phone_rounded,
                 'Call',
                 AppUIConstants.success,
                 () => _makePhoneCall(studentPhone!),
@@ -286,7 +286,7 @@ class StudentCardActions extends StatelessWidget {
             // Refund button for active stays with successful payments.
             if (!isPending && !isExpired && onRefund != null) ...[
               _buildActionBtn(
-                Icons.money_off_outlined,
+                Icons.money_off_rounded,
                 'Refund',
                 AppUIConstants.primaryLight,
                 isActionInProgress ? null : onRefund,

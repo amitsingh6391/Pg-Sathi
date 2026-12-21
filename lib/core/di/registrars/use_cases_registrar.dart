@@ -1,8 +1,4 @@
-import '../../../domain/usecases/assign_membership.dart';
-import '../../../domain/usecases/assign_membership_with_custom_slot.dart';
 import '../../../domain/usecases/cancel_membership.dart';
-import '../../../domain/usecases/create_slot.dart';
-import '../../../domain/usecases/delete_slot.dart';
 import '../../../domain/usecases/delete_invoice.dart';
 import '../../../domain/usecases/delete_account.dart';
 import '../../../domain/usecases/check_auth_status.dart';
@@ -13,15 +9,23 @@ import '../../../domain/usecases/expire_memberships.dart';
 import '../../../domain/usecases/get_all_libraries.dart';
 import '../../../domain/usecases/get_current_user.dart';
 import '../../../domain/usecases/get_library_stats.dart';
-import '../../../domain/usecases/get_occupied_seats.dart';
-import '../../../domain/usecases/get_expired_seats.dart';
+import '../../../domain/usecases/assign_membership_to_bed.dart';
+import '../../../domain/usecases/get_occupied_beds.dart';
+import '../../../domain/usecases/get_cancelled_beds.dart';
+import '../../../domain/usecases/get_expired_beds.dart';
+import '../../../domain/usecases/reassign_bed.dart';
 import '../../../domain/usecases/renew_membership.dart';
 import '../../../domain/usecases/get_owner_libraries.dart';
 import '../../../domain/usecases/get_owner_library.dart';
-import '../../../domain/usecases/get_slots_by_library.dart';
+import '../../../domain/usecases/create_room_inventory.dart';
+import '../../../domain/usecases/update_room.dart';
+import '../../../domain/usecases/delete_room.dart';
+import '../../../domain/usecases/update_bed_rent.dart';
+import '../../../domain/usecases/delete_bed.dart';
+import '../../../domain/usecases/get_rooms_by_library.dart';
+import '../../../domain/usecases/get_beds_by_library.dart';
 import '../../../domain/usecases/get_student_memberships.dart';
 import '../../../domain/usecases/handle_payment_failure.dart';
-import '../../../domain/usecases/reassign_seat.dart';
 import '../../../domain/usecases/send_otp.dart';
 import '../../../domain/usecases/sign_out.dart';
 import '../../../domain/usecases/update_library.dart';
@@ -33,7 +37,6 @@ import '../../../domain/usecases/approve_student_document.dart';
 import '../../../domain/usecases/send_payment_reminder.dart';
 import '../../../domain/usecases/update_membership.dart';
 import '../../../domain/usecases/update_owner_settings.dart';
-import '../../../domain/usecases/update_slot.dart';
 import '../../../domain/usecases/update_user_profile.dart';
 import '../../../domain/usecases/generate_invoice.dart';
 import '../../../domain/usecases/get_invoices_for_owner.dart';
@@ -80,12 +83,8 @@ void registerUseCases(GetIt sl) {
   sl.registerLazySingleton(() => UpdateOwnerSettings(userRepository: sl()));
 
   // Library use cases
-  sl.registerLazySingleton(
-    () => CreateLibrary(libraryRepository: sl(), seatRepository: sl()),
-  );
-  sl.registerLazySingleton(
-    () => UpdateLibrary(libraryRepository: sl(), seatRepository: sl()),
-  );
+  sl.registerLazySingleton(() => CreateLibrary(libraryRepository: sl()));
+  sl.registerLazySingleton(() => UpdateLibrary(libraryRepository: sl()));
   sl.registerLazySingleton(
     () => UpdateLibraryUpiQr(
       libraryRepository: sl(),
@@ -101,7 +100,7 @@ void registerUseCases(GetIt sl) {
   sl.registerLazySingleton(() => GetOwnerLibrary(libraryRepository: sl()));
   sl.registerLazySingleton(() => GetOwnerLibraries(libraryRepository: sl()));
   sl.registerLazySingleton(
-    () => GetLibraryStats(membershipRepository: sl(), slotRepository: sl()),
+    () => GetLibraryStats(membershipRepository: sl(), roomRepository: sl()),
   );
   sl.registerLazySingleton(
     () => GetAllLibraries(libraryRepository: sl(), userRepository: sl()),
@@ -124,35 +123,50 @@ void registerUseCases(GetIt sl) {
   sl.registerLazySingleton(() => GetStudentDocuments(repository: sl()));
   sl.registerLazySingleton(() => ApproveStudentDocument(repository: sl()));
 
-  // Slot use cases
-  sl.registerLazySingleton(() => CreateSlot(slotRepository: sl()));
-  sl.registerLazySingleton(() => UpdateSlot(slotRepository: sl()));
+  // Room setup use cases
+  sl.registerLazySingleton(() => GetRoomsByLibrary(roomRepository: sl()));
+  sl.registerLazySingleton(() => GetBedsByLibrary(roomRepository: sl()));
   sl.registerLazySingleton(
-    () => DeleteSlot(slotRepository: sl(), membershipRepository: sl()),
+    () => CreateRoomInventory(roomRepository: sl(), libraryRepository: sl()),
   );
-  sl.registerLazySingleton(() => GetSlotsByLibrary(slotRepository: sl()));
+  sl.registerLazySingleton(
+    () => UpdateRoom(
+      roomRepository: sl(),
+      membershipRepository: sl(),
+      libraryRepository: sl(),
+    ),
+  );
+  sl.registerLazySingleton(
+    () => DeleteRoom(
+      roomRepository: sl(),
+      membershipRepository: sl(),
+      libraryRepository: sl(),
+    ),
+  );
+  sl.registerLazySingleton(() => UpdateBedRent(roomRepository: sl()));
+  sl.registerLazySingleton(
+    () => DeleteBed(
+      roomRepository: sl(),
+      membershipRepository: sl(),
+      libraryRepository: sl(),
+    ),
+  );
 
   // Membership use cases
   sl.registerLazySingleton(
     () => GetStudentMemberships(
       membershipRepository: sl(),
       libraryRepository: sl(),
-      slotRepository: sl(),
     ),
   );
 
   sl.registerLazySingleton(
-    () => AssignMembership(membershipRepository: sl(), userRepository: sl()),
-  );
-
-  sl.registerLazySingleton(
-    () => AssignMembershipWithCustomSlot(
+    () => AssignMembershipToBed(
       membershipRepository: sl(),
-      slotRepository: sl(),
+      roomRepository: sl(),
       userRepository: sl(),
       libraryRepository: sl(),
       paymentRepository: sl(),
-      seatRepository: sl(),
       generateInvoice: sl(),
       notificationService: sl(),
       whatsAppNotificationRepository: sl(),
@@ -163,16 +177,20 @@ void registerUseCases(GetIt sl) {
     () => UpdateMembership(
       membershipRepository: sl(),
       invoiceRepository: sl(),
-      slotRepository: sl(),
+      roomRepository: sl(),
     ),
   );
 
   sl.registerLazySingleton(
-    () => GetOccupiedSeats(membershipRepository: sl(), userRepository: sl()),
+    () => GetOccupiedBeds(membershipRepository: sl(), userRepository: sl()),
   );
 
   sl.registerLazySingleton(
-    () => GetExpiredSeats(membershipRepository: sl(), userRepository: sl()),
+    () => GetExpiredBeds(membershipRepository: sl(), userRepository: sl()),
+  );
+
+  sl.registerLazySingleton(
+    () => GetCancelledBeds(membershipRepository: sl(), userRepository: sl()),
   );
 
   sl.registerLazySingleton(
@@ -180,18 +198,15 @@ void registerUseCases(GetIt sl) {
       membershipRepository: sl(),
       paymentRepository: sl(),
       libraryRepository: sl(),
-      slotRepository: sl(),
-      seatRepository: sl(),
       analyticsService: sl(),
     ),
   );
 
   sl.registerLazySingleton(
-    () => ReassignSeat(
+    () => ReassignBed(
       membershipRepository: sl(),
+      roomRepository: sl(),
       libraryRepository: sl(),
-      seatRepository: sl(),
-      slotRepository: sl(),
       analyticsService: sl(),
       notificationService: sl(),
     ),
@@ -319,7 +334,6 @@ void registerUseCases(GetIt sl) {
       membershipRepository: sl(),
       libraryRepository: sl(),
       userRepository: sl(),
-      slotRepository: sl(),
       analyticsService: sl(),
     ),
   );

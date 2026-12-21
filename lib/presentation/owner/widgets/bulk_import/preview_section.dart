@@ -209,7 +209,7 @@ class PreviewSection extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppUIConstants.radiusLg),
         ),
-        title: const Text('Confirm Import', style: AppUIConstants.headingMd),
+        title: Text('Confirm Import', style: AppUIConstants.headingMd),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,14 +219,14 @@ class PreviewSection extends StatelessWidget {
               style: AppUIConstants.bodyLg,
             ),
             const SizedBox(height: 12),
-            const Text('This will:', style: AppUIConstants.bodyMd),
+            Text('This will:', style: AppUIConstants.bodyMd),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '• Create resident accounts',
               style: AppUIConstants.bodyMd,
             ),
-            const Text('• Assign beds and stays', style: AppUIConstants.bodyMd),
-            const Text(
+            Text('• Assign beds and stays', style: AppUIConstants.bodyMd),
+            Text(
               '• Record payments and generate invoices',
               style: AppUIConstants.bodyMd,
             ),
@@ -239,7 +239,7 @@ class PreviewSection extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber, color: AppUIConstants.warning),
+                  Icon(Icons.warning_amber_rounded, color: AppUIConstants.warning),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(

@@ -1,28 +1,28 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/services/membership_notification_service.dart';
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/library.dart';
 import '../../../domain/entities/membership.dart';
 import '../../../domain/entities/payment.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/repositories/membership_repository.dart';
-import '../../../domain/usecases/assign_membership_with_custom_slot.dart';
-import '../../../domain/usecases/get_slots_by_library.dart';
+import '../../../domain/repositories/room_repository.dart';
+import '../../../domain/usecases/assign_membership_to_bed.dart';
+import 'bed_availability.dart';
 import 'bed_request_state.dart';
 
 /// Resident flow for requesting a bed in a PG. Creates a membership with
 /// [MembershipStatus.pendingApproval] that the owner approves or rejects.
 class BedRequestCubit extends Cubit<BedRequestState> {
   BedRequestCubit({
-    required this.assignMembershipWithCustomSlot,
-    required this.getSlotsByLibrary,
+    required this.assignMembershipToBed,
+    required this.roomRepository,
     required this.membershipRepository,
     required this.notificationService,
   }) : super(const BedRequestState());
 
-  final AssignMembershipWithCustomSlot assignMembershipWithCustomSlot;
-  final GetSlotsByLibrary getSlotsByLibrary;
+  final AssignMembershipToBed assignMembershipToBed;
+  final RoomRepository roomRepository;
   final MembershipRepository membershipRepository;
   final MembershipNotificationService notificationService;
 
@@ -37,7 +37,7 @@ class BedRequestCubit extends Cubit<BedRequestState> {
   Future<void> load({
     required Library library,
     required User user,
-    String? preselectSlotId,
+    String? preselectBedId,
     BedRequestPrefetch? prefetched,
   }) async {
     _library = library;
@@ -48,10 +48,10 @@ class BedRequestCubit extends Cubit<BedRequestState> {
       emit(
         BedRequestState(
           status: BedRequestStatus.ready,
-          slots: prefetched.slots,
+          beds: prefetched.beds,
           occupied: prefetched.occupied,
           startDate: DateTime(today.year, today.month, today.day),
-          selectedSlotId: preselectSlotId,
+          selectedBedId: preselectBedId,
           existingRequest: prefetched.existingRequest,
         ),
       );
@@ -60,23 +60,25 @@ class BedRequestCubit extends Cubit<BedRequestState> {
 
     emit(const BedRequestState());
 
-    final slotsFuture = getSlotsByLibrary(
-      GetSlotsByLibraryParams(libraryId: library.id, activeOnly: true),
-    );
+    final roomsFuture = roomRepository.getRoomsByLibrary(library.id);
+    final bedsFuture = roomRepository.getBedsByLibrary(library.id);
     final occupiedFuture = membershipRepository
         .getActiveAndReservedMembershipsForLibrary(library.id);
     final mineFuture = membershipRepository.getMembershipsByUserId(user.id);
 
-    final slotsResult = await slotsFuture;
+    final roomsResult = await roomsFuture;
+    final bedsResult = await bedsFuture;
     final occupiedResult = await occupiedFuture;
     final mine = (await mineFuture).getOrElse(() => <Membership>[]);
     if (isClosed) return;
 
-    if (slotsResult.isLeft() || occupiedResult.isLeft()) {
+    if (roomsResult.isLeft() ||
+        bedsResult.isLeft() ||
+        occupiedResult.isLeft()) {
       emit(
         const BedRequestState(
           status: BedRequestStatus.error,
-          errorMessage: 'Could not load room types. Please try again.',
+          errorMessage: 'Could not load rooms and beds. Please try again.',
         ),
       );
       return;
@@ -93,28 +95,22 @@ class BedRequestCubit extends Cubit<BedRequestState> {
     emit(
       BedRequestState(
         status: BedRequestStatus.ready,
-        slots: slotsResult.getOrElse(() => []),
+        beds: BedAvailability.bookableBeds(
+          roomsResult.getOrElse(() => []),
+          bedsResult.getOrElse(() => []),
+        ),
         occupied: occupiedResult.getOrElse(() => []),
         startDate: DateTime(today.year, today.month, today.day),
-        selectedSlotId: preselectSlotId,
+        selectedBedId: preselectBedId,
         existingRequest: existing,
       ),
     );
   }
 
-  void selectSlot(String slotId) {
-    if (slotId == state.selectedSlotId) return;
-    emit(
-      state.copyWith(
-        selectedSlotId: slotId,
-        clearSelectedBed: true,
-        clearError: true,
-      ),
-    );
+  void selectBed(String bedId) {
+    if (bedId == state.selectedBedId) return;
+    emit(state.copyWith(selectedBedId: bedId, clearError: true));
   }
-
-  void selectBed(String bed) =>
-      emit(state.copyWith(selectedBed: bed, clearError: true));
 
   void setMonths(int months) => emit(state.copyWith(months: months));
 
@@ -130,10 +126,9 @@ class BedRequestCubit extends Cubit<BedRequestState> {
     PaymentMode paymentMethod = PaymentMode.cash,
     String? upiTransactionId,
   }) async {
-    final slot = state.selectedSlot;
     final bed = state.selectedBed;
     final start = state.startDate;
-    if (slot == null || bed == null || start == null) return;
+    if (bed == null || start == null) return;
     if (state.status == BedRequestStatus.submitting) return;
 
     emit(state.copyWith(status: BedRequestStatus.submitting, clearError: true));
@@ -149,14 +144,13 @@ class BedRequestCubit extends Cubit<BedRequestState> {
     );
     final membershipId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    final result = await assignMembershipWithCustomSlot(
-      AssignMembershipWithCustomSlotParams(
+    final result = await assignMembershipToBed(
+      AssignMembershipToBedParams(
         membershipId: membershipId,
         libraryId: _library.id,
         studentPhone: phone,
         studentName: name,
-        seatId: bed,
-        slotId: slot.id,
+        bedId: bed.bedId,
         expiryDate: end,
         plan: plan,
         startDate: start,
@@ -183,12 +177,11 @@ class BedRequestCubit extends Cubit<BedRequestState> {
       ),
       (membership) {
         emit(state.copyWith(status: BedRequestStatus.submitted));
-        notificationService.notifyOwnerSeatRequestSubmitted(
+        notificationService.notifyOwnerBedRequestSubmitted(
           ownerId: _library.ownerId,
           studentName: name.isNotEmpty ? name : _user.name,
           libraryName: _library.name,
-          seatId: bed,
-          slotName: slot.name,
+          bedLabel: bed.label,
           membershipId: membership.id,
         );
       },
@@ -196,16 +189,16 @@ class BedRequestCubit extends Cubit<BedRequestState> {
   }
 }
 
-/// Rooms, occupied beds and the resident's open request, already loaded by
+/// Beds, occupied stays and the resident's open request, already loaded by
 /// the screen that opens the bed request flow.
 class BedRequestPrefetch {
   const BedRequestPrefetch({
-    required this.slots,
+    required this.beds,
     required this.occupied,
     this.existingRequest,
   });
 
-  final List<CustomSlot> slots;
+  final List<BedOption> beds;
   final List<Membership> occupied;
   final Membership? existingRequest;
 }

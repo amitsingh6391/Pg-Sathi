@@ -34,7 +34,7 @@ class BulkImportScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppUIConstants.background,
         appBar: AppBar(
-          title: const Text(
+          title: Text(
             'Import Residents',
             style: AppUIConstants.headingMd,
           ),

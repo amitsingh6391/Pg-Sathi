@@ -12,9 +12,10 @@ class MembershipDto {
     required this.phoneNumber,
     this.userId,
     this.studentName,
-    this.assignedSeatId,
-    this.slot,
-    this.slotId,
+    this.roomId,
+    this.bedId,
+    this.bedLabel,
+    this.monthlyRent,
     this.createdAt,
     this.paymentMethod,
     this.paymentStatus,
@@ -23,6 +24,9 @@ class MembershipDto {
     this.assignedByOwner,
     this.customDurationDays,
     this.customDurationMonths,
+    this.cancelledAt,
+    this.cancelledBedId,
+    this.cancelledBedLabel,
   });
 
   final String id;
@@ -40,9 +44,10 @@ class MembershipDto {
 
   /// Phone number - always required.
   final String phoneNumber;
-  final String? assignedSeatId;
-  final String? slot; // 'morning' or 'evening' (legacy)
-  final String? slotId; // Custom slot ID
+  final String? roomId;
+  final String? bedId;
+  final String? bedLabel;
+  final double? monthlyRent;
   final Timestamp? createdAt;
 
   /// Payment method: 'online', 'cash', or 'upi'.
@@ -65,6 +70,11 @@ class MembershipDto {
   /// Custom duration in months (optional).
   final int? customDurationMonths;
 
+  /// Cancellation details (absent on memberships that were never cancelled).
+  final Timestamp? cancelledAt;
+  final String? cancelledBedId;
+  final String? cancelledBedLabel;
+
   factory MembershipDto.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
   ) {
@@ -79,9 +89,10 @@ class MembershipDto {
       endDate: data['endDate'] as Timestamp,
       status: data['status'] as String,
       phoneNumber: data['phoneNumber'] as String? ?? '',
-      assignedSeatId: data['assignedSeatId'] as String?,
-      slot: data['slot'] as String?,
-      slotId: data['slotId'] as String?,
+      roomId: data['roomId'] as String?,
+      bedId: data['bedId'] as String?,
+      bedLabel: data['bedLabel'] as String?,
+      monthlyRent: (data['monthlyRent'] as num?)?.toDouble(),
       createdAt: data['createdAt'] as Timestamp?,
       paymentMethod: data['paymentMethod'] as String?,
       paymentStatus: data['paymentStatus'] as String?,
@@ -90,6 +101,9 @@ class MembershipDto {
       assignedByOwner: data['assignedByOwner'] as bool? ?? false,
       customDurationDays: data['customDurationDays'] as int?,
       customDurationMonths: data['customDurationMonths'] as int?,
+      cancelledAt: data['cancelledAt'] as Timestamp?,
+      cancelledBedId: data['cancelledBedId'] as String?,
+      cancelledBedLabel: data['cancelledBedLabel'] as String?,
     );
   }
 
@@ -101,19 +115,18 @@ class MembershipDto {
       'endDate': endDate,
       'status': status,
       'phoneNumber': phoneNumber,
-      'assignedSeatId': assignedSeatId,
-      'slot': slot,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
     };
+    if (roomId != null) map['roomId'] = roomId;
+    if (bedId != null) map['bedId'] = bedId;
+    if (bedLabel != null) map['bedLabel'] = bedLabel;
+    if (monthlyRent != null) map['monthlyRent'] = monthlyRent;
     // Only include userId if it's not null (for unregistered memberships)
     if (userId != null) {
       map['userId'] = userId;
     }
     if (studentName != null && studentName!.isNotEmpty) {
       map['studentName'] = studentName;
-    }
-    if (slotId != null) {
-      map['slotId'] = slotId;
     }
     if (paymentMethod != null) {
       map['paymentMethod'] = paymentMethod;
@@ -135,6 +148,11 @@ class MembershipDto {
     }
     if (customDurationMonths != null) {
       map['customDurationMonths'] = customDurationMonths;
+    }
+    if (cancelledAt != null) map['cancelledAt'] = cancelledAt;
+    if (cancelledBedId != null) map['cancelledBedId'] = cancelledBedId;
+    if (cancelledBedLabel != null) {
+      map['cancelledBedLabel'] = cancelledBedLabel;
     }
     return map;
   }

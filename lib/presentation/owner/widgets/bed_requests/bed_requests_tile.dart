@@ -29,7 +29,7 @@ class _BedRequestsTileState extends State<BedRequestsTile> {
 
   Future<void> _loadCount() async {
     final result = await sl<MembershipRepository>()
-        .getPendingSeatRequestMemberships(widget.library.id);
+        .getPendingBedRequestMemberships(widget.library.id);
     if (!mounted) return;
     setState(() => _count = result.fold((_) => 0, (list) => list.length));
   }
@@ -48,11 +48,11 @@ class _BedRequestsTileState extends State<BedRequestsTile> {
       child: Row(
         children: [
           const Icon(
-            Icons.how_to_reg_outlined,
+            Icons.how_to_reg_rounded,
             color: AppUIConstants.textSecondary,
           ),
           const SizedBox(width: AppUIConstants.spacingMd),
-          const Expanded(
+          Expanded(
             child: Text('Bed requests', style: AppUIConstants.bodyLg),
           ),
           if (_count > 0)

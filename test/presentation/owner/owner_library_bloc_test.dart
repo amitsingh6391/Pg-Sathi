@@ -42,9 +42,7 @@ void main() {
     when(
       mockBranchSelectionService.setSelectedLibraryId(any, any),
     ).thenAnswer((_) async {});
-    when(
-      mockBranchSelectionService.getSelectedLibraryId(any),
-    ).thenReturn(null);
+    when(mockBranchSelectionService.getSelectedLibraryId(any)).thenReturn(null);
 
     bloc = OwnerLibraryBloc(
       getOwnerLibraries: mockGetOwnerLibraries,

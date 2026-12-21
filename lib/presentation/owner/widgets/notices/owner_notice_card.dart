@@ -184,20 +184,20 @@ class _OwnerNoticeCardState extends State<OwnerNoticeCard> {
               runSpacing: AppUIConstants.spacingSm,
               children: [
                 MetaChip(
-                  icon: Icons.groups_outlined,
+                  icon: Icons.groups_rounded,
                   label: _notice.targetAudienceDescription,
                 ),
                 if (timing != null)
                   MetaChip(
                     icon: isScheduled
                         ? Icons.schedule_rounded
-                        : Icons.event_outlined,
+                        : Icons.event_rounded,
                     label: timing,
                     color: isScheduled ? AppUIConstants.warning : null,
                   ),
                 if (_notice.sendWhatsApp)
                   const MetaChip(
-                    icon: Icons.chat_outlined,
+                    icon: Icons.chat_rounded,
                     label: 'WhatsApp',
                     color: AppUIConstants.success,
                   ),

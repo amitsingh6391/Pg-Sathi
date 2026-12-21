@@ -4,7 +4,6 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:pg_manager/domain/core/failure.dart';
 import 'package:pg_manager/domain/entities/invoice.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/domain/repositories/admin_analytics_repository.dart';
 import 'package:pg_manager/domain/usecases/get_admin_invoices.dart';
 
@@ -35,9 +34,7 @@ void main() {
         studentName: 'Test Student',
         studentPhone: '9876543211',
         membershipId: 'member-1',
-        seatNumber: 'A1',
-        slot: Slot.morning,
-        sessionTiming: '6:00 AM - 12:00 PM',
+        bedLabel: 'A1',
         billingMonth: '2024-01',
         amountPaid: 2000,
         currency: 'INR',

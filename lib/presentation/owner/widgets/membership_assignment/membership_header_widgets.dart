@@ -313,7 +313,7 @@ class MembershipStickyBar extends StatelessWidget {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: bedLabel == null
-                  ? const Column(
+                  ? Column(
                       key: ValueKey('none'),
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -410,25 +410,24 @@ class MembershipSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Count occupied seats across all custom slots
-    final occupied = state.memberships
+    // Count occupied and reserved beds (one per bed, keyed by bedId).
+    final occupiedBeds = state.memberships
+        .where((m) => m.bedId != null && m.status == MembershipStatus.active)
+        .map((m) => m.bedId)
+        .toSet()
+        .length;
+    final reservedBeds = state.memberships
         .where(
           (m) =>
-              m.assignedSeatId != null &&
-              m.slotId != null &&
-              m.status == MembershipStatus.active,
+              m.bedId != null &&
+              m.status == MembershipStatus.pendingPayment &&
+              !state.isBedOccupied(m.bedId!),
         )
+        .map((m) => m.bedId)
+        .toSet()
         .length;
-    final reserved = state.memberships
-        .where(
-          (m) =>
-              m.assignedSeatId != null &&
-              m.slotId != null &&
-              m.status == MembershipStatus.pendingPayment,
-        )
-        .length;
-    final totalSeats = library.totalSeatCapacity ?? library.capacity;
-    final totalAvailable = totalSeats - occupied - reserved;
+    final totalBeds = state.activeBeds.length;
+    final totalAvailable = totalBeds - occupiedBeds - reservedBeds;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -470,7 +469,7 @@ class MembershipSummaryCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      '${library.totalSeatCapacity ?? library.capacity} beds total',
+                      '$totalBeds beds total',
                       style: const TextStyle(
                         color: AppUIConstants.textSecondary,
                         fontSize: 12,
@@ -501,13 +500,13 @@ class MembershipSummaryCard extends StatelessWidget {
                 Container(width: 1, height: 30, color: AppUIConstants.border),
                 _StatItem(
                   label: 'Occupied',
-                  value: occupied,
+                  value: occupiedBeds,
                   color: AppUIConstants.error,
                 ),
                 Container(width: 1, height: 30, color: AppUIConstants.border),
                 _StatItem(
                   label: 'Reserved',
-                  value: reserved,
+                  value: reservedBeds,
                   color: AppUIConstants.warning,
                 ),
               ],

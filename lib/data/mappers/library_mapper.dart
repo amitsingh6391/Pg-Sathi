@@ -47,7 +47,6 @@ class LibraryMapper {
       updatedAt: dto.updatedAt?.toDate(),
       // Photos
       photos: dto.photos,
-      totalSeatCapacity: dto.totalSeatCapacity,
     );
   }
 
@@ -97,7 +96,6 @@ class LibraryMapper {
           : null,
       // Photos
       photos: entity.photos,
-      totalSeatCapacity: entity.totalSeatCapacity,
     );
   }
 }

@@ -251,7 +251,7 @@ class _ManagerTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: IconButton(
-        icon: const Icon(Icons.person_remove_outlined),
+        icon: const Icon(Icons.person_remove_rounded),
         color: AppUIConstants.error,
         tooltip: 'Remove access',
         onPressed: onRevoke,

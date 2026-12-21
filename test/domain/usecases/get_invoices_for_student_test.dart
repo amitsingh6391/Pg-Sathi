@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/domain/entities/invoice.dart';
 import 'package:pg_manager/domain/entities/membership.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/data/failures/data_failures.dart';
 import 'package:pg_manager/domain/repositories/invoice_repository.dart';
 import 'package:pg_manager/domain/repositories/membership_repository.dart';
@@ -39,8 +38,7 @@ void main() {
     endDate: DateTime.now().add(const Duration(days: 30)),
     status: MembershipStatus.active,
     phoneNumber: '+919876543210',
-    assignedSeatId: 'S05',
-    slot: Slot.morning,
+    bedId: 'S05',
   );
 
   final invoiceByStudentId = Invoice(
@@ -56,9 +54,7 @@ void main() {
     studentName: 'Student',
     studentPhone: '+919876543210',
     membershipId: testMembershipId,
-    seatNumber: 'S05',
-    slot: Slot.morning,
-    sessionTiming: '6:00 AM – 2:00 PM',
+    bedLabel: 'S05',
     billingMonth: '2024-01',
     amountPaid: 1000.0,
     currency: 'INR',
@@ -82,9 +78,7 @@ void main() {
     studentName: 'Student',
     studentPhone: '+919876543210',
     membershipId: testMembershipId,
-    seatNumber: 'S05',
-    slot: Slot.morning,
-    sessionTiming: '6:00 AM – 2:00 PM',
+    bedLabel: 'S05',
     billingMonth: '2024-02',
     amountPaid: 1000.0,
     currency: 'INR',

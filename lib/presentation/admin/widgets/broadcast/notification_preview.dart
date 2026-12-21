@@ -55,7 +55,7 @@ class NotificationPreview extends StatelessWidget {
                       children: [
                         Text('PG SATHI', style: AppUIConstants.caption),
                         const Spacer(),
-                        const Text('now', style: AppUIConstants.caption),
+                        Text('now', style: AppUIConstants.caption),
                       ],
                     ),
                     const SizedBox(height: 2),

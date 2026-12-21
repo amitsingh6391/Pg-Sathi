@@ -73,7 +73,7 @@ class GetAllLibraries implements UseCase<List<LibraryWithStats>, NoParams> {
           (lib) => LibraryWithStats(
             library: lib,
             stats: LibraryStats(
-              totalSeats: lib.totalSeatCapacity ?? lib.capacity,
+              totalSeats: lib.capacity,
               occupiedSeats: 0,
               reservedSeats: 0,
             ),

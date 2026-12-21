@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../../core/router/app_router.dart';
@@ -97,7 +96,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   Future<void> _loadPendingRequests(String libraryId) async {
     _requestsLibraryId = libraryId;
     final result = await sl<MembershipRepository>()
-        .getPendingSeatRequestMemberships(libraryId);
+        .getPendingBedRequestMemberships(libraryId);
     if (!mounted) return;
     setState(
       () => _pendingRequests = result.fold((_) => 0, (list) => list.length),
@@ -491,6 +490,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
       onLockedTap: () =>
           showSubscriptionRequired(context, state, subState: subState),
       onTap: () => navigateToSeatOverview(context, state),
+      onAvailableTap: () => navigateToMembershipAssignment(context, state),
     );
   }
 
@@ -517,7 +517,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
             final hasAccess = subState.subscriptionStatus?.hasAccess ?? false;
             return FloatingActionButton.extended(
               heroTag: 'owner_new_resident_fab',
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppUIConstants.primary,
               foregroundColor: Colors.white,
               onPressed: hasAccess
                   ? () => navigateToMembershipAssignment(context, state)
@@ -558,7 +558,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
         QuickActionItem(
           icon: Icons.how_to_reg_rounded,
           label: 'Bed\nRequests',
-          color: AppUIConstants.accent,
+          color: AppUIConstants.primaryLight,
           badge: _pendingRequests,
           onTap: () async {
             await Navigator.of(context).push(
@@ -570,37 +570,37 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
           },
         ),
         QuickActionItem(
-          icon: Icons.payments_outlined,
+          icon: Icons.payments_rounded,
           label: 'Approve\nPayments',
-          color: const Color(0xFF6366F1),
+          color: AppUIConstants.primaryLight,
           onTap: lockedOr(() => showPaymentOptions(context, state)),
           isLocked: !hasAccess,
         ),
         QuickActionItem(
-          icon: Icons.receipt_long_outlined,
+          icon: Icons.receipt_long_rounded,
           label: 'Invoices',
-          color: AppUIConstants.warning,
+          color: AppUIConstants.primaryLight,
           onTap: lockedOr(() => navigateToInvoices(context, state)),
           isLocked: !hasAccess,
         ),
         QuickActionItem(
-          icon: Icons.workspace_premium_outlined,
+          icon: Icons.workspace_premium_rounded,
           label: 'Subscription',
-          color: const Color(0xFFEC4899),
+          color: AppUIConstants.primaryLight,
           onTap: () =>
               navigateToSubscription(context, state, subState: subState),
         ),
         QuickActionItem(
-          icon: UniconsLine.whatsapp,
+          icon: Icons.chat_rounded,
           label: 'WhatsApp\nCredits',
-          color: const Color(0xFF25D366),
+          color: AppUIConstants.whatsapp,
           onTap: () => navigateToWhatsAppCredits(context, state),
         ),
         QuickActionItem(
-          icon: Icons.bed_outlined,
-          label: 'Room\nTypes',
-          color: const Color(0xFF0EA5E9),
-          onTap: lockedOr(() => navigateToSlotManagement(context, state)),
+          icon: Icons.bed_rounded,
+          label: 'Rooms\n& Beds',
+          color: AppUIConstants.primaryLight,
+          onTap: lockedOr(() => navigateToRoomSetup(context, state)),
           isLocked: !hasAccess,
         ),
       ],

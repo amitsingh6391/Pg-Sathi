@@ -5,27 +5,24 @@ import '../core/core.dart';
 import '../entities/library_stats.dart';
 import '../entities/membership.dart';
 import '../repositories/membership_repository.dart';
-import '../repositories/slot_repository.dart';
+import '../repositories/room_repository.dart';
 
-/// Use case for getting library statistics with slot-aware occupancy.
+/// Use case for getting library statistics for the dashboard.
 ///
-/// Stats are computed from:
-/// - Active slots capacity (total seats from all active slots)
-/// - Distinct physical seats (slot + seat id): active vs pending payment
+/// - Total beds: number of active beds across all rooms of the PG.
+/// - Occupied beds: beds with a stay that is active today.
+/// - Reserved beds: beds with a pending-payment stay and no active stay.
 ///
-/// Multiple membership documents for the same seat (e.g. renewal queued early)
-/// count as **one** seat so dashboard availability matches reality.
-///
-/// Total seats are calculated from the sum of capacities of all active slots.
-/// If no slots exist, total seats will be 0.
+/// Occupancy is keyed by bedId, so several membership documents on the same
+/// bed (for example a renewal queued early) count as one bed.
 class GetLibraryStats implements UseCase<LibraryStats, GetLibraryStatsParams> {
   const GetLibraryStats({
     required this.membershipRepository,
-    required this.slotRepository,
+    required this.roomRepository,
   });
 
   final MembershipRepository membershipRepository;
-  final SlotRepository slotRepository;
+  final RoomRepository roomRepository;
 
   @override
   Future<Either<Failure, LibraryStats>> call(
@@ -35,63 +32,45 @@ class GetLibraryStats implements UseCase<LibraryStats, GetLibraryStatsParams> {
       return const Right(LibraryStats.empty());
     }
 
-    // Get active slots for the library to calculate total seats
-    final slotsResult = await slotRepository.getActiveSlotsByLibraryId(
-      params.libraryId,
-    );
+    final bedsResult = await roomRepository.getBedsByLibrary(params.libraryId);
 
-    return slotsResult.fold((failure) => Left(failure), (slots) async {
-      final slotSum = slots.fold<int>(0, (sum, slot) => sum + slot.capacity);
-      final totalSeats =
-          (params.totalSeatCapacity != null && params.totalSeatCapacity! > 0)
-          ? params.totalSeatCapacity!
-          : slotSum;
+    return bedsResult.fold((failure) => Left(failure), (beds) async {
+      final totalBeds = beds.where((b) => b.isActive).length;
 
-      // Get active AND reserved memberships for this library
       final membershipsResult = await membershipRepository
           .getActiveAndReservedMembershipsForLibrary(params.libraryId);
 
       return membershipsResult.fold((failure) => Left(failure), (memberships) {
-        // Count physical seats, not membership rows. Stacked renewals (active + pending
-        // or two active periods) on the same seat/slot are one seat — counting rows
-        // inflates occupancy and can show negative "available" on the dashboard.
         final now = DateTime.now();
-        final seatGroups = <String, List<Membership>>{};
+        final bedGroups = <String, List<Membership>>{};
 
         for (final m in memberships) {
-          final seatId = m.assignedSeatId;
-          if (seatId == null || seatId.isEmpty) continue;
-
-          final slotKey = (m.slotId != null && m.slotId!.isNotEmpty)
-              ? m.slotId!
-              : (m.slot?.name ?? '');
-          if (slotKey.isEmpty) continue;
-
-          final key = '$slotKey::$seatId';
-          seatGroups.putIfAbsent(key, () => []).add(m);
+          final bedId = m.bedId;
+          if (bedId == null || bedId.isEmpty) continue;
+          bedGroups.putIfAbsent(bedId, () => []).add(m);
         }
 
         var occupied = 0;
         var reserved = 0;
 
-        for (final group in seatGroups.values) {
-          // isActive checks status == active AND startDate <= now <= endDate,
-          // so future-dated advance bookings don't inflate the occupied count.
-          final hasActiveSeat = group.any((m) => m.isActive(now));
-          final hasPendingSeat = group.any(
+        for (final group in bedGroups.values) {
+          // isActive checks status == active and startDate <= now <= endDate,
+          // so future-dated advance bookings do not inflate the occupied count.
+          final hasActiveStay = group.any((m) => m.isActive(now));
+          final hasPendingStay = group.any(
             (m) => m.status == MembershipStatus.pendingPayment,
           );
 
-          if (hasActiveSeat) {
+          if (hasActiveStay) {
             occupied++;
-          } else if (hasPendingSeat) {
+          } else if (hasPendingStay) {
             reserved++;
           }
         }
 
         return Right(
           LibraryStats(
-            totalSeats: totalSeats,
+            totalSeats: totalBeds,
             occupiedSeats: occupied,
             reservedSeats: reserved,
           ),
@@ -103,14 +82,10 @@ class GetLibraryStats implements UseCase<LibraryStats, GetLibraryStatsParams> {
 
 /// Parameters for GetLibraryStats use case.
 class GetLibraryStatsParams extends Equatable {
-  const GetLibraryStatsParams({
-    required this.libraryId,
-    this.totalSeatCapacity,
-  });
+  const GetLibraryStatsParams({required this.libraryId});
 
   final String libraryId;
-  final int? totalSeatCapacity;
 
   @override
-  List<Object?> get props => [libraryId, totalSeatCapacity];
+  List<Object?> get props => [libraryId];
 }

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../domain/entities/subscription_plan.dart';
 import '../../core/app_ui_constants.dart';
 import '../../core/widgets/premium_kit.dart';
+import 'sheet_chrome.dart';
 
 class UpiBottomSheet extends StatefulWidget {
   final double amount;
@@ -33,7 +34,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
       'iosScheme': 'phonepe://',
       'androidPackage': 'com.phonepe.app',
       'color': const Color(0xFF5F259F),
-      'icon': Icons.phone_android,
+      'icon': Icons.phone_android_rounded,
     },
     {
       'name': 'Google Pay',
@@ -43,14 +44,14 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
       'playStoreUrl':
           'https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.paisa.user',
       'color': const Color(0xFF4285F4),
-      'icon': Icons.payment,
+      'icon': Icons.payment_rounded,
     },
     {
       'name': 'Paytm',
       'iosScheme': 'paytmmp://',
       'androidPackage': 'net.one97.paytm',
       'color': const Color(0xFF00BAF2),
-      'icon': Icons.wallet,
+      'icon': Icons.wallet_rounded,
     },
   ];
 
@@ -74,16 +75,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppUIConstants.border,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
+              const SheetHandle(),
               const SizedBox(height: 16),
               _buildHeader(context),
               const SizedBox(height: 18),
@@ -107,7 +99,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Pay with UPI', style: AppUIConstants.bodyMd),
+              Text('Pay with UPI', style: AppUIConstants.bodyMd),
               const SizedBox(height: 2),
               Text(
                 '₹${widget.amount.toStringAsFixed(0)}',
@@ -126,7 +118,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
             backgroundColor: AppUIConstants.surfaceMuted,
             foregroundColor: AppUIConstants.textSecondary,
           ),
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.pop(context),
         ),
       ],
@@ -164,7 +156,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('UPI ID', style: AppUIConstants.caption),
+                  Text('UPI ID', style: AppUIConstants.caption),
                   const SizedBox(height: 2),
                   Text(
                     SubscriptionPlan.upiId,
@@ -208,7 +200,7 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Open your UPI app', style: AppUIConstants.headingSm),
+        Text('Open your UPI app', style: AppUIConstants.headingSm),
         const SizedBox(height: 12),
         Wrap(
           spacing: 12,
@@ -281,10 +273,10 @@ class _UpiBottomSheetState extends State<UpiBottomSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
-                Icons.info_outline,
+                Icons.info_outline_rounded,
                 size: 18,
                 color: AppUIConstants.primaryLight,
               ),

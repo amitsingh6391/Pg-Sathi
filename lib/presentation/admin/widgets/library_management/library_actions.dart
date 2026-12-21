@@ -141,7 +141,7 @@ void showDeleteLibraryDialog(BuildContext context, LibrarySummary library) {
           const SizedBox(height: AppUIConstants.spacingMd),
           Text(
             'Students with memberships in other libraries are preserved.',
-            style: AppUIConstants.bodySm.copyWith(color: Colors.blue),
+            style: AppUIConstants.bodySm.copyWith(color: AppUIConstants.info),
           ),
           const SizedBox(height: AppUIConstants.spacingMd),
           Container(
@@ -152,7 +152,7 @@ void showDeleteLibraryDialog(BuildContext context, LibrarySummary library) {
             ),
             child: Row(
               children: [
-                Icon(Icons.error, color: AppUIConstants.error),
+                Icon(Icons.error_rounded, color: AppUIConstants.error),
                 const SizedBox(width: AppUIConstants.spacingSm),
                 const Expanded(
                   child: Text(

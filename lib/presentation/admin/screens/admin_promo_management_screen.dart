@@ -218,7 +218,7 @@ class _AdminPromoManagementScreenState
 
   Widget _buildEmptyState() {
     return AdminEmptyState(
-      icon: Icons.local_offer_outlined,
+      icon: Icons.local_offer_rounded,
       title: 'No promos yet',
       message:
           'Create a popup offer to reach owners right from their dashboard.',
@@ -280,7 +280,7 @@ class _AdminPromoManagementScreenState
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppUIConstants.radiusMd),
         ),
-        title: const Text('Delete promo?', style: AppUIConstants.headingMd),
+        title: Text('Delete promo?', style: AppUIConstants.headingMd),
         content: Text(
           'This will permanently delete "${promo.title}".',
           style: AppUIConstants.bodyMd,

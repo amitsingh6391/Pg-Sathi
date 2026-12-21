@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/membership.dart';
 import 'bed_availability.dart';
 
@@ -9,10 +8,9 @@ enum BedRequestStatus { loading, ready, submitting, submitted, error }
 class BedRequestState extends Equatable {
   const BedRequestState({
     this.status = BedRequestStatus.loading,
-    this.slots = const [],
+    this.beds = const [],
     this.occupied = const [],
-    this.selectedSlotId,
-    this.selectedBed,
+    this.selectedBedId,
     this.months = 1,
     this.startDate,
     this.existingRequest,
@@ -20,12 +18,13 @@ class BedRequestState extends Equatable {
   });
 
   final BedRequestStatus status;
-  final List<CustomSlot> slots;
+
+  /// Every active bed of the PG, with its room.
+  final List<BedOption> beds;
 
   /// Active/reserved stays used to work out which beds are free.
   final List<Membership> occupied;
-  final String? selectedSlotId;
-  final String? selectedBed;
+  final String? selectedBedId;
   final int months;
   final DateTime? startDate;
 
@@ -33,31 +32,35 @@ class BedRequestState extends Equatable {
   final Membership? existingRequest;
   final String? errorMessage;
 
-  CustomSlot? get selectedSlot {
-    for (final s in slots) {
-      if (s.id == selectedSlotId) return s;
+  BedOption? get selectedBed {
+    for (final bed in beds) {
+      if (bed.bedId == selectedBedId) return bed;
     }
     return null;
   }
 
-  List<String> freeBedsFor(CustomSlot slot) =>
-      BedAvailability.freeBeds(slot, occupied);
-
-  /// Estimated rent for the chosen room type and stay length.
-  double? get estimatedRent {
-    final slot = selectedSlot;
-    return slot == null ? null : slot.price * months;
+  /// Beds of the PG that can be booked right now.
+  List<BedOption> get freeBeds {
+    final taken = BedAvailability.takenBedIds(occupied);
+    return [
+      for (final bed in beds)
+        if (BedAvailability.isFree(bed, taken)) bed,
+    ];
   }
 
-  bool get canSubmit =>
-      selectedSlot != null && selectedBed != null && startDate != null;
+  /// Estimated rent for the chosen bed and stay length.
+  double? get estimatedRent {
+    final bed = selectedBed;
+    return bed == null ? null : bed.monthlyRent * months;
+  }
+
+  bool get canSubmit => selectedBed != null && startDate != null;
 
   BedRequestState copyWith({
     BedRequestStatus? status,
-    List<CustomSlot>? slots,
+    List<BedOption>? beds,
     List<Membership>? occupied,
-    String? selectedSlotId,
-    String? selectedBed,
+    String? selectedBedId,
     bool clearSelectedBed = false,
     int? months,
     DateTime? startDate,
@@ -67,10 +70,11 @@ class BedRequestState extends Equatable {
   }) {
     return BedRequestState(
       status: status ?? this.status,
-      slots: slots ?? this.slots,
+      beds: beds ?? this.beds,
       occupied: occupied ?? this.occupied,
-      selectedSlotId: selectedSlotId ?? this.selectedSlotId,
-      selectedBed: clearSelectedBed ? null : (selectedBed ?? this.selectedBed),
+      selectedBedId: clearSelectedBed
+          ? null
+          : (selectedBedId ?? this.selectedBedId),
       months: months ?? this.months,
       startDate: startDate ?? this.startDate,
       existingRequest: existingRequest ?? this.existingRequest,
@@ -81,10 +85,9 @@ class BedRequestState extends Equatable {
   @override
   List<Object?> get props => [
     status,
-    slots,
+    beds,
     occupied,
-    selectedSlotId,
-    selectedBed,
+    selectedBedId,
     months,
     startDate,
     existingRequest,

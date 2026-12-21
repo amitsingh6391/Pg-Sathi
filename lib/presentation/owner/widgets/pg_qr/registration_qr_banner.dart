@@ -43,12 +43,12 @@ class RegistrationQrBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Fill beds faster',
                       style: AppUIConstants.headingSm,
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Residents scan your QR to see room types and request a bed.',
                       style: AppUIConstants.bodySm,
                     ),

@@ -77,8 +77,8 @@ class _StateView extends StatelessWidget {
 }
 
 /// Empty state view when no residents are found.
-class OccupiedSeatsEmptyView extends StatelessWidget {
-  const OccupiedSeatsEmptyView({
+class OccupiedBedsEmptyView extends StatelessWidget {
+  const OccupiedBedsEmptyView({
     super.key,
     this.message,
     this.icon,
@@ -104,8 +104,8 @@ class OccupiedSeatsEmptyView extends StatelessWidget {
 }
 
 /// Empty state view when search returns no results.
-class OccupiedSeatsSearchEmptyView extends StatelessWidget {
-  const OccupiedSeatsSearchEmptyView({
+class OccupiedBedsSearchEmptyView extends StatelessWidget {
+  const OccupiedBedsSearchEmptyView({
     super.key,
     required this.searchQuery,
     this.onClear,
@@ -128,8 +128,8 @@ class OccupiedSeatsSearchEmptyView extends StatelessWidget {
 }
 
 /// Error state view with retry button.
-class OccupiedSeatsErrorView extends StatelessWidget {
-  const OccupiedSeatsErrorView({
+class OccupiedBedsErrorView extends StatelessWidget {
+  const OccupiedBedsErrorView({
     super.key,
     required this.message,
     required this.onRetry,

@@ -58,7 +58,7 @@ class PromoPreviewDialog extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.visibility_outlined,
+            Icons.visibility_rounded,
             size: 16,
             color: AppUIConstants.textSecondary,
           ),

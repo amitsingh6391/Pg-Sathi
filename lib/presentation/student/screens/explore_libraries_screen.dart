@@ -268,7 +268,7 @@ class _FilterChipsSection extends StatelessWidget {
       case LibraryFacility.drinkingWater:
         return Icons.water_drop_rounded;
       case LibraryFacility.washroom:
-        return Icons.bathtub_outlined;
+        return Icons.bathtub_rounded;
     }
   }
 
@@ -507,7 +507,7 @@ class _ResultsHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text('Sort PGs by', style: AppUIConstants.headingMd),
+              Text('Sort PGs by', style: AppUIConstants.headingMd),
               const SizedBox(height: 12),
               for (final option in SortOption.values)
                 _SortTile(
@@ -683,15 +683,15 @@ class _EmptyView extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.home_work_outlined,
+                Icons.home_work_rounded,
                 size: 42,
                 color: AppUIConstants.primary,
               ),
             ),
             const SizedBox(height: 20),
-            const Text('No PGs Found', style: AppUIConstants.headingMd),
+            Text('No PGs Found', style: AppUIConstants.headingMd),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Try adjusting your filters or search in a different area.',
               style: AppUIConstants.bodyMd,
               textAlign: TextAlign.center,
@@ -743,7 +743,7 @@ class _ErrorView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('Something went wrong', style: AppUIConstants.headingMd),
+            Text('Something went wrong', style: AppUIConstants.headingMd),
             const SizedBox(height: 6),
             Text(
               message,

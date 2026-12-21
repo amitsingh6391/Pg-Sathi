@@ -48,16 +48,16 @@ Future<List<File>> pickNoticeAttachments(BuildContext context) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Add attachment', style: AppUIConstants.headingSm),
+            Text('Add attachment', style: AppUIConstants.headingSm),
             const SizedBox(height: AppUIConstants.spacingSm),
             NoticeRow(
-              icon: Icons.photo_library_outlined,
+              icon: Icons.photo_library_rounded,
               title: 'Photos',
               subtitle: 'Choose images from gallery',
               onTap: () => Navigator.pop(sheetContext, 'gallery'),
             ),
             NoticeRow(
-              icon: Icons.picture_as_pdf_outlined,
+              icon: Icons.picture_as_pdf_rounded,
               iconColor: AppUIConstants.error,
               title: 'Files',
               subtitle: 'Images under 5 MB, PDFs up to 10 MB',

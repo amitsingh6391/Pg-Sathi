@@ -9,6 +9,7 @@ import '../../../domain/entities/membership.dart';
 import '../../core/app_ui_constants.dart';
 import '../../core/widgets/premium_kit.dart';
 import '../cubit/pending_approval_cubit.dart';
+import '../widgets/room_setup/room_setup_widgets.dart';
 
 /// Owner screen listing resident bed requests (memberships awaiting approval)
 /// with approve / reject actions.
@@ -79,7 +80,7 @@ class _BedRequestsView extends StatelessWidget {
           }
           if (state.memberships.isEmpty) {
             return const _Message(
-              icon: Icons.bed_outlined,
+              icon: Icons.bed_rounded,
               title: 'No pending requests',
               body:
                   'When a resident requests a bed through your QR, it will '
@@ -107,8 +108,6 @@ class _BedRequestsView extends StatelessWidget {
                       ((m.studentName?.isNotEmpty ?? false)
                           ? m.studentName!
                           : m.phoneNumber),
-                  slotName: state.slotNames[m.slotId],
-                  slotPrice: state.slotPrices[m.slotId],
                   busy: state.processingIds.contains(m.id),
                 );
               },
@@ -126,22 +125,19 @@ class _RequestCard extends StatelessWidget {
     required this.library,
     required this.name,
     required this.busy,
-    this.slotName,
-    this.slotPrice,
   });
 
   final Membership membership;
   final Library library;
   final String name;
-  final String? slotName;
-  final double? slotPrice;
   final bool busy;
 
   double? get _amount {
     final total = membership.paymentBreakdown?.totalAmount ?? 0;
     if (total > 0) return total;
-    if (slotPrice != null && slotPrice! > 0) {
-      return slotPrice! * (membership.effectiveDurationInDays / 30.0);
+    final rent = membership.monthlyRent;
+    if (rent != null && rent > 0) {
+      return rent * (membership.effectiveDurationInDays / 30.0);
     }
     return null;
   }
@@ -207,7 +203,7 @@ class _RequestCard extends StatelessWidget {
                         '₹${amount.toStringAsFixed(0)}',
                         style: AppUIConstants.headingMd,
                       ),
-                      const Text('rent', style: AppUIConstants.caption),
+                      Text('rent', style: AppUIConstants.caption),
                     ],
                   ),
               ],
@@ -227,14 +223,13 @@ class _RequestCard extends StatelessWidget {
             ),
             child: Column(
               children: [
-                if (membership.assignedSeatId != null)
+                if (membership.bedLabel != null)
+                  _DetailRow('Bed', membership.bedLabel!, emphasize: true),
+                if (membership.monthlyRent != null)
                   _DetailRow(
-                    'Bed',
-                    membership.assignedSeatId!,
-                    emphasize: true,
+                    'Rent',
+                    '${formatRupees(membership.monthlyRent!)} / month',
                   ),
-                if (membership.slotId != null)
-                  _DetailRow('Room type', slotName ?? '-'),
                 _DetailRow('Stay', membership.planDisplayLabel),
                 _DetailRow(
                   'Period',
@@ -311,11 +306,8 @@ class _RequestCard extends StatelessWidget {
           top: Radius.circular(AppUIConstants.radiusXl),
         ),
       ),
-      builder: (_) => _ApproveSheet(
-        name: name,
-        bed: membership.assignedSeatId,
-        amount: amount,
-      ),
+      builder: (_) =>
+          _ApproveSheet(name: name, bed: membership.bedLabel, amount: amount),
     );
     if (recordPayment == null) return;
     await cubit.approveMembership(

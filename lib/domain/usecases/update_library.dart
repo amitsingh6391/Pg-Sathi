@@ -5,18 +5,12 @@ import '../core/core.dart';
 import '../entities/library.dart';
 import '../failures/library_failures.dart';
 import '../repositories/library_repository.dart';
-import '../repositories/seat_repository.dart';
 
 /// Use case for updating a library.
-/// Also syncs seat count when capacity changes.
 class UpdateLibrary implements UseCase<Library, UpdateLibraryParams> {
-  const UpdateLibrary({
-    required this.libraryRepository,
-    required this.seatRepository,
-  });
+  const UpdateLibrary({required this.libraryRepository});
 
   final LibraryRepository libraryRepository;
-  final SeatRepository seatRepository;
 
   @override
   Future<Either<Failure, Library>> call(UpdateLibraryParams params) async {
@@ -53,52 +47,11 @@ class UpdateLibrary implements UseCase<Library, UpdateLibraryParams> {
         libraryToUpdate,
       );
 
-      return updateResult.fold((failure) => Left(failure), (
-        savedLibrary,
-      ) async {
-        // Sync seat count if capacity changed
-        if (existingLibrary.capacity != library.capacity) {
-          await _syncSeats(savedLibrary.id, library.capacity);
-        }
-        return Right(savedLibrary);
-      });
+      return updateResult.fold(
+        (failure) => Left(failure),
+        (savedLibrary) => Right(savedLibrary),
+      );
     });
-  }
-
-  Future<void> _syncSeats(String libraryId, int newCapacity) async {
-    // Get current seats
-    final seatsResult = await seatRepository.getSeatsByLibraryId(libraryId);
-
-    seatsResult.fold(
-      (failure) {
-        // If we can't get seats, try to create them
-        seatRepository.createSeats(libraryId: libraryId, count: newCapacity);
-      },
-      (currentSeats) async {
-        final currentCount = currentSeats.length;
-
-        if (currentCount == 0) {
-          // No seats exist, create them
-          await seatRepository.createSeats(
-            libraryId: libraryId,
-            count: newCapacity,
-          );
-        } else if (newCapacity > currentCount) {
-          // Need to add more seats
-          final seatsToAdd = newCapacity - currentCount;
-          await seatRepository.createSeats(
-            libraryId: libraryId,
-            count: seatsToAdd,
-          );
-        } else if (newCapacity < currentCount) {
-          // Need to remove seats (keep first N)
-          await seatRepository.deleteSeatsForLibrary(
-            libraryId,
-            keepCount: newCapacity,
-          );
-        }
-      },
-    );
   }
 }
 

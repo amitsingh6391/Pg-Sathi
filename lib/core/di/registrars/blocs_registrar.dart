@@ -18,7 +18,7 @@ import '../../../presentation/owner/cubit/owner_invoice_cubit.dart';
 import '../../../presentation/owner/cubit/revenue_analytics_cubit.dart';
 import '../../../presentation/owner/cubit/expense_cubit.dart';
 import '../../../presentation/owner/cubit/refund_cubit.dart';
-import '../../../presentation/owner/cubit/slot_management_cubit.dart';
+import '../../../presentation/owner/cubit/room_setup_cubit.dart';
 import '../../../presentation/owner/cubit/library_photos_cubit.dart';
 import '../../../presentation/owner/cubit/student_details_cubit.dart';
 import '../../../presentation/owner/cubit/bulk_import_cubit.dart';
@@ -139,11 +139,10 @@ void registerBlocsAndFeatureModules(GetIt sl) {
 
   sl.registerFactory(
     () => MembershipAssignmentCubit(
-      assignMembership: sl(),
-      assignMembershipWithCustomSlot: sl(),
+      assignMembershipToBed: sl(),
       updateMembership: sl(),
       membershipRepository: sl(),
-      getSlotsByLibrary: sl(),
+      roomRepository: sl(),
       analyticsService: sl(),
       validateSeatLimit: sl(),
     ),
@@ -155,7 +154,6 @@ void registerBlocsAndFeatureModules(GetIt sl) {
       membershipRepository: sl(),
       notificationService: sl(),
       userRepository: sl(),
-      slotRepository: sl(),
       paymentRepository: sl(),
       generateInvoice: sl(),
       whatsAppNotificationRepository: sl(),
@@ -168,13 +166,13 @@ void registerBlocsAndFeatureModules(GetIt sl) {
       libraryRepository: sl(),
       authRepository: sl(),
       membershipRepository: sl(),
-      getSlotsByLibrary: sl(),
+      roomRepository: sl(),
     ),
   );
   sl.registerFactory(
     () => BedRequestCubit(
-      assignMembershipWithCustomSlot: sl(),
-      getSlotsByLibrary: sl(),
+      assignMembershipToBed: sl(),
+      roomRepository: sl(),
       membershipRepository: sl(),
       notificationService: sl(),
     ),
@@ -182,9 +180,12 @@ void registerBlocsAndFeatureModules(GetIt sl) {
 
   sl.registerFactory(
     () => OccupiedSeatsCubit(
-      getOccupiedSeats: sl(),
-      getExpiredSeats: sl(),
-      reassignSeat: sl(),
+      getOccupiedBeds: sl(),
+      getExpiredBeds: sl(),
+      getCancelledBeds: sl(),
+      getRoomsByLibrary: sl(),
+      roomRepository: sl(),
+      reassignBed: sl(),
       deactivateMembership: sl(),
       cancelMembership: sl(),
       updateMembership: sl(),
@@ -198,7 +199,6 @@ void registerBlocsAndFeatureModules(GetIt sl) {
       getOwnerLibrary: sl(),
       createLibrary: sl(),
       updateLibrary: sl(),
-      getSlotsByLibrary: sl(),
       draftService: sl(),
     ),
   );
@@ -235,8 +235,7 @@ void registerBlocsAndFeatureModules(GetIt sl) {
     () => BulkImportCubit(
       userRepository: sl(),
       membershipRepository: sl(),
-      seatRepository: sl(),
-      slotRepository: sl(),
+      roomRepository: sl(),
       paymentRepository: sl(),
       invoiceRepository: sl(),
       libraryRepository: sl(),
@@ -258,7 +257,7 @@ void registerBlocsAndFeatureModules(GetIt sl) {
     () => LibraryDetailsCubit(
       libraryRepository: sl(),
       membershipRepository: sl(),
-      getSlotsByLibrary: sl(),
+      roomRepository: sl(),
     ),
   );
 
@@ -525,14 +524,17 @@ void registerBlocsAndFeatureModules(GetIt sl) {
   // Version check
   sl.registerLazySingleton(() => VersionCheckCubit(checkVersionUpdate: sl()));
 
-  // Slot management
+  // Room setup
   sl.registerFactory(
-    () => SlotManagementCubit(
-      createSlot: sl(),
-      updateSlot: sl(),
-      deleteSlot: sl(),
-      getSlotsByLibrary: sl(),
-      libraryRepository: sl(),
+    () => RoomSetupCubit(
+      getRoomsByLibrary: sl(),
+      getBedsByLibrary: sl(),
+      membershipRepository: sl(),
+      createRoomInventory: sl(),
+      updateRoom: sl(),
+      deleteRoom: sl(),
+      updateBedRent: sl(),
+      deleteBed: sl(),
     ),
   );
 

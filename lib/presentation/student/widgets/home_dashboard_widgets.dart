@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:unicons/unicons.dart';
 
 import '../../../domain/entities/user.dart';
 import '../../core/app_ui_constants.dart';
@@ -58,23 +57,11 @@ class StudentDashboardHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      _greeting(),
-                      style: const TextStyle(
-                        color: AppUIConstants.textSecondary,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    Text(_greeting(), style: AppUIConstants.bodySm),
                     const SizedBox(height: 2),
                     Text(
                       displayName,
-                      style: const TextStyle(
-                        color: AppUIConstants.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                      ),
+                      style: AppUIConstants.headingLg.copyWith(fontSize: 21),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -82,13 +69,13 @@ class StudentDashboardHeader extends StatelessWidget {
                 ),
               ),
               _HeroIconButton(
-                icon: UniconsLine.refresh,
+                icon: Icons.refresh_rounded,
                 tooltip: 'Refresh',
                 onTap: onRefresh,
               ),
               const SizedBox(width: 4),
               _HeroIconButton(
-                icon: UniconsLine.signout,
+                icon: Icons.logout_rounded,
                 tooltip: 'Sign out',
                 onTap: onSignOut,
               ),
@@ -149,10 +136,12 @@ class _Avatar extends StatelessWidget {
         width: 48,
         height: 48,
         padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            colors: [AppUIConstants.primaryLight, AppUIConstants.primaryLight],
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppUIConstants.primaryLight, AppUIConstants.accent],
           ),
         ),
         child: ClipOval(
@@ -170,14 +159,14 @@ class _Avatar extends StatelessWidget {
 
   Widget _fallback() {
     return Container(
-      color: AppUIConstants.background,
+      color: AppUIConstants.primarySoft,
       child: Center(
         child: Text(
           initials,
           style: const TextStyle(
-            color: Colors.black,
+            color: AppUIConstants.primary,
             fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -228,28 +217,29 @@ class HomeSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 4,
-          height: 16,
-          decoration: BoxDecoration(
-            color: AppUIConstants.primaryLight,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(title, style: AppUIConstants.headingSm),
-        const Spacer(),
+        Expanded(child: Text(title, style: AppUIConstants.headingSm)),
         if (trailing != null) trailing!,
         if (onViewAll != null)
           GestureDetector(
             onTap: onViewAll,
-            child: const Text(
-              'View all',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppUIConstants.primaryLight,
-              ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'View all',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppUIConstants.primary,
+                  ),
+                ),
+                SizedBox(width: 2),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppUIConstants.primary,
+                ),
+              ],
             ),
           ),
       ],

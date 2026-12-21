@@ -44,7 +44,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Terms of Service',
                           style: AppUIConstants.headingLg,
                         ),

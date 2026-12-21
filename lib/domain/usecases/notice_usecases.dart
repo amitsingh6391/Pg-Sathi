@@ -23,8 +23,7 @@ class CreateNotice {
     DateTime? expiresAt,
     bool sendPushNotification = true,
     bool sendWhatsApp = false,
-    List<String> targetSlotIds = const [],
-    List<String> targetSeatIds = const [],
+    List<String> targetBedIds = const [],
   }) {
     return repository.createNotice(
       libraryId: libraryId,
@@ -37,8 +36,7 @@ class CreateNotice {
       expiresAt: expiresAt,
       sendPushNotification: sendPushNotification,
       sendWhatsApp: sendWhatsApp,
-      targetSlotIds: targetSlotIds,
-      targetSeatIds: targetSeatIds,
+      targetBedIds: targetBedIds,
     );
   }
 }
@@ -59,8 +57,7 @@ class UpdateNotice {
     DateTime? scheduledFor,
     DateTime? expiresAt,
     bool? sendPushNotification,
-    List<String>? targetSlotIds,
-    List<String>? targetSeatIds,
+    List<String>? targetBedIds,
   }) {
     return repository.updateNotice(
       noticeId: noticeId,
@@ -72,8 +69,7 @@ class UpdateNotice {
       scheduledFor: scheduledFor,
       expiresAt: expiresAt,
       sendPushNotification: sendPushNotification,
-      targetSlotIds: targetSlotIds,
-      targetSeatIds: targetSeatIds,
+      targetBedIds: targetBedIds,
     );
   }
 }

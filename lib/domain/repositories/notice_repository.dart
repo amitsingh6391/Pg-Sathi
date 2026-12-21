@@ -19,8 +19,7 @@ abstract class NoticeRepository {
     DateTime? expiresAt,
     bool sendPushNotification = true,
     bool sendWhatsApp = false,
-    List<String> targetSlotIds = const [],
-    List<String> targetSeatIds = const [],
+    List<String> targetBedIds = const [],
   });
 
   /// Update an existing notice
@@ -34,8 +33,7 @@ abstract class NoticeRepository {
     DateTime? scheduledFor,
     DateTime? expiresAt,
     bool? sendPushNotification,
-    List<String>? targetSlotIds,
-    List<String>? targetSeatIds,
+    List<String>? targetBedIds,
   });
 
   /// Delete a notice

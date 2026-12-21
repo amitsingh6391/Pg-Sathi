@@ -66,10 +66,8 @@ class _OnboardingPageState extends State<OnboardingPage>
                   ],
                   Text(
                     data.title,
-                    style: const TextStyle(
+                    style: AppUIConstants.headingLg.copyWith(
                       fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: AppUIConstants.textPrimary,
                       height: 1.1,
                       letterSpacing: -1,
                     ),
@@ -77,9 +75,8 @@ class _OnboardingPageState extends State<OnboardingPage>
                   const SizedBox(height: 12),
                   Text(
                     data.subtitle,
-                    style: const TextStyle(
+                    style: AppUIConstants.bodyMd.copyWith(
                       fontSize: 15.5,
-                      color: AppUIConstants.textSecondary,
                       height: 1.5,
                     ),
                   ),
@@ -135,13 +132,16 @@ class _OnboardingPageState extends State<OnboardingPage>
                             height: 44,
                             decoration: BoxDecoration(
                               color: AppUIConstants.surface,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(
+                                AppUIConstants.radiusMd,
+                              ),
                               border: Border.all(color: AppUIConstants.border),
+                              boxShadow: [AppUIConstants.shadowSm],
                             ),
                             child: Icon(
                               data.orbitIcons[i],
                               size: 22,
-                              color: AppUIConstants.textSecondary,
+                              color: AppUIConstants.primaryLight,
                             ),
                           ),
                         );
@@ -156,11 +156,20 @@ class _OnboardingPageState extends State<OnboardingPage>
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(size * 0.1),
                         color: AppUIConstants.primary,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppUIConstants.primary.withValues(
+                              alpha: 0.3,
+                            ),
+                            blurRadius: 32,
+                            offset: const Offset(0, 14),
+                          ),
+                        ],
                       ),
                       child: Icon(
                         data.icon,
                         size: size * 0.18,
-                        color: AppUIConstants.background,
+                        color: AppUIConstants.surface,
                       ),
                     ),
                   ),
@@ -188,8 +197,7 @@ class _OnboardingPageState extends State<OnboardingPage>
           const SizedBox(width: 4),
           Text(
             data.highlight!,
-            style: TextStyle(
-              fontSize: 12.5,
+            style: AppUIConstants.bodySm.copyWith(
               fontWeight: FontWeight.w700,
               color: data.accent,
             ),

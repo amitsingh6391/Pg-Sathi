@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_ui_constants.dart';
 
-/// Brand mark with title and subtitle, shown at the top of each auth step.
+/// Header for auth steps: logo, title and subtitle, left-aligned on white.
 class AuthBrandHeader extends StatelessWidget {
   const AuthBrandHeader({
     super.key,
@@ -20,27 +20,21 @@ class AuthBrandHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
           onTap: onLogoTap,
           child: Image.asset(
             'assets/images/app_logo.png',
-            width: 80,
-            height: 80,
+            width: 56,
+            height: 56,
+            alignment: Alignment.centerLeft,
           ),
         ),
-        const SizedBox(height: AppUIConstants.spacing2Xl),
-        Text(
-          title,
-          style: AppUIConstants.headingLg.copyWith(fontSize: 26),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppUIConstants.spacingSm),
-        Text(
-          subtitle,
-          style: AppUIConstants.bodyMd,
-          textAlign: TextAlign.center,
-        ),
+        const SizedBox(height: 32),
+        Text(title, style: AppUIConstants.headingLg.copyWith(fontSize: 30)),
+        const SizedBox(height: 6),
+        Text(subtitle, style: AppUIConstants.bodyMd),
       ],
     );
   }

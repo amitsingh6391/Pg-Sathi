@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/domain/entities/membership.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/domain/entities/user.dart';
 import 'package:pg_manager/domain/failures/membership_failures.dart';
 import 'package:pg_manager/domain/repositories/auth_repository.dart';
@@ -87,8 +86,7 @@ void main() {
     endDate: DateTime.now().add(const Duration(days: 20)),
     status: MembershipStatus.active,
     phoneNumber: '+919876543210',
-    slot: Slot.morning,
-    assignedSeatId: 'seat-1',
+    bedId: 'bed-1',
   );
 
   final testMembershipInfo = StudentMembershipInfo(

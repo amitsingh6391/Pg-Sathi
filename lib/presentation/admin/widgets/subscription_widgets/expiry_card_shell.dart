@@ -115,7 +115,7 @@ class ExpiryCardShell extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.timer_outlined,
+                                Icons.timer_rounded,
                                 size: 14,
                                 color: color,
                               ),

@@ -5,7 +5,6 @@ import 'package:excel/excel.dart';
 
 import '../../domain/entities/membership.dart';
 import '../../domain/entities/payment.dart';
-import '../../domain/entities/slot.dart';
 import '../../presentation/owner/models/import_row_data.dart';
 
 class ExcelParseResult {
@@ -33,24 +32,15 @@ class ExcelParser {
       'mobile no',
       'contact',
     ],
-    'seat': [
-      'seat_no',
-      'seat no',
-      'seatno',
-      'seat',
-      'seat_number',
-      'seat number',
-      'seatnumber',
+    'room': [
+      'room',
+      'room_no',
+      'room no',
+      'room number',
+      'room_number',
+      'roomno',
     ],
-    'slot': [
-      'timing',
-      'slot',
-      'time_slot',
-      'time slot',
-      'timeslot',
-      'shift',
-      'session',
-    ],
+    'bed': ['bed', 'bed_no', 'bed no', 'bed number', 'bed_number', 'bedno'],
     'start_date': [
       'joining_date',
       'joining date',
@@ -297,10 +287,8 @@ class ExcelParser {
 
       final name = getValue('name') ?? '';
       final phone = _normalizePhone(getValue('phone') ?? '');
-      final seatNumber = _normalizeSeatNumber(getValue('seat') ?? '');
-      final rawTiming = getValue('slot') ?? '';
-      final timingInfo = _parseTimingToMinutes(rawTiming);
-      final slot = _parseSlot(rawTiming);
+      final roomNumber = getValue('room')?.trim() ?? '';
+      final bedNumber = getValue('bed')?.trim() ?? '';
 
       final startDate = getDateValue('start_date');
       final endDate = getDateValue('end_date');
@@ -321,80 +309,19 @@ class ExcelParser {
         rowIndex: rowIndex,
         studentName: name,
         phone: phone,
-        seatNumber: seatNumber,
-        slot: slot,
+        roomNumber: roomNumber,
+        bedNumber: bedNumber,
         startDate: effectiveStartDate,
         endDate: effectiveEndDate,
         amount: amount,
         plan: plan,
         paymentMode: paymentMode,
         email: email,
-        rawTiming: rawTiming.isNotEmpty ? rawTiming : null,
-        slotStartMinutes: timingInfo?.$1,
-        slotEndMinutes: timingInfo?.$2,
       );
     } catch (e) {
       log('ExcelParser: Row $rowIndex parse error - $e');
       return null;
     }
-  }
-
-  (int, int)? _parseTimingToMinutes(String timing) {
-    if (timing.isEmpty) return null;
-
-    final lower = timing.toLowerCase().replaceAll(' ', '');
-
-    final amPmPattern = RegExp(
-      r'(\d{1,2}):?(\d{0,2})?\s*(am|pm)\s*[-–to]+\s*(\d{1,2}):?(\d{0,2})?\s*(am|pm)',
-      caseSensitive: false,
-    );
-    final amPmMatch = amPmPattern.firstMatch(lower);
-    if (amPmMatch != null) {
-      var startHour = int.parse(amPmMatch.group(1)!);
-      final startMin = int.tryParse(amPmMatch.group(2) ?? '0') ?? 0;
-      final startPeriod = amPmMatch.group(3)!;
-      var endHour = int.parse(amPmMatch.group(4)!);
-      final endMin = int.tryParse(amPmMatch.group(5) ?? '0') ?? 0;
-      final endPeriod = amPmMatch.group(6)!;
-
-      if (startPeriod == 'pm' && startHour != 12) startHour += 12;
-      if (startPeriod == 'am' && startHour == 12) startHour = 0;
-      if (endPeriod == 'pm' && endHour != 12) endHour += 12;
-      if (endPeriod == 'am' && endHour == 12) endHour = 0;
-
-      return (startHour * 60 + startMin, endHour * 60 + endMin);
-    }
-
-    final hourPattern = RegExp(
-      r'(\d{1,2}):(\d{2})\s*[-–to]+\s*(\d{1,2}):(\d{2})',
-    );
-    final hourMatch = hourPattern.firstMatch(lower);
-    if (hourMatch != null) {
-      final startHour = int.parse(hourMatch.group(1)!);
-      final startMin = int.parse(hourMatch.group(2)!);
-      var endHour = int.parse(hourMatch.group(3)!);
-      final endMin = int.parse(hourMatch.group(4)!);
-
-      if (endHour == 24) endHour = 0;
-
-      return (
-        startHour * 60 + startMin,
-        (endHour == 0 ? 24 : endHour) * 60 + endMin,
-      );
-    }
-
-    final simplePattern = RegExp(r'(\d{1,2})\s*[-–to]+\s*(\d{1,2})');
-    final simpleMatch = simplePattern.firstMatch(lower);
-    if (simpleMatch != null) {
-      var startHour = int.parse(simpleMatch.group(1)!);
-      var endHour = int.parse(simpleMatch.group(2)!);
-
-      if (endHour == 24) endHour = 0;
-
-      return (startHour * 60, (endHour == 0 ? 24 : endHour) * 60);
-    }
-
-    return null;
   }
 
   String _normalizePhone(String phone) {
@@ -412,29 +339,6 @@ class ExcelParser {
     if (digits.length >= 11) return '+$digits';
 
     return digits;
-  }
-
-  String _normalizeSeatNumber(String seat) {
-    final match = RegExp(r'(\d+)').firstMatch(seat);
-    if (match == null) return seat;
-
-    final num = int.tryParse(match.group(1)!) ?? 0;
-    return 'B$num';
-  }
-
-  Slot _parseSlot(String value) {
-    final lower = value.toLowerCase();
-    if (lower.contains('morning') ||
-        lower.contains('am') ||
-        lower.contains('6am')) {
-      return Slot.morning;
-    }
-    if (lower.contains('evening') ||
-        lower.contains('pm') ||
-        lower.contains('2pm')) {
-      return Slot.evening;
-    }
-    return Slot.morning;
   }
 
   DateTime? _parseDate(String? value) {

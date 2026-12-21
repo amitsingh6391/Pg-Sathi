@@ -8,7 +8,6 @@ import '../../../domain/entities/membership.dart';
 import '../../../domain/entities/payment.dart';
 import '../../../domain/repositories/membership_repository.dart';
 import '../../../domain/repositories/payment_repository.dart';
-import '../../../domain/repositories/slot_repository.dart';
 import '../../../domain/repositories/user_repository.dart';
 import '../../../domain/repositories/whatsapp_notification_repository.dart';
 import '../../../domain/usecases/generate_invoice.dart';
@@ -27,7 +26,6 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
     required this.membershipRepository,
     required this.notificationService,
     required this.userRepository,
-    required this.slotRepository,
     required this.paymentRepository,
     this.generateInvoice,
     this.whatsAppNotificationRepository,
@@ -36,7 +34,6 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
   final MembershipRepository membershipRepository;
   final MembershipNotificationService notificationService;
   final UserRepository userRepository;
-  final SlotRepository slotRepository;
   final PaymentRepository paymentRepository;
   final GenerateInvoice? generateInvoice;
   final WhatsAppNotificationRepository? whatsAppNotificationRepository;
@@ -49,7 +46,7 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
     if (ownerId != null) _ownerId = ownerId;
     emit(state.copyWith(status: PendingApprovalStatus.loading));
 
-    final result = await membershipRepository.getPendingSeatRequestMemberships(
+    final result = await membershipRepository.getPendingBedRequestMemberships(
       libraryId,
     );
     if (isClosed) return;
@@ -63,16 +60,11 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
       ),
       (memberships) async {
         final userNames = <String, String>{};
-        final slotNames = <String, String>{};
-        final slotPrices = <String, double>{};
 
         final userIds = memberships
             .where((m) => m.userId != null)
             .map((m) => m.userId!)
             .toSet();
-        final hasSlots = memberships.any(
-          (m) => m.slotId != null && m.slotId!.isNotEmpty,
-        );
 
         if (userIds.isNotEmpty) {
           final usersResult = await userRepository.getUsersByIds(
@@ -88,26 +80,12 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
           });
         }
 
-        if (hasSlots) {
-          final slotsResult = await slotRepository.getSlotsByLibraryId(
-            libraryId,
-          );
-          slotsResult.fold((_) {}, (slots) {
-            for (final slot in slots) {
-              slotNames[slot.id] = slot.name;
-              slotPrices[slot.id] = slot.price;
-            }
-          });
-        }
-
         if (isClosed) return;
         emit(
           state.copyWith(
             status: PendingApprovalStatus.loaded,
             memberships: memberships,
             userNames: userNames,
-            slotNames: slotNames,
-            slotPrices: slotPrices,
           ),
         );
       },
@@ -132,7 +110,7 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
       emit(
         state.copyWith(
           errorMessage:
-              'Bed ${membership.assignedSeatId} is already occupied until '
+              'Bed ${membership.bedLabel ?? ''} is already occupied until '
               '${conflict.endDate.toString().split(' ')[0]}. Reject this '
               'request or free the bed first.',
         ),
@@ -216,21 +194,18 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
     );
   }
 
-  /// Returns an active/reserved stay that overlaps the requested bed, if any.
+  /// Returns an active/reserved stay on the same bed that overlaps the request.
   Future<Membership?> _findBedConflict(Membership request) async {
-    final seatId = request.assignedSeatId;
+    final bedId = request.bedId;
     final libraryId = _libraryId ?? request.libraryId;
-    if (seatId == null || seatId.trim().isEmpty) return null;
+    if (bedId == null || bedId.isEmpty) return null;
 
     final result = await membershipRepository
         .getActiveAndReservedMembershipsForLibrary(libraryId);
     return result.fold((_) => null, (all) {
       for (final m in all) {
         if (m.id == request.id) continue;
-        if (m.assignedSeatId?.trim().toUpperCase() !=
-            seatId.trim().toUpperCase()) {
-          continue;
-        }
+        if (m.bedId != bedId) continue;
         if (m.status != MembershipStatus.active &&
             m.status != MembershipStatus.pendingPayment) {
           continue;
@@ -243,12 +218,10 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
 
   void _notifyStudentApproved(Membership membership, String libraryName) {
     if (membership.userId == null) return;
-    final slotName = state.slotNames[membership.slotId] ?? '';
-    notificationService.notifyStudentSeatRequestApproved(
+    notificationService.notifyStudentBedRequestApproved(
       studentId: membership.userId!,
       libraryName: libraryName,
-      seatId: membership.assignedSeatId ?? '',
-      slotName: slotName,
+      bedLabel: membership.bedLabel,
       membershipId: membership.id,
     );
   }
@@ -259,7 +232,7 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
     String? reason,
   ) {
     if (membership.userId == null) return;
-    notificationService.notifyStudentSeatRequestRejected(
+    notificationService.notifyStudentBedRequestRejected(
       studentId: membership.userId!,
       libraryName: libraryName,
       membershipId: membership.id,
@@ -326,24 +299,14 @@ class PendingApprovalCubit extends Cubit<PendingApprovalState> {
     }
   }
 
-  /// Breakdown total when it carries an amount, otherwise room price scaled by
-  /// stay duration (months).
+  /// Breakdown total when it carries an amount, otherwise the bed's monthly
+  /// rent scaled by stay duration (months).
   Future<double> _paymentAmount(Membership membership) async {
     final breakdownTotal = membership.paymentBreakdown?.totalAmount ?? 0.0;
     if (breakdownTotal > 0) return breakdownTotal;
 
-    final slotId = membership.slotId;
-    if (slotId != null && slotId.isNotEmpty) {
-      final slotResult = await slotRepository.getSlotById(
-        membership.libraryId,
-        slotId,
-      );
-      final slot = slotResult.fold((_) => null, (s) => s);
-      if (slot != null) {
-        return slot.price * (membership.effectiveDurationInDays / 30.0);
-      }
-    }
-    return 0;
+    final rent = membership.monthlyRent ?? 0.0;
+    return rent * (membership.effectiveDurationInDays / 30.0);
   }
 
   void _sendWhatsAppInvoice(Invoice invoice) {

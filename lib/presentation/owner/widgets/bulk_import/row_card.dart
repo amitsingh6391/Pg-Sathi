@@ -78,11 +78,7 @@ class RowCard extends StatelessWidget {
                         DetailChip(icon: Icons.phone_rounded, label: row.phone),
                         DetailChip(
                           icon: Icons.bed_rounded,
-                          label: row.seatNumber,
-                        ),
-                        DetailChip(
-                          icon: Icons.schedule_rounded,
-                          label: row.timingDisplay,
+                          label: row.bedLabel,
                         ),
                         DetailChip(
                           icon: Icons.currency_rupee_rounded,

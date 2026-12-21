@@ -2,20 +2,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
-import '../../../../domain/entities/custom_slot.dart';
 import '../../../../domain/entities/library.dart';
 import '../../../../domain/entities/payment.dart';
 import '../../../../domain/entities/payment_breakdown.dart';
 import '../../../../domain/repositories/membership_repository.dart';
 import '../../../../domain/repositories/notification_repository.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 import '../../../../domain/usecases/mark_payment_received.dart';
 import '../../../../domain/usecases/send_payment_reminder.dart';
 import '../../../auth/cubit/phone_auth_cubit.dart';
 import '../../cubit/occupied_seats_cubit.dart';
 import 'convert_payment_bottom_sheet.dart';
 import 'occupied_seats_actions.dart'
-    show calculateFullPaymentAmount, showOccupiedSeatsSnackBar;
+    show calculateFullPaymentAmount, showOccupiedBedsSnackBar;
 import 'reminder_dialog.dart' show showReminderBottomSheet;
 import 'reminder_whatsapp_helper.dart' show ReminderType;
 
@@ -26,11 +25,10 @@ import 'reminder_whatsapp_helper.dart' show ReminderType;
 /// Shows the convert-to-active payment bottom sheet.
 void showConvertPendingDialog(
   BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
-  required List<CustomSlot> customSlots,
+  required OccupiedBedInfo bedInfo,
   required void Function(String message, {required bool isError}) onSnackBar,
   required void Function(
-    OccupiedSeatInfo seatInfo,
+    OccupiedBedInfo bedInfo,
     String ownerId, {
     double? amountPaid,
     bool isPartial,
@@ -40,8 +38,8 @@ void showConvertPendingDialog(
   })
   onExecute,
 }) {
-  final membership = seatInfo.membership;
-  final fullAmount = calculateFullPaymentAmount(membership, customSlots);
+  final membership = bedInfo.membership;
+  final fullAmount = calculateFullPaymentAmount(membership);
   final existingPaid = membership.paymentBreakdown?.amountPaid ?? 0.0;
   final existingRemaining = membership.paymentBreakdown?.amountRemaining ?? 0.0;
   final existingDiscount = membership.paymentBreakdown?.discount ?? 0.0;
@@ -58,7 +56,7 @@ void showConvertPendingDialog(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) => ConvertPaymentBottomSheet(
-      seatInfo: seatInfo,
+      bedInfo: bedInfo,
       fullAmount: fullAmount,
       existingPaid: existingPaid,
       existingRemaining: existingRemaining,
@@ -67,7 +65,7 @@ void showConvertPendingDialog(
       onConvert: (amountPaid, isPartial, notes, discount, paymentMethod) {
         Navigator.of(sheetContext).pop();
         onExecute(
-          seatInfo,
+          bedInfo,
           owner.id,
           amountPaid: amountPaid,
           isPartial: isPartial,
@@ -83,9 +81,8 @@ void showConvertPendingDialog(
 /// Executes the payment conversion: updates breakdown, marks payment received.
 Future<void> executeConvertPending(
   BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
+  required OccupiedBedInfo bedInfo,
   required String ownerId,
-  required List<CustomSlot> customSlots,
   required OccupiedSeatsCubit cubit,
   required void Function(String message, {required bool isError}) onSnackBar,
   double? amountPaid,
@@ -96,14 +93,11 @@ Future<void> executeConvertPending(
 }) async {
   onSnackBar('Processing...', isError: false);
 
-  final hasExistingPartial = seatInfo.membership.hasPartialPayment;
-  final fullAmount = calculateFullPaymentAmount(
-    seatInfo.membership,
-    customSlots,
-  );
+  final hasExistingPartial = bedInfo.membership.hasPartialPayment;
+  final fullAmount = calculateFullPaymentAmount(bedInfo.membership);
   final finalAmount = (fullAmount - discount).clamp(0.0, double.infinity);
 
-  final existingPaid = seatInfo.membership.paymentBreakdown?.amountPaid ?? 0.0;
+  final existingPaid = bedInfo.membership.paymentBreakdown?.amountPaid ?? 0.0;
 
   double cumulativeAmountPaid;
   if (hasExistingPartial && amountPaid != null) {
@@ -119,7 +113,7 @@ Future<void> executeConvertPending(
     double.infinity,
   );
 
-  final updatedMembership = seatInfo.membership.copyWith(
+  final updatedMembership = bedInfo.membership.copyWith(
     paymentBreakdown: PaymentBreakdown(
       amountPaid: cumulativeAmountPaid,
       amountRemaining: remainingAmount,
@@ -140,7 +134,7 @@ Future<void> executeConvertPending(
   final useCase = sl<MarkPaymentReceived>();
   final result = await useCase(
     MarkPaymentReceivedParams(
-      membershipId: seatInfo.membership.id,
+      membershipId: bedInfo.membership.id,
       ownerId: ownerId,
     ),
   );
@@ -170,16 +164,14 @@ Future<void> executeConvertPending(
 // ---------------------------------------------------------------------------
 
 /// Shows the reminder bottom sheet with Push/WhatsApp options.
-void sendOccupiedSeatsReminder(
+void sendOccupiedBedsReminder(
   BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
+  required OccupiedBedInfo bedInfo,
   required Library library,
-  required List<CustomSlot> customSlots,
 }) {
-  final hasPartialPayment = seatInfo.membership.hasPartialPayment;
-  final remaining =
-      seatInfo.membership.paymentBreakdown?.amountRemaining ?? 0.0;
-  final isPending = seatInfo.isReserved;
+  final hasPartialPayment = bedInfo.membership.hasPartialPayment;
+  final remaining = bedInfo.membership.paymentBreakdown?.amountRemaining ?? 0.0;
+  final isPending = bedInfo.isReserved;
 
   String notificationTitle;
   String notificationBody;
@@ -187,10 +179,7 @@ void sendOccupiedSeatsReminder(
   double? amount;
 
   if (isPending) {
-    final fullAmount = calculateFullPaymentAmount(
-      seatInfo.membership,
-      customSlots,
-    );
+    final fullAmount = calculateFullPaymentAmount(bedInfo.membership);
     notificationTitle = 'Rent Pending';
     notificationBody =
         'Your rent payment of ₹${fullAmount.toStringAsFixed(0)} is pending. Please complete the payment to activate your stay.';
@@ -203,8 +192,8 @@ void sendOccupiedSeatsReminder(
     reminderType = ReminderType.partialPayment;
     amount = remaining;
   } else {
-    final isExpired = seatInfo.isExpired;
-    final endDate = seatInfo.membership.endDate;
+    final isExpired = bedInfo.isExpired;
+    final endDate = bedInfo.membership.endDate;
     final formattedDate = '${endDate.day}/${endDate.month}/${endDate.year}';
 
     notificationTitle = isExpired ? 'Stay Expired' : 'Stay Renewal Reminder';
@@ -217,7 +206,7 @@ void sendOccupiedSeatsReminder(
 
   showReminderBottomSheet(
     context: context,
-    seatInfo: seatInfo,
+    bedInfo: bedInfo,
     library: library,
     notificationTitle: notificationTitle,
     notificationBody: notificationBody,
@@ -226,8 +215,7 @@ void sendOccupiedSeatsReminder(
     onSendPushNotification: (editedBody) async {
       await executeSendReminder(
         context,
-        seatInfo: seatInfo,
-        customSlots: customSlots,
+        bedInfo: bedInfo,
         bodyOverride: editedBody,
       );
     },
@@ -237,13 +225,12 @@ void sendOccupiedSeatsReminder(
 /// Executes sending the push notification reminder.
 Future<void> executeSendReminder(
   BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
-  required List<CustomSlot> customSlots,
+  required OccupiedBedInfo bedInfo,
   String? bodyOverride,
 }) async {
-  if (seatInfo.membership.userId == null) {
+  if (bedInfo.membership.userId == null) {
     if (context.mounted) {
-      showOccupiedSeatsSnackBar(
+      showOccupiedBedsSnackBar(
         context,
         'No user associated with this stay',
         isError: true,
@@ -252,40 +239,37 @@ Future<void> executeSendReminder(
     return;
   }
 
-  final hasPartialPayment = seatInfo.membership.hasPartialPayment;
-  final isPending = seatInfo.isReserved;
+  final hasPartialPayment = bedInfo.membership.hasPartialPayment;
+  final isPending = bedInfo.isReserved;
 
   String notificationTitle;
   String notificationBody;
   Map<String, dynamic> notificationData;
 
   if (isPending) {
-    final fullAmount = calculateFullPaymentAmount(
-      seatInfo.membership,
-      customSlots,
-    );
+    final fullAmount = calculateFullPaymentAmount(bedInfo.membership);
     notificationTitle = 'Rent Pending';
     notificationBody =
         'Your rent payment of ₹${fullAmount.toStringAsFixed(0)} is pending. Please complete the payment to activate your stay.';
     notificationData = {
       'type': 'payment_reminder',
-      'libraryId': seatInfo.membership.libraryId,
-      'membershipId': seatInfo.membership.id,
+      'libraryId': bedInfo.membership.libraryId,
+      'membershipId': bedInfo.membership.id,
       'isPending': true,
     };
   } else if (hasPartialPayment) {
     final useCase = sl<SendPaymentReminder>();
     final result = await useCase(
-      SendPaymentReminderParams(membershipId: seatInfo.membership.id),
+      SendPaymentReminderParams(membershipId: bedInfo.membership.id),
     );
     if (context.mounted) {
       result.fold(
-        (failure) => showOccupiedSeatsSnackBar(
+        (failure) => showOccupiedBedsSnackBar(
           context,
           failure.message ?? 'Failed',
           isError: true,
         ),
-        (_) => showOccupiedSeatsSnackBar(
+        (_) => showOccupiedBedsSnackBar(
           context,
           'Reminder sent successfully',
           isError: false,
@@ -294,8 +278,8 @@ Future<void> executeSendReminder(
     }
     return;
   } else {
-    final isExpired = seatInfo.isExpired;
-    final endDate = seatInfo.membership.endDate;
+    final isExpired = bedInfo.isExpired;
+    final endDate = bedInfo.membership.endDate;
     final formattedDate = '${endDate.day}/${endDate.month}/${endDate.year}';
 
     notificationTitle = isExpired ? 'Stay Expired' : 'Stay Renewal Reminder';
@@ -304,26 +288,26 @@ Future<void> executeSendReminder(
         : 'Your stay is expiring soon. Please renew at your convenience to continue your bed.';
     notificationData = {
       'type': isExpired ? 'membership_expired' : 'membership_expiry_reminder',
-      'libraryId': seatInfo.membership.libraryId,
-      'membershipId': seatInfo.membership.id,
+      'libraryId': bedInfo.membership.libraryId,
+      'membershipId': bedInfo.membership.id,
     };
   }
 
   final notificationRepository = sl<NotificationRepository>();
   final result = await notificationRepository.sendNotificationToUser(
-    userId: seatInfo.membership.userId!,
+    userId: bedInfo.membership.userId!,
     title: notificationTitle,
     body: bodyOverride ?? notificationBody,
     data: notificationData,
   );
   if (context.mounted) {
     result.fold(
-      (failure) => showOccupiedSeatsSnackBar(
+      (failure) => showOccupiedBedsSnackBar(
         context,
         failure.message ?? 'Failed to send notification',
         isError: true,
       ),
-      (_) => showOccupiedSeatsSnackBar(
+      (_) => showOccupiedBedsSnackBar(
         context,
         'Reminder sent successfully',
         isError: false,

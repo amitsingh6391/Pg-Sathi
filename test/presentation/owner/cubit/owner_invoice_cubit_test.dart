@@ -3,7 +3,6 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pg_manager/data/services/invoice_pdf_service.dart';
 import 'package:pg_manager/domain/entities/invoice.dart';
-import 'package:pg_manager/domain/entities/slot.dart';
 import 'package:pg_manager/domain/usecases/delete_invoice.dart';
 import 'package:pg_manager/domain/usecases/get_invoices_for_owner.dart';
 import 'package:pg_manager/presentation/owner/cubit/owner_invoice_cubit.dart';
@@ -36,9 +35,7 @@ void main() {
       studentName: 'John Doe',
       studentPhone: '+911111111111',
       membershipId: 'mem1',
-      seatNumber: 'S01',
-      slot: Slot.morning,
-      sessionTiming: '6AM-12PM',
+      bedLabel: 'S01',
       billingMonth: '2024-01',
       amountPaid: 1000,
       currency: 'INR',
@@ -60,9 +57,7 @@ void main() {
       studentName: 'Jane Smith',
       studentPhone: '+912222222222',
       membershipId: 'mem2',
-      seatNumber: 'S02',
-      slot: Slot.evening,
-      sessionTiming: '12PM-6PM',
+      bedLabel: 'S02',
       billingMonth: '2024-02',
       amountPaid: 1500,
       currency: 'INR',
@@ -84,9 +79,7 @@ void main() {
       studentName: 'John Doe',
       studentPhone: '+911111111111',
       membershipId: 'mem1',
-      seatNumber: 'S01',
-      slot: Slot.morning,
-      sessionTiming: '6AM-12PM',
+      bedLabel: 'S01',
       billingMonth: '2024-02',
       amountPaid: 1000,
       currency: 'INR',

@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/entities/custom_slot.dart';
 import '../../../domain/entities/library_stats.dart';
 import '../../../domain/repositories/library_repository.dart';
 import '../../../domain/repositories/membership_repository.dart';
-import '../../../domain/usecases/get_slots_by_library.dart';
+import '../../../domain/repositories/room_repository.dart';
+import 'bed_availability.dart';
 import 'library_details_state.dart';
 
 /// Cubit for viewing library details.
@@ -13,12 +13,12 @@ class LibraryDetailsCubit extends Cubit<LibraryDetailsState> {
   LibraryDetailsCubit({
     required this.libraryRepository,
     required this.membershipRepository,
-    required this.getSlotsByLibrary,
+    required this.roomRepository,
   }) : super(const LibraryDetailsState());
 
   final LibraryRepository libraryRepository;
   final MembershipRepository membershipRepository;
-  final GetSlotsByLibrary getSlotsByLibrary;
+  final RoomRepository roomRepository;
 
   /// Loads library details and checks membership status.
   Future<void> loadLibrary({
@@ -54,19 +54,17 @@ class LibraryDetailsCubit extends Cubit<LibraryDetailsState> {
           (membership) => hasActiveMembership = membership != null,
         );
 
-        // Load custom slots
-        final slotsResult = await getSlotsByLibrary(
-          GetSlotsByLibraryParams(libraryId: libraryId),
-        );
-
-        final customSlots = slotsResult.fold(
-          (_) => <CustomSlot>[],
-          (slots) => slots,
+        // Load rooms and beds (each bed carries its own rent)
+        final roomsResult = await roomRepository.getRoomsByLibrary(libraryId);
+        final bedsResult = await roomRepository.getBedsByLibrary(libraryId);
+        final beds = BedAvailability.bookableBeds(
+          roomsResult.getOrElse(() => []),
+          bedsResult.getOrElse(() => []),
         );
 
         // Calculate stats based on capacity
         final stats = LibraryStats(
-          totalSeats: library.totalSeatCapacity ?? library.capacity,
+          totalSeats: library.capacity,
           occupiedSeats: 0,
           reservedSeats: 0,
         );
@@ -77,7 +75,7 @@ class LibraryDetailsCubit extends Cubit<LibraryDetailsState> {
             library: library,
             stats: stats,
             hasActiveMembership: hasActiveMembership,
-            customSlots: customSlots,
+            beds: beds,
           ),
         );
       },

@@ -7,6 +7,7 @@ import '../../../domain/entities/expense.dart';
 import '../../core/app_ui_constants.dart';
 import '../../core/widgets/premium_kit.dart';
 import '../cubit/expense_cubit.dart';
+import 'sheet_chrome.dart';
 
 /// Bottom sheet for adding a new expense.
 /// Fintech-style: oversized amount entry, category chips, accent save CTA.
@@ -80,15 +81,15 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
   IconData _categoryIcon(ExpenseCategory c) {
     switch (c) {
       case ExpenseCategory.rent:
-        return Icons.home_work_outlined;
+        return Icons.home_work_rounded;
       case ExpenseCategory.electricity:
         return Icons.bolt_rounded;
       case ExpenseCategory.salary:
-        return Icons.badge_outlined;
+        return Icons.badge_rounded;
       case ExpenseCategory.maintenance:
-        return Icons.build_outlined;
+        return Icons.build_rounded;
       case ExpenseCategory.supplies:
-        return Icons.shopping_basket_outlined;
+        return Icons.shopping_basket_rounded;
       case ExpenseCategory.internet:
         return Icons.wifi_rounded;
       case ExpenseCategory.other:
@@ -134,16 +135,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppUIConstants.disabled,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
+                const SheetHandle(),
                 const SizedBox(height: 14),
                 _buildHeader(),
                 const SizedBox(height: 18),

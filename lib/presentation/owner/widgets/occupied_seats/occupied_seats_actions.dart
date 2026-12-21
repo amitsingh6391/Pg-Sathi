@@ -3,17 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../core/app_ui_constants.dart';
-import '../../../../domain/entities/custom_slot.dart';
 import '../../../../domain/entities/library.dart';
 import '../../../../domain/entities/membership.dart';
 import '../../../../domain/entities/payment.dart';
 import '../../../../domain/repositories/auth_repository.dart';
 import '../../../../domain/repositories/payment_repository.dart';
-import '../../../../domain/usecases/get_occupied_seats.dart';
-import '../../cubit/membership_assignment_cubit.dart';
+import '../../../../domain/usecases/get_occupied_beds.dart';
 import '../../cubit/occupied_seats_cubit.dart';
 import '../../cubit/occupied_seats_state.dart';
-import '../../screens/membership_assignment_screen.dart';
 import '../refund_payment_bottom_sheet.dart';
 import 'edit_membership_bottom_sheet.dart';
 
@@ -24,35 +21,24 @@ export 'occupied_seats_payment_actions.dart';
 // Utility functions
 // ---------------------------------------------------------------------------
 
-/// Calculates the full payment amount for a membership,
-/// considering custom slot prices and payment breakdown history.
-double calculateFullPaymentAmount(
-  Membership membership,
-  List<CustomSlot> customSlots,
-) {
-  // IMPORTANT: If membership already has payment breakdown, use the amount BEFORE discount
-  // This ensures we show the original seat price, not the discounted price
+/// Calculates the full payment amount for a stay.
+///
+/// Uses the payment breakdown when one exists (before discount), otherwise the
+/// bed's monthly rent for the stay's effective duration, otherwise the plan's
+/// default price.
+double calculateFullPaymentAmount(Membership membership) {
   if (membership.paymentBreakdown != null) {
     return membership.paymentBreakdown!.hasDiscount
         ? membership.paymentBreakdown!.totalAmountBeforeDiscount
         : membership.paymentBreakdown!.totalAmount;
   }
 
-  // If membership has a custom slot, calculate based on slot price
-  if (membership.slotId != null && membership.slotId!.isNotEmpty) {
-    try {
-      final customSlot = customSlots.firstWhere(
-        (slot) => slot.id == membership.slotId,
-      );
-      // Calculate based on EFFECTIVE duration (accounts for custom duration) and slot price (monthly)
-      final months = membership.effectiveDurationInDays / 30.0;
-      return customSlot.price * months;
-    } catch (_) {
-      // Custom slot not found, fall through to hardcoded values
-    }
+  final rent = membership.monthlyRent;
+  if (rent != null && rent > 0) {
+    final months = membership.effectiveDurationInDays / 30.0;
+    return rent * months;
   }
 
-  // Fallback to hardcoded values for legacy slots
   switch (membership.plan) {
     case MembershipPlan.daily:
       return 50.0;
@@ -67,19 +53,19 @@ double calculateFullPaymentAmount(
   }
 }
 
-/// Sorts seats based on the provided sort criteria.
-List<OccupiedSeatInfo> sortOccupiedSeats(
-  List<OccupiedSeatInfo> seats,
+/// Sorts residents based on the provided sort criteria.
+List<OccupiedBedInfo> sortOccupiedBeds(
+  List<OccupiedBedInfo> residents,
   SortBy sortBy,
 ) {
-  final sorted = List<OccupiedSeatInfo>.from(seats);
+  final sorted = List<OccupiedBedInfo>.from(residents);
 
   switch (sortBy) {
-    case SortBy.seatNumber:
+    case SortBy.bedLabel:
       sorted.sort((a, b) {
-        final bySeat = a.seatNumber.compareTo(b.seatNumber);
-        if (bySeat != 0) return bySeat;
-        return a.seatId.compareTo(b.seatId);
+        final byLabel = a.bedLabel.compareTo(b.bedLabel);
+        if (byLabel != 0) return byLabel;
+        return a.bedId.compareTo(b.bedId);
       });
       break;
     case SortBy.dateExpiring:
@@ -115,7 +101,7 @@ List<OccupiedSeatInfo> sortOccupiedSeats(
 // ---------------------------------------------------------------------------
 
 /// Shows a styled snackbar for action feedback.
-void showOccupiedSeatsSnackBar(
+void showOccupiedBedsSnackBar(
   BuildContext context,
   String message, {
   required bool isError,
@@ -153,7 +139,7 @@ void showOccupiedSeatsSnackBar(
 // ---------------------------------------------------------------------------
 
 /// Shows the sort options bottom sheet.
-void showOccupiedSeatsSortDialog(BuildContext context) {
+void showOccupiedBedsSortDialog(BuildContext context) {
   final cubit = context.read<OccupiedSeatsCubit>();
   final currentSort = cubit.state.sortBy;
 
@@ -169,14 +155,14 @@ void showOccupiedSeatsSortDialog(BuildContext context) {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Sort By', style: AppUIConstants.headingMd),
+          Text('Sort By', style: AppUIConstants.headingMd),
           const SizedBox(height: 16),
           _SortOption(
-            title: 'By bed number',
-            subtitle: 'Bed 1, 2, 3...',
-            selected: currentSort == SortBy.seatNumber,
+            title: 'By room and bed',
+            subtitle: 'Room 101 Bed 1, Room 101 Bed 2...',
+            selected: currentSort == SortBy.bedLabel,
             onTap: () {
-              cubit.setSortBy(SortBy.seatNumber);
+              cubit.setSortBy(SortBy.bedLabel);
               Navigator.pop(context);
             },
           ),
@@ -282,7 +268,7 @@ class _SortOption extends StatelessWidget {
               ),
               if (selected)
                 Icon(
-                  Icons.check_circle,
+                  Icons.check_circle_rounded,
                   color: AppUIConstants.primary,
                   size: 24,
                 ),
@@ -301,10 +287,10 @@ class _SortOption extends StatelessWidget {
 /// Shows the cancel/remove stay confirmation dialog.
 void showCancelMembershipDialog(
   BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
+  required OccupiedBedInfo bedInfo,
   required OccupiedSeatsCubit cubit,
 }) {
-  final isPending = seatInfo.isReserved;
+  final isPending = bedInfo.isReserved;
 
   showDialog(
     context: context,
@@ -344,7 +330,7 @@ void showCancelMembershipDialog(
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    seatInfo.seatId,
+                    bedInfo.bedLabel,
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -427,7 +413,7 @@ void showCancelMembershipDialog(
           ),
           onPressed: () {
             Navigator.of(dialogContext).pop();
-            cubit.cancel(membershipId: seatInfo.membership.id);
+            cubit.cancel(membershipId: bedInfo.membership.id);
           },
           child: Text(isPending ? 'Remove' : 'Cancel'),
         ),
@@ -441,9 +427,9 @@ void showCancelMembershipDialog(
 // ---------------------------------------------------------------------------
 
 /// Handles the refund flow: validates payment state and shows refund sheet.
-Future<void> handleOccupiedSeatsRefund(
+Future<void> handleOccupiedBedsRefund(
   BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
+  required OccupiedBedInfo bedInfo,
   required OccupiedSeatsCubit cubit,
 }) async {
   final authRepo = sl<AuthRepository>();
@@ -463,7 +449,7 @@ Future<void> handleOccupiedSeatsRefund(
 
   final paymentRepo = sl<PaymentRepository>();
   final paymentsResult = await paymentRepo.getPaymentByMembershipId(
-    seatInfo.membership.id,
+    bedInfo.membership.id,
   );
 
   await paymentsResult.fold(
@@ -512,7 +498,7 @@ Future<void> handleOccupiedSeatsRefund(
       final result = await showRefundPaymentBottomSheet(
         context: context,
         payment: payment,
-        studentName: seatInfo.displayName,
+        studentName: bedInfo.displayName,
         ownerId: ownerId,
       );
 
@@ -527,72 +513,34 @@ Future<void> handleOccupiedSeatsRefund(
 // Edit stay dialog
 // ---------------------------------------------------------------------------
 
-/// Shows the edit stay bottom sheet with available beds.
-void showEditSeatDialog(
+/// Shows the edit stay bottom sheet. The bed picker lists the beds this stay
+/// can move to; choosing another bed also moves the stay there.
+void showEditBedDialog(
   BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
+  required OccupiedBedInfo bedInfo,
   required Library library,
-  required List<CustomSlot> customSlots,
   required OccupiedSeatsCubit cubit,
 }) {
-  final currentSeatId = seatInfo.seatId;
-  final currentSlot = seatInfo.membership.slot;
-  final currentSlotId = seatInfo.membership.slotId;
-
-  List<String> availableSeats;
-  if (currentSlotId != null) {
-    CustomSlot? customSlot;
-    try {
-      customSlot = customSlots.firstWhere((slot) => slot.id == currentSlotId);
-    } catch (_) {
-      customSlot = null;
-    }
-
-    final slotCapacity = customSlot?.capacity ?? library.capacity;
-    final allSeats = List.generate(slotCapacity, (i) => 'B${i + 1}');
-
-    final occupiedSeats = cubit.state.occupiedSeats
-        .where(
-          (s) =>
-              s.membership.slotId == currentSlotId && s.seatId != currentSeatId,
-        )
-        .map((s) => s.seatId)
-        .toSet();
-
-    availableSeats = allSeats.where((s) => !occupiedSeats.contains(s)).toList();
-    if (!availableSeats.contains(currentSeatId)) {
-      availableSeats.add(currentSeatId);
-    }
-    availableSeats.sort();
-  } else if (currentSlot != null) {
-    availableSeats = cubit.getAvailableSeatsForSlot(currentSlot);
-    if (!availableSeats.contains(currentSeatId)) {
-      availableSeats.add(currentSeatId);
-    }
-    availableSeats.sort();
-  } else {
-    availableSeats = [];
-  }
+  final bedChoices = cubit.state.bedChoicesFor(bedInfo.membership.bedId);
 
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) => EditMembershipBottomSheet(
-      seatInfo: seatInfo,
+      bedInfo: bedInfo,
       library: library,
-      customSlots: customSlots,
-      availableSeats: availableSeats,
+      bedChoices: bedChoices,
       onUpdate:
           ({
-            String? newSeatId,
+            String? newBedId,
             DateTime? newStartDate,
             DateTime? newEndDate,
             String? newStudentName,
           }) async {
             await cubit.updateMembershipDetails(
-              membershipId: seatInfo.membership.id,
-              newSeatId: newSeatId,
+              membershipId: bedInfo.membership.id,
+              newBedId: newBedId,
               newStartDate: newStartDate,
               newEndDate: newEndDate,
               newStudentName: newStudentName,
@@ -600,40 +548,4 @@ void showEditSeatDialog(
           },
     ),
   );
-}
-
-// ---------------------------------------------------------------------------
-// Navigate to reassign
-// ---------------------------------------------------------------------------
-
-/// Navigates to the tenant stay assignment screen for reassigning a bed.
-void navigateToReassign(
-  BuildContext context, {
-  required OccupiedSeatInfo seatInfo,
-  required Library library,
-  required OccupiedSeatsCubit cubit,
-}) {
-  Navigator.of(context)
-      .push(
-        MaterialPageRoute(
-          builder: (_) => BlocProvider(
-            create: (_) => sl<MembershipAssignmentCubit>()
-              ..loadMemberships(
-                libraryId: library.id,
-                ownerId: library.ownerId,
-              ),
-            child: MembershipAssignmentScreen(
-              library: library,
-              prefilledSeatId: seatInfo.seatId,
-              prefilledSlotId: seatInfo.membership.slotId,
-              prefilledMembership: seatInfo.membership,
-            ),
-          ),
-        ),
-      )
-      .then((_) {
-        if (context.mounted) {
-          cubit.refresh();
-        }
-      });
 }

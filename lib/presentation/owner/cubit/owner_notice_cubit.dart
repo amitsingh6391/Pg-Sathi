@@ -101,8 +101,7 @@ class OwnerNoticeCubit extends Cubit<OwnerNoticeState> {
     DateTime? expiresAt,
     bool sendPushNotification = true,
     bool sendWhatsApp = false,
-    List<String> targetSlotIds = const [],
-    List<String> targetSeatIds = const [],
+    List<String> targetBedIds = const [],
   }) async {
     if (isClosed) return;
     emit(state.copyWith(status: OwnerNoticeStatus.creating));
@@ -118,8 +117,7 @@ class OwnerNoticeCubit extends Cubit<OwnerNoticeState> {
       expiresAt: expiresAt,
       sendPushNotification: sendPushNotification,
       sendWhatsApp: sendWhatsApp,
-      targetSlotIds: targetSlotIds,
-      targetSeatIds: targetSeatIds,
+      targetBedIds: targetBedIds,
     );
 
     if (isClosed) return;
